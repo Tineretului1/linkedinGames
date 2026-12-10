@@ -243,7 +243,7 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .queens-badge { background: #B39DDB; }
+  .queens-badge { background: #BBA3E2; }
   .zip-badge { background: #FFF0E5; border: 1px solid #FFD4B8; }
   .logo-badge svg { width: 21px; height: 21px; }
 
@@ -464,6 +464,19 @@
   }
   .board-overlay.show { display: flex; }
 
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* LinkedIn-style "Start game" gate: board stays hidden and the clock stays at 0:00 until you start */
+  .start-overlay { background: rgba(255, 255, 255, 0.9); }
+  .start-overlay .start-badge {
+    width: 56px; height: 56px; border-radius: 14px; background: #BBA3E2;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+  }
+  .start-overlay .start-badge svg { width: 34px; height: 34px; }
+
   .overlay-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
   .overlay-sub { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 
@@ -546,6 +559,11 @@
     max-width: min(468px, 58vh);
     margin: 0 auto;
   }
+  /* LinkedIn's board has no coordinate labels; they're an opt-in setting here */
+  .q-coord-shell.no-coords { grid-template-columns: 1fr; grid-template-rows: 1fr; width: min(100%, 468px); }
+  .q-coord-shell.no-coords .q-col-headers,
+  .q-coord-shell.no-coords .q-row-headers { display: none; }
+  .q-coord-shell.no-coords .board-wrap { grid-column: 1; grid-row: 1; }
 
   .q-board {
     display: grid;
@@ -587,8 +605,8 @@
     );
   }
 
-  .q-cell.q-touch-bad {
-    box-shadow: inset 0 0 0 3px var(--li-red);
+  @media (hover: hover) {
+    .q-cell:hover { filter: brightness(0.9); }
   }
 
   /* Causal Hint Overlays */
@@ -644,8 +662,7 @@
     color: rgba(17, 17, 17, 0.85);
     pointer-events: none;
   }
-  .q-x.auto { opacity: 0.32; }
-  .q-cell.q-touch-bad .q-icon { color: var(--li-red); }
+  .q-cell.q-bad-crown .q-icon { color: #D11124; }
 
   /* =========================================================
      ZIP UNIFIED 60FPS SVG BOARD
@@ -1439,6 +1456,15 @@
         <button class="primary-pill-btn" id="qResumeBtn">Resume</button>
       </div>
 
+      <div class="board-overlay start-overlay" id="qStartOverlay">
+        <div class="start-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="#191919"><path d="M3 18h18v2.2a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8V18zm0-2L1.8 6.8a.7.7 0 0 1 1.1-.68L7.4 9.6l4.02-5.45a.72.72 0 0 1 1.16 0L16.6 9.6l4.5-3.48a.7.7 0 0 1 1.1.68L21 16H3z"/></svg>
+        </div>
+        <h2 class="overlay-title">Crown each region</h2>
+        <p class="overlay-sub">One crown per row, column and color region.</p>
+        <button class="primary-pill-btn" id="qStartBtn">Start game</button>
+      </div>
+
       <div class="board-overlay" id="qLoadingOverlay">
         <div class="spinner"></div>
         <p class="overlay-sub" id="qLoadingText" style="margin:0;font-weight:600;">Crafting Queens puzzle...</p>
@@ -1749,10 +1775,24 @@
     <div class="setting-section">Queens</div>
     <div class="setting-row">
       <div>
-        <div class="setting-label">Auto-X</div>
-        <div class="setting-desc">Auto-mark attacked rows, cols, regions &amp; neighbors</div>
+        <div class="setting-label">Auto-place &times;'s</div>
+        <div class="setting-desc">Automatically mark cells that can't hold a crown</div>
       </div>
       <label class="switch"><input type="checkbox" id="optAutoX"><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Auto-check</div>
+        <div class="setting-desc">Highlight rule breaks with red stripes and red crowns</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="optAutoCheck"><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Show coordinates</div>
+        <div class="setting-desc">Row &amp; column labels around the board (handy with hints)</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="optShowCoords"><span class="slider"></span></label>
     </div>
 
     <div class="setting-section">Zip</div>
@@ -1908,16 +1948,17 @@
 
   // 10 distinct LinkedIn pastel region colors
   const PALETTE = [
-    { name: 'Lavender', hex: '#B39DDB' },
-    { name: 'Peach',    hex: '#FFCC80' },
-    { name: 'Sky Blue', hex: '#90CAF9' },
-    { name: 'Mint',     hex: '#A5D6A7' },
-    { name: 'Butter',   hex: '#FFF59D' },
-    { name: 'Coral',    hex: '#EF9A9A' },
-    { name: 'Teal',     hex: '#80DEEA' },
-    { name: 'Rose',     hex: '#F48FB1' },
-    { name: 'Lime',     hex: '#C5E1A5' },
-    { name: 'Slate',    hex: '#CFD8DC' }
+    // LinkedIn Queens' own region colours
+    { name: 'Purple', hex: '#BBA3E2' },
+    { name: 'Orange', hex: '#FFC992' },
+    { name: 'Blue',   hex: '#96BEFF' },
+    { name: 'Green',  hex: '#B3DFA0' },
+    { name: 'Gray',   hex: '#DFDFDF' },
+    { name: 'Red',    hex: '#FF7B60' },
+    { name: 'Yellow', hex: '#E6F388' },
+    { name: 'Tan',    hex: '#B9B29E' },
+    { name: 'Pink',   hex: '#DFA0BF' },
+    { name: 'Teal',   hex: '#95CBCF' }
   ];
 
   const ZIP_THEMES = {
@@ -1969,6 +2010,8 @@
     showClock: true,
     sound: true,
     autoX: true,
+    autoCheck: true,
+    showCoords: false,
     zipTheme: 'blue',
     zipStrandedWarn: true,
     sudokuAutoNotes: true,
@@ -2146,43 +2189,49 @@
       return Array.from(cols);
     }
 
-    function growRegions(n, perm, rng) {
+    // Organic region growth: every region starts at its solution crown, then regions take
+    // turns claiming a neighbouring cell. Smaller regions are favoured (weight 1/size^bias),
+    // so shapes come out irregular with a natural mix of small and large regions,
+    // like the hand-made LinkedIn boards, instead of perfectly balanced blobs.
+    function growRegions(n, perm, rng, bias = 1.2) {
       const g = Array.from({ length: n }, () => new Int8Array(n).fill(-1));
       const sizes = new Int16Array(n).fill(1);
       for (let r = 0; r < n; r++) g[r][perm[r]] = r;
       let left = n * n - n;
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
       while (left > 0) {
-        let bestCand = [], minSize = 999;
+        const front = Array.from({ length: n }, () => []);
         for (let r = 0; r < n; r++) {
           for (let c = 0; c < n; c++) {
-            const k = g[r][c];
-            if (k < 0) continue;
+            if (g[r][c] >= 0) continue;
             for (let d = 0; d < 4; d++) {
               const nr = r + dirs[d][0], nc = c + dirs[d][1];
-              if (nr >= 0 && nr < n && nc >= 0 && nc < n && g[nr][nc] < 0) {
-                if (sizes[k] < minSize) { minSize = sizes[k]; bestCand = [[nr, nc, k]]; }
-                else if (sizes[k] === minSize) bestCand.push([nr, nc, k]);
-              }
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n && g[nr][nc] >= 0) front[g[nr][nc]].push([r, c]);
             }
           }
         }
-        const pick = bestCand[Math.floor(rng() * bestCand.length)];
-        g[pick[0]][pick[1]] = pick[2];
-        sizes[pick[2]]++;
+        let total = 0;
+        const w = new Float64Array(n);
+        for (let k = 0; k < n; k++) if (front[k].length) { w[k] = 1 / Math.pow(sizes[k], bias); total += w[k]; }
+        let x = rng() * total, k = 0;
+        for (; k < n - 1; k++) { if (w[k] && x < w[k]) break; x -= w[k]; }
+        while (!front[k].length) k = (k + 1) % n;
+        const pick = front[k][Math.floor(rng() * front[k].length)];
+        g[pick[0]][pick[1]] = k;
+        sizes[k]++;
         left--;
       }
       return g.map(row => Array.from(row));
     }
 
-    function countSolutions(n, reg, limit = 2) {
+    function countSolutions(n, reg, limit = 2, out = null) {
       const fullMask = (1 << n) - 1;
       let count = 0;
       const placedCol = new Int8Array(n).fill(-1);
 
       function dfs(rowsLeftMask, colsUsed, regsUsed) {
         if (count >= limit) return;
-        if (rowsLeftMask === 0) { count++; return; }
+        if (rowsLeftMask === 0) { count++; if (out) out.push(Array.from(placedCol)); return; }
 
         let bestR = -1, bestAvail = 0, bestCnt = 99;
         let m = rowsLeftMask;
@@ -2597,42 +2646,82 @@
       return m;
     }
 
+    // Moves cell (r, c) into neighbouring region k2. If that splits its old region, the
+    // pieces cut off from the old region's solution crown follow into k2 (they all touch
+    // (r, c), so k2 stays connected). Solution crowns never move.
+    function reassignCell(n, perm, reg, r, c, k2) {
+      const k = reg[r][c];
+      reg[r][c] = k2;
+      const seen = new Uint8Array(n * n);
+      const start = k * n + perm[k];
+      const q = [start];
+      seen[start] = 1;
+      for (let h = 0; h < q.length; h++) {
+        const cur = q[h], cr = (cur / n) | 0, cc = cur % n;
+        const nbs = [[cr + 1, cc], [cr - 1, cc], [cr, cc + 1], [cr, cc - 1]];
+        for (const [nr, nc] of nbs) {
+          if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+          const id = nr * n + nc;
+          if (!seen[id] && reg[nr][nc] === k) { seen[id] = 1; q.push(id); }
+        }
+      }
+      for (let rr = 0; rr < n; rr++) for (let cc = 0; cc < n; cc++) if (reg[rr][cc] === k && !seen[rr * n + cc]) reg[rr][cc] = k2;
+    }
+
+    // Targeted uniqueness repair. While a rival solution exists, take one of its crown cells
+    // that is off the intended solution and hand it to a neighbouring region. That neighbour
+    // already holds one of the rival's crowns, so the rival now has two crowns in one region
+    // and is dead, while the intended solution is untouched. Clean moves (no region split)
+    // are preferred.
+    function makeUnique(n, perm, reg, rng, maxIter) {
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let it = 0; it < maxIter; it++) {
+        const sols = [];
+        countSolutions(n, reg, 2, sols);
+        const alt = sols.find(sol => sol.some((c, r) => c !== perm[r]));
+        if (!alt) return sols.length === 1;
+        const clean = [], split = [];
+        for (let r = 0; r < n; r++) {
+          if (alt[r] === perm[r]) continue;
+          const c = alt[r], k = reg[r][c];
+          const contiguous = isRegionContiguous(n, reg, k, r, c);
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr >= n || nc < 0 || nc >= n || reg[nr][nc] === k) continue;
+            (contiguous ? clean : split).push([r, c, reg[nr][nc]]);
+          }
+        }
+        const pool = clean.length ? clean : split;
+        if (!pool.length) return false;
+        const mv = pool[Math.floor(rng() * pool.length)];
+        reassignCell(n, perm, reg, mv[0], mv[1], mv[2]);
+      }
+      return false;
+    }
+
+    // Deterministic for a given (n, difficulty, seed): the loop is bounded by attempt count,
+    // not wall-clock time, so daily boards and challenge links are identical on every device.
     function generatePuzzle(n, difficulty = 'hard', seed = null) {
       const rng = seed !== null ? mulberry32(seed) : Math.random;
       const targetMinReg = (difficulty === 'hard' || difficulty === 'expert') ? (n >= 7 ? 3 : 2) : (difficulty === 'medium' ? 2 : 1);
       const targetTier = { easy: 1, medium: 2, hard: 3, expert: 4 }[difficulty] || 3;
-      const budgetMs = 220;
+      const maxAttempts = n >= 10 ? 12 : (n === 9 ? 20 : (difficulty === 'expert' ? 14 : 40));
       const tStart = performance.now();
+      const hardCapMs = 6000; // safety valve only; never reached on normal hardware
 
-      let best = null, bestScore = -1e9;
+      let best = null, bestScore = -1e9, uniqueFallback = null;
 
-      for (let attempt = 0; attempt < 30 && (performance.now() - tStart < budgetMs); attempt++) {
+      for (let attempt = 0; attempt < maxAttempts || (!best && attempt < 400); attempt++) {
+        if (performance.now() - tStart > hardCapMs && (best || uniqueFallback)) break;
         const perm = randomValidPerm(n, rng);
-        const reg = growRegions(n, perm, rng);
-        let cnt = countSolutions(n, reg, 20);
-
-        for (let it = 0; it < 900 && cnt > 1 && (performance.now() - tStart < budgetMs); it++) {
-          const r = Math.floor(rng() * n), c = Math.floor(rng() * n);
-          if (perm[r] === c) continue;
-          const oldK = reg[r][c];
-          const nbs = [];
-          if (r > 0 && reg[r - 1][c] !== oldK) nbs.push(reg[r - 1][c]);
-          if (r < n - 1 && reg[r + 1][c] !== oldK) nbs.push(reg[r + 1][c]);
-          if (c > 0 && reg[r][c - 1] !== oldK) nbs.push(reg[r][c - 1]);
-          if (c < n - 1 && reg[r][c + 1] !== oldK) nbs.push(reg[r][c + 1]);
-          if (!nbs.length) continue;
-          if (!isRegionContiguous(n, reg, oldK, r, c)) continue;
-          const newK = nbs[Math.floor(rng() * nbs.length)];
-          reg[r][c] = newK;
-          const nc = countSolutions(n, reg, 20);
-          if (nc >= 1 && nc <= cnt) cnt = nc;
-          else reg[r][c] = oldK;
-        }
-
-        if (cnt !== 1) continue;
+        const reg = growRegions(n, perm, rng, 1 + rng() * 2);
+        if (!makeUnique(n, perm, reg, rng, n * n * 2)) continue;
         const minR = minRegionSize(n, reg);
         const analysis = solveLogical(n, reg, 5);
-        if (!analysis.solved) continue;
+        if (!analysis.solved) {
+          if (!uniqueFallback) uniqueFallback = { reg: reg.map(row => row.slice()), sol: perm, analysis: { ...analysis, maxTier: 5 }, minReg: minR };
+          continue;
+        }
 
         let score = 0;
         if (difficulty === 'easy') {
@@ -2647,16 +2736,20 @@
         if (score > bestScore) {
           bestScore = score;
           best = { reg: reg.map(row => row.slice()), sol: perm, analysis, minReg: minR };
-          if (analysis.maxTier >= targetTier && minR >= targetMinReg && difficulty !== 'expert') break;
+          const tierOk = difficulty === 'easy' ? analysis.maxTier <= 2 : analysis.maxTier >= targetTier;
+          if (tierOk && minR >= targetMinReg && difficulty !== 'expert') break;
         }
       }
 
-      if (!best) {
-        const perm = randomValidPerm(n, rng);
-        const reg = Array.from({ length: n }, (_, r) => Array.from({ length: n }, () => r));
-        best = { reg, sol: perm, analysis: solveLogical(n, reg, 5), minReg: n };
+      const out = best || uniqueFallback;
+      // Region k was seeded on row k; shuffle region ids so colours aren't laid out top-to-bottom.
+      const relabel = Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const t = relabel[i]; relabel[i] = relabel[j]; relabel[j] = t;
       }
-      return best;
+      out.reg = out.reg.map(row => row.map(k => relabel[k]));
+      return out;
     }
 
     return { countSolutions, isRegionContiguous, solveLogical, findOneStep, buildSolverState, simulateContradiction, generatePuzzle };
@@ -3154,7 +3247,7 @@
 
   setInterval(() => {
     if (activeGame === 'queens') {
-      if (!Q.paused && !Q.won && !Q.loading) {
+      if (!Q.paused && !Q.won && !Q.loading && !Q.awaitingStart) {
         Q.elapsed++;
         $('qTimerText').textContent = formatTime(Q.elapsed);
       }
@@ -3174,7 +3267,8 @@
      ========================================================= */
   const CROWN_SVG = `<svg class="q-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2.2a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8V18zm0-2L1.8 6.8a.7.7 0 0 1 1.1-.68L7.4 9.6l4.02-5.45a.72.72 0 0 1 1.16 0L16.6 9.6l4.5-3.48a.7.7 0 0 1 1.1.68L21 16H3z"/></svg>`;
   const X_SVG = `<svg class="q-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>`;
-  const AUTO_X_SVG = `<svg class="q-x auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>`;
+  // Auto-placed X's look exactly like your own, as on LinkedIn
+  const AUTO_X_SVG = X_SVG;
 
   const Q = {
     mode: 'practice',
@@ -3192,6 +3286,7 @@
     won: false,
     paused: false,
     loading: false,
+    awaitingStart: false,
     hintsUsed: 0,
     elapsed: 0,
     analysis: null,
@@ -3231,7 +3326,7 @@
       const qs = [];
       for (let r = 0; r < this.N; r++) for (let c = 0; c < this.N; c++) if (this.queens[r][c]) qs.push([r, c]);
 
-      const badRows = new Set(), badCols = new Set(), badRegs = new Set(), touchBad = new Set();
+      const badRows = new Set(), badCols = new Set(), badRegs = new Set(), touchBad = new Set(), badCrowns = new Set();
       let msg = '';
 
       for (let i = 0; i < qs.length; i++) {
@@ -3247,9 +3342,12 @@
             touchBad.add(`${r1},${c1}`); touchBad.add(`${r2},${c2}`);
             msg = `Crowns cannot touch each other, not even diagonally`;
           }
+          if (r1 === r2 || c1 === c2 || this.reg[r1][c1] === this.reg[r2][c2] || (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1)) {
+            badCrowns.add(`${r1},${c1}`); badCrowns.add(`${r2},${c2}`);
+          }
         }
       }
-      return { badRows, badCols, badRegs, touchBad, msg, count: qs.length };
+      return { badRows, badCols, badRegs, touchBad, badCrowns, msg, count: qs.length };
     },
 
     buildBoard() {
@@ -3339,7 +3437,8 @@
     },
 
     render() {
-      const { badRows, badCols, badRegs, touchBad, msg, count } = this.computeConflicts();
+      const { badRows, badCols, badRegs, touchBad, badCrowns, msg, count } = this.computeConflicts();
+      const check = settings.autoCheck;
       const ax = this.computeAutoX();
       const ov = this.buildHintOverlays();
 
@@ -3348,9 +3447,9 @@
 
       for (const cell of $('qBoard').children) {
         const r = +cell.dataset.r, c = +cell.dataset.c, key = `${r},${c}`;
-        const inConflict = badRows.has(r) || badCols.has(c) || badRegs.has(this.reg[r][c]);
-        cell.classList.toggle('q-conflict', inConflict);
-        cell.classList.toggle('q-touch-bad', touchBad.has(key));
+        const inConflict = badRows.has(r) || badCols.has(c) || badRegs.has(this.reg[r][c]) || touchBad.has(key);
+        cell.classList.toggle('q-conflict', check && inConflict);
+        cell.classList.toggle('q-bad-crown', check && badCrowns.has(key));
         cell.classList.toggle('q-focus', r === this.focus.r && c === this.focus.c);
         cell.classList.toggle('h-green', ov.green.has(key));
         cell.classList.toggle('h-blue', ov.blue.has(key));
@@ -3371,11 +3470,8 @@
       }
 
       const slot = $('qConflictSlot');
-      if (msg) {
-        slot.innerHTML = `<div class="conflict-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${msg}</span></div>`;
-      } else {
-        slot.innerHTML = '';
-      }
+      const srMsg = check && msg ? `<span class="sr-only">${msg}</span>` : '';
+      if (slot.innerHTML !== srMsg) slot.innerHTML = srMsg;
 
       $('qUndoBtn').disabled = this.hist.length === 0 || this.won;
 
@@ -3477,7 +3573,7 @@
     },
 
     tapCell(r, c) {
-      if (this.won || this.paused) return;
+      if (this.won || this.paused || this.awaitingStart) return;
       this.clearHint();
       this.snapshot();
       if (this.queens[r][c]) {
@@ -3495,7 +3591,7 @@
     },
 
     undo() {
-      if (this.won || this.paused || !this.hist.length) return;
+      if (this.won || this.paused || this.awaitingStart || !this.hist.length) return;
       this.clearHint();
       const prev = this.hist.pop();
       this.queens = prev.q;
@@ -3505,7 +3601,7 @@
     },
 
     clear() {
-      if (this.won || this.paused) return;
+      if (this.won || this.paused || this.awaitingStart) return;
       this.clearHint();
       this.snapshot();
       this.queens = this.blank(false);
@@ -3515,7 +3611,7 @@
     },
 
     showHint() {
-      if (this.won || this.paused) return;
+      if (this.won || this.paused || this.awaitingStart) return;
 
       for (let r = 0; r < this.N; r++) {
         for (let c = 0; c < this.N; c++) {
@@ -3576,13 +3672,26 @@
     },
 
     setPaused(state) {
-      if (this.won) return;
+      if (this.won || (state && this.awaitingStart)) return;
       this.paused = state;
       $('qBoard').classList.toggle('blurred', state);
       $('qPauseOverlay').classList.toggle('show', state);
       $('qPauseIcon').innerHTML = state
         ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
         : '<rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect>';
+    },
+
+    setAwaitingStart(state) {
+      this.awaitingStart = state;
+      $('qBoard').classList.toggle('blurred', state);
+      $('qStartOverlay').classList.toggle('show', state);
+    },
+
+    beginGame() {
+      if (!this.awaitingStart) return;
+      this.setAwaitingStart(false);
+      this.elapsed = 0;
+      $('qTimerText').textContent = '0:00';
     },
 
     handleWin() {
@@ -3613,7 +3722,7 @@
         showVictoryModal({
           game: 'queens',
           title: this.hintsUsed === 0 ? 'Flawless!' : 'Puzzle complete!',
-          sub: this.mode === 'daily' ? 'Daily 8×8 completed' : `Practice ${this.N}×${this.N} solved`,
+          sub: this.mode === 'daily' ? `Daily ${this.N}×${this.N} completed` : `Practice ${this.N}×${this.N} solved`,
           badge: `${capFirst(this.activeDiff)} · Logic Tier ${this.analysis ? this.analysis.maxTier : 1} · Unique`,
           time: formatTime(this.elapsed),
           best: formatTime(qStats.bestTimes[bestKey]),
@@ -3625,17 +3734,19 @@
     startNewGame(forcedSeed = null, isChallenge = false) {
       const reqId = ++this.requestId;
       this.loading = true;
+      this.setAwaitingStart(false);
       this.setPaused(false);
       this.clearHint();
       closeAllModals();
 
       let seed = null;
       if (this.mode === 'daily') {
-        this.N = 8;
-        this.activeDiff = 'hard';
+        // Like LinkedIn, the daily board size changes from day to day (7×7 up to 10×10).
         seed = hashString(`li-queens-daily-${getTodayKey()}`);
+        this.N = [7, 8, 8, 9, 9, 9, 10][hashString(`li-queens-daily-size-${getTodayKey()}`) % 7];
+        this.activeDiff = 'hard';
         this.isChallenge = false;
-        $('qModeSubtitle').textContent = 'Daily 8×8';
+        $('qModeSubtitle').textContent = `Daily ${this.N}×${this.N}`;
         $('qSeedTag').style.display = 'none';
       } else {
         this.N = this.practiceSize;
@@ -3676,9 +3787,11 @@
         $('qRatingDot').className = `rating-dot ${this.activeDiff}`;
         $('qRatingText').textContent = `${capFirst(this.activeDiff)} · Logic ${tierNames[this.analysis ? this.analysis.maxTier : 1]}`;
 
+        $('qRatingDot').closest('.rating-bar').style.display = this.mode === 'daily' ? 'none' : '';
         this.buildBoard();
         this.render();
         $('qLoadingOverlay').classList.remove('show');
+        this.setAwaitingStart(this.mode === 'daily');
       }, 20);
     }
   };
@@ -5227,7 +5340,7 @@
       // 1. Queens Engine
       try {
         const t0 = performance.now();
-        for (const [sz, diff] of [[6, 'easy'], [7, 'medium'], [8, 'hard']]) {
+        for (const [sz, diff] of [[6, 'easy'], [7, 'medium'], [8, 'hard'], [9, 'hard'], [10, 'medium']]) {
           const p = QueensEngine.generatePuzzle(sz, diff, 100 + sz);
           for (let k = 0; k < sz; k++) {
             if (!QueensEngine.isRegionContiguous(sz, p.reg, k)) throw new Error(`Region ${k} not contiguous`);
@@ -5236,9 +5349,9 @@
           const solved = QueensEngine.solveLogical(sz, p.reg, 5);
           if (!solved.solved) throw new Error(`5-tier solver failed on ${sz}x${sz}`);
         }
-        addRow('Queens Engine (6×6–8×8)', true, 'Contiguous regions, uniqueness & 5-tier solvability verified', Math.round(performance.now() - t0));
+        addRow('Queens Engine (6×6–10×10)', true, 'Contiguous regions, uniqueness & 5-tier solvability verified', Math.round(performance.now() - t0));
       } catch (err) {
-        addRow('Queens Engine (6×6–8×8)', false, err.message, 0);
+        addRow('Queens Engine (6×6–10×10)', false, err.message, 0);
       }
 
       // 2. Zip Engine
@@ -5367,8 +5480,8 @@
       $('helpBody').innerHTML = `
         <div class="rule-item"><span class="rule-num">1</span><div>Place <strong>exactly one crown</strong> in every <strong>row</strong>, <strong>column</strong>, and <strong>color region</strong>.</div></div>
         <div class="rule-item"><span class="rule-num">2</span><div>Two crowns <strong>cannot touch</strong> each other, <strong>not even diagonally</strong>.</div></div>
-        <div class="rule-item"><span class="rule-num">3</span><div><strong>Tap once</strong> for &times;, <strong>tap twice</strong> for a crown. Drag across empty cells to paint &times;'s, or drag from an &times; to erase.</div></div>
-        <div class="rule-item"><span class="rule-num">4</span><div>Press <strong>Hint</strong> for a step-by-step causal explanation (including an interactive proof stepper on Tier 5 contradictions).</div></div>
+        <div class="rule-item"><span class="rule-num">3</span><div><strong>Tap once</strong> to place &times;, <strong>tap twice</strong> for a crown, tap again to clear. Drag across cells to place several &times;'s.</div></div>
+        <div class="rule-item"><span class="rule-num">4</span><div>Every puzzle has <strong>exactly one solution</strong> and can be solved <strong>without guessing</strong>. Stuck? <strong>Hint</strong> shows the next logical step or points out a wrong placement.</div></div>
       `;
     } else if (activeGame === 'sudoku') {
       $('helpTitle').textContent = 'How to play Sudoku';
@@ -5394,6 +5507,9 @@
     $('optShowClock').checked = settings.showClock;
     $('optSound').checked = settings.sound;
     $('optAutoX').checked = settings.autoX;
+    $('optAutoCheck').checked = settings.autoCheck;
+    $('optShowCoords').checked = settings.showCoords;
+    document.querySelector('.q-coord-shell').classList.toggle('no-coords', !settings.showCoords);
     $('optZipStranded').checked = settings.zipStrandedWarn;
     $('qTimerPill').classList.toggle('hidden', !settings.showClock);
     $('zTimerPill').classList.toggle('hidden', !settings.showClock);
@@ -5419,6 +5535,7 @@
   window.addEventListener('hashchange', applyChallengeFromHash);
 
   $('qPauseBtn').addEventListener('click', () => Q.setPaused(!Q.paused));
+  $('qStartBtn').addEventListener('click', () => Q.beginGame());
   $('qResumeBtn').addEventListener('click', () => Q.setPaused(false));
   $('zPauseBtn').addEventListener('click', () => Z.setPaused(!Z.paused));
   $('zResumeBtn').addEventListener('click', () => Z.setPaused(false));
@@ -5445,6 +5562,8 @@
   $('optShowClock').addEventListener('change', (e) => { settings.showClock = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optSound').addEventListener('change', (e) => { settings.sound = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optAutoX').addEventListener('change', (e) => { settings.autoX = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); });
+  $('optAutoCheck').addEventListener('change', (e) => { settings.autoCheck = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); });
+  $('optShowCoords').addEventListener('change', (e) => { settings.showCoords = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optSudokuAutoNotes').addEventListener('change', (e) => { settings.sudokuAutoNotes = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); });
   $('optSudokuHighlight').addEventListener('change', (e) => { settings.sudokuHighlight = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); if (sudokuInitialized) S.render(); });
   $('optZipStranded').addEventListener('change', (e) => { settings.zipStrandedWarn = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); if (zipInitialized) Z.syncLogicalUI(); });
@@ -5540,7 +5659,7 @@
   }
 
   $('qBoard').addEventListener('pointerdown', (e) => {
-    if (Q.won || Q.paused || e.button !== 0) return;
+    if (Q.won || Q.paused || Q.awaitingStart || e.button !== 0) return;
     const pos = qCellFromPoint(e.clientX, e.clientY);
     if (!pos) return;
     Q.focus = { r: pos.r, c: pos.c };
@@ -5737,7 +5856,7 @@
       return;
     }
 
-    if (activeGame === 'queens' && !Q.won && !Q.paused) {
+    if (activeGame === 'queens' && !Q.won && !Q.paused && !Q.awaitingStart) {
       const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
       if (move) {
         e.preventDefault();
