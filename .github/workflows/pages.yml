@@ -27,6 +27,8 @@ jobs:
         run: |
           mkdir -p _site
           cp Index.html _site/index.html
+          cp manifest.json sw.js _site/
+          cp -r icons _site/icons
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -8,6 +8,9 @@
 <!-- PWA & Mobile App Meta -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0A66C2">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LinkedIn Games">
@@ -3002,55 +3005,56 @@
     $('settingsInstallRow').style.display = installed ? 'none' : 'flex';
   }
 
-  const MANIFEST_SNIPPET = `{
-  "name": "Queens & Zip",
-  "short_name": "Queens & Zip",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#F4F2EE",
-  "theme_color": "#0A66C2"
-}`;
-
-  const SW_SNIPPET = `const CACHE = 'queens-zip-v1';
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
-});
-self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-});`;
-
-  function renderInstallModal() {
+  function detectPlatform() {
     const ua = navigator.userAgent || '';
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const body = $('installModalBody');
+    if (isIOS) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
+  }
 
-    const platformSteps = isIOS
-      ? `<div class="rule-item"><span class="rule-num">1</span><div>Tap the <strong>Share</strong> button in Safari.</div></div>
-         <div class="rule-item"><span class="rule-num">2</span><div>Tap <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</div></div>`
-      : `<div class="rule-item"><span class="rule-num">1</span><div>In <strong>Chrome / Edge</strong>, click the <strong>Install</strong> icon in the address bar (or menu &rarr; <strong>Install app</strong>).</div></div>
-         <div class="rule-item"><span class="rule-num">2</span><div>On <strong>GitHub Pages</strong>, rename this file to <code>index.html</code> and add the two files below to your repo root for offline PWA support.</div></div>`;
+  const SHARE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>';
+  const MENU_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="vertical-align:-3px"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>';
 
-    body.innerHTML = `
-      ${platformSteps}
-      <div class="code-snippet-box">
-        <div class="code-snippet-head">
-          <span>manifest.json</span>
-          <button class="step-btn" id="copyManifestBtn">Copy</button>
+  function installStepsHtml(platform) {
+    const step = (n, html) => `<div class="rule-item"><span class="rule-num">${n}</span><div>${html}</div></div>`;
+    if (platform === 'ios') {
+      const ua = navigator.userAgent || '';
+      const notSafari = /CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|LinkedInApp/i.test(ua);
+      const warn = notSafari
+        ? `<div class="conflict-pill warn" style="margin:0 0 10px;white-space:normal;border-radius:12px;">Open this page in <strong>&nbsp;Safari&nbsp;</strong> first. Other iPhone browsers can't always add apps to the Home Screen.</div>`
+        : '';
+      return warn +
+        step(1, `Open this page in <strong>Safari</strong>.`) +
+        step(2, `Tap the <strong>Share</strong> button ${SHARE_ICON} (bottom bar, or top-right on iPad).`) +
+        step(3, `Scroll down and tap <strong>Add to Home Screen</strong>.`) +
+        step(4, `Tap <strong>Add</strong>. The <strong>LI Games</strong> icon now sits on your Home Screen and opens full-screen, even offline.`);
+    }
+    if (platform === 'android') {
+      return step(1, `Open this page in <strong>Chrome</strong> (Samsung Internet and Edge work too).`) +
+        step(2, `Tap the <strong>menu</strong> ${MENU_ICON} in the top corner.`) +
+        step(3, `Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>), then <strong>Install</strong>.`) +
+        step(4, `Open <strong>LI Games</strong> from your app drawer or Home screen. It runs full-screen and works offline.`);
+    }
+    return step(1, `In <strong>Chrome</strong> or <strong>Edge</strong>, click the <strong>Install</strong> icon at the right end of the address bar.`) +
+      step(2, `Or open the browser menu &rarr; <strong>Install LI Games</strong> / <strong>Apps &rarr; Install this site as an app</strong>.`) +
+      step(3, `On <strong>Safari (Mac)</strong>: File &rarr; <strong>Add to Dock</strong>.`);
+  }
+
+  function renderInstallModal(forced) {
+    const platform = forced || detectPlatform();
+    const tabs = [['android', 'Android'], ['ios', 'iPhone / iPad'], ['desktop', 'Desktop']];
+    $('installModalBody').innerHTML = `
+      <p class="overlay-sub" style="margin:0 0 12px;text-align:center;">Add LinkedIn Games to your phone like a normal app. Free, no app store needed.</p>
+      <div style="display:flex;justify-content:center;margin-bottom:14px;">
+        <div class="segmented" id="installTabs">
+          ${tabs.map(([k, l]) => `<button class="seg-btn${k === platform ? ' active' : ''}" data-iplat="${k}">${l}</button>`).join('')}
         </div>
-        <pre class="code-snippet-pre" id="manifestPre"></pre>
       </div>
-      <div class="code-snippet-box">
-        <div class="code-snippet-head">
-          <span>sw.js</span>
-          <button class="step-btn" id="copySwBtn">Copy</button>
-        </div>
-        <pre class="code-snippet-pre" id="swPre"></pre>
-      </div>
+      ${installStepsHtml(platform)}
+      <div class="setting-desc" style="margin-top:10px;">Tip: your streaks and best times stay saved on the device.</div>
     `;
-    $('manifestPre').textContent = MANIFEST_SNIPPET;
-    $('swPre').textContent = SW_SNIPPET;
-    $('copyManifestBtn').addEventListener('click', () => { copyTextSafe(MANIFEST_SNIPPET); showToast('manifest.json copied!'); });
-    $('copySwBtn').addEventListener('click', () => { copyTextSafe(SW_SNIPPET); showToast('sw.js copied!'); });
+    document.querySelectorAll('#installTabs [data-iplat]').forEach(b => b.addEventListener('click', () => renderInstallModal(b.dataset.iplat)));
   }
 
   async function triggerInstallFlow() {
@@ -3066,7 +3070,7 @@ self.addEventListener('fetch', e => {
         window.__deferredInstallPrompt = null;
         if (choice && choice.outcome === 'accepted') {
           updateInstallUI();
-          showToast('Queens & Zip installed!');
+          showToast('LI Games installed!');
         }
         return;
       } catch (_) {}
@@ -3080,7 +3084,7 @@ self.addEventListener('fetch', e => {
     window.__deferredInstallPrompt = null;
     updateInstallUI();
     closeAllModals();
-    showToast('Queens & Zip installed!');
+    showToast('LI Games installed!');
   });
 
   window.addEventListener('load', () => {
