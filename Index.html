@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Queens &amp; Zip — LinkedIn Games Hub</title>
+<title>Queens, Zip &amp; Sudoku — LinkedIn Games Hub</title>
 
 <!-- PWA & Mobile App Meta -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0A66C2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Queens &amp; Zip">
+<meta name="apple-mobile-web-app-title" content="LinkedIn Games">
 
 <!-- Open Graph & Social Preview -->
-<meta property="og:title" content="Queens &amp; Zip — LinkedIn Games Hub">
-<meta property="og:description" content="Play daily and practice Queens and Zip logic puzzles with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
+<meta property="og:title" content="Queens, Zip &amp; Sudoku — LinkedIn Games Hub">
+<meta property="og:description" content="Play daily and practice Queens, Zip and Sudoku logic puzzles with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Queens &amp; Zip — LinkedIn Games Hub">
-<meta name="twitter:description" content="Daily &amp; Practice Queens and Zip logic puzzles. Race friends on identical seeded boards.">
+<meta name="twitter:title" content="Queens, Zip &amp; Sudoku — LinkedIn Games Hub">
+<meta name="twitter:description" content="Daily &amp; Practice Queens, Zip and Sudoku logic puzzles. Race friends on identical seeded boards.">
 
 <script>
   window.__deferredInstallPrompt = null;
@@ -1159,6 +1159,129 @@
     text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* =========================================================
+     SUDOKU (6×6 MINI & 9×9 CLASSIC)
+     ========================================================= */
+  .sudoku-badge { background: var(--li-green-soft); border: 1px solid #B6E2C9; }
+  .victory-circle.sudoku-circle { background: var(--li-green-soft); border: 2px solid var(--li-green); }
+
+  .s-board-wrap {
+    width: min(100%, 468px);
+    max-width: min(468px, 58vh);
+    margin: 0 auto;
+  }
+
+  .s-board {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    border: 3px solid #111111;
+    border-radius: 10px;
+    overflow: hidden;
+    touch-action: manipulation;
+    background: #FFFFFF;
+  }
+  .s-board.blurred { filter: blur(10px); }
+
+  .s-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #D6D4CF;
+    border-bottom: 1px solid #D6D4CF;
+    background: #FFFFFF;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.1s;
+    min-width: 0;
+    min-height: 0;
+  }
+  .s-cell.box-r { border-right: 2px solid #111111; }
+  .s-cell.box-b { border-bottom: 2px solid #111111; }
+  .s-cell.last-c { border-right: 0; }
+  .s-cell.last-r { border-bottom: 0; }
+
+  .s-cell.peer { background: #F3F7FB; }
+  .s-cell.same { background: #DCEBFB; }
+  .s-cell.sel { background: #BFDBF7; }
+  .s-cell.conflict { background: var(--li-red-soft); }
+  .s-cell.conflict.sel { background: #F9CFD1; }
+  .s-cell.hint-unit { background: #FFF6E5; }
+  .s-cell.hint-elim { background: #F3EEFF; }
+  .s-cell.hint-target { background: #FFE3A8; box-shadow: inset 0 0 0 2.5px #C37D16; }
+  .s-cell.hint-wrong { background: #F9CFD1; box-shadow: inset 0 0 0 2.5px var(--li-red); }
+
+  .s-val {
+    font-size: var(--s-font, 26px);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--li-blue);
+  }
+  .s-cell.given .s-val { color: var(--ink); font-weight: 700; }
+  .s-cell.conflict .s-val { color: var(--li-red); }
+  .s-cell.pop .s-val { animation: popIn 0.18s ease-out; }
+
+  .s-notes {
+    position: absolute;
+    inset: 2px;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    pointer-events: none;
+  }
+  .s-note {
+    font-size: var(--s-note, 10px);
+    font-weight: 600;
+    line-height: 1;
+    color: #7A7873;
+  }
+  .s-note.hl { color: #FFFFFF; background: var(--li-blue); border-radius: 3px; padding: 0 2px; }
+
+  .s-pad {
+    width: 100%;
+    display: grid;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .s-key {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink);
+    font: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 8px 0 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+  }
+  .s-key:hover:not(:disabled) { background: #F4F2EE; border-color: #C8C6C0; }
+  .s-key:active:not(:disabled) { transform: scale(0.96); }
+  .s-key small { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+  .s-key.done { opacity: 0.35; }
+  .s-key svg { width: 20px; height: 20px; margin: 2px 0 3px; }
+  .s-pad.notes-on .s-key:not(.erase) { color: var(--li-blue); border-color: #C2DCF5; background: var(--li-blue-soft); }
+
+  .action-btn.toggle-on { background: var(--li-blue); border-color: var(--li-blue); color: #FFFFFF; }
+  .action-btn.toggle-on:hover:not(:disabled) { background: var(--li-blue-hover); border-color: var(--li-blue-hover); }
+
+  @media (max-width: 420px) {
+    .s-key { font-size: 18px; padding: 7px 0 4px; }
+    .s-pad { gap: 4px; }
+  }
+
+  /* Three-tab hub nav: move the game switcher to its own row on narrow screens */
+  @media (max-width: 600px) {
+    .hub-nav { flex-wrap: wrap; row-gap: 6px; }
+    .hub-switcher { order: 3; width: 100%; }
+    .hub-tab { flex: 1; justify-content: center; padding: 6px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -1167,7 +1290,7 @@
 <div class="toast" id="hubToast" role="status" aria-live="polite"></div>
 
 <!-- =========================================================
-     STICKY NAVIGATION HEADER (QUEENS & ZIP ONLY)
+     STICKY NAVIGATION HEADER (QUEENS, ZIP & SUDOKU)
      ========================================================= -->
 <nav class="hub-nav-wrap" aria-label="LinkedIn Games Hub Navigation">
   <div class="hub-nav">
@@ -1193,6 +1316,16 @@
         </svg>
         <span>Zip</span>
         <svg class="hub-tab-check" id="navZipCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+
+      <button class="hub-tab" id="navSudoku" role="tab" aria-selected="false">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2.5"></rect>
+          <line x1="9.2" y1="4" x2="9.2" y2="20" stroke="#057642"></line><line x1="14.8" y1="4" x2="14.8" y2="20" stroke="#057642"></line>
+          <line x1="4" y1="9.2" x2="20" y2="9.2" stroke="#057642"></line><line x1="4" y1="14.8" x2="20" y2="14.8" stroke="#057642"></line>
+        </svg>
+        <span>Sudoku</span>
+        <svg class="hub-tab-check" id="navSudokuCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
     </div>
 
@@ -1470,6 +1603,114 @@
 </main>
 
 <!-- =========================================================
+     PANEL 3: SUDOKU (6×6 MINI & 9×9 CLASSIC)
+     ========================================================= -->
+<main class="game-card game-panel hidden" id="sudokuPanel">
+  <header class="header">
+    <div class="brand">
+      <div class="logo-badge sudoku-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect>
+          <line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line>
+          <line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line>
+        </svg>
+      </div>
+      <div class="title-group">
+        <h1 class="title">Sudoku</h1>
+        <div class="mode-sub-row">
+          <span class="mode-pill" id="sModeSubtitle">Practice 9×9</span>
+          <span class="seed-tag" id="sSeedTag">#000000</span>
+          <span class="challenge-badge" id="sChallengeBadge">Challenge</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" id="sPauseBtn" title="Pause Sudoku" aria-label="Pause Sudoku">
+        <svg id="sPauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg>
+      </button>
+      <div class="timer-pill" id="sTimerPill" aria-label="Sudoku elapsed time">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+        <span id="sTimerText">0:00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-stack">
+    <div class="mode-bar">
+      <div class="segmented" role="tablist" aria-label="Sudoku mode">
+        <button class="seg-btn" id="sDailyTab" role="tab" aria-selected="false">
+          Daily
+          <svg class="daily-check" id="sDailyCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+        <button class="seg-btn active" id="sPracticeTab" role="tab" aria-selected="true">Practice</button>
+      </div>
+
+      <div class="pill-group" id="sDiffGroup" aria-label="Sudoku difficulty">
+        <button class="diff-pill" data-sdiff="easy" data-diff="easy">Easy</button>
+        <button class="diff-pill active" data-sdiff="medium" data-diff="medium">Medium</button>
+        <button class="diff-pill" data-sdiff="hard" data-diff="hard">Hard</button>
+        <button class="diff-pill" data-sdiff="expert" data-diff="expert">Expert</button>
+      </div>
+    </div>
+
+    <div class="practice-row" id="sPracticeRow">
+      <div class="pill-group" id="sSizeGroup" aria-label="Sudoku board size">
+        <button class="size-pill" data-ssize="6">6×6 Mini</button>
+        <button class="size-pill active" data-ssize="9">9×9 Classic</button>
+      </div>
+      <button class="new-btn" id="sNewBtn">New</button>
+    </div>
+  </div>
+
+  <div class="rating-bar">
+    <div class="rating-pill">
+      <span class="rating-dot medium" id="sRatingDot"></span>
+      <span id="sRatingText">Medium · 9×9</span>
+    </div>
+  </div>
+
+  <div class="conflict-slot" id="sConflictSlot" aria-live="polite"></div>
+
+  <div class="board-wrap s-board-wrap">
+    <div class="s-board" id="sBoard" role="grid" aria-label="Sudoku puzzle board"></div>
+
+    <div class="board-overlay" id="sPauseOverlay">
+      <h2 class="overlay-title">Game paused</h2>
+      <p class="overlay-sub">Take a breather, your clock is stopped.</p>
+      <button class="primary-pill-btn" id="sResumeBtn">Resume</button>
+    </div>
+
+    <div class="board-overlay" id="sLoadingOverlay">
+      <div class="spinner"></div>
+      <p class="overlay-sub" id="sLoadingText" style="margin:0;font-weight:600;">Crafting Sudoku...</p>
+    </div>
+  </div>
+
+  <div class="s-pad" id="sPad" aria-label="Number pad"></div>
+
+  <div class="action-bar">
+    <button class="action-btn" id="sUndoBtn" disabled>Undo</button>
+    <button class="action-btn" id="sNotesBtn" aria-pressed="false">Notes: Off</button>
+    <button class="action-btn" id="sHintBtn">Hint</button>
+  </div>
+
+  <div class="hint-card" id="sHintCard" role="status" aria-live="polite">
+    <div class="hint-top">
+      <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>
+      <div class="hint-body-wrap">
+        <div class="hint-title" id="sHintTitle">Hint</div>
+        <div class="hint-rich" id="sHintRich"></div>
+      </div>
+    </div>
+    <div class="hint-actions">
+      <button class="hint-btn-dismiss" id="sHintClose">Dismiss</button>
+      <button class="hint-btn-apply" id="sHintApply">Apply Step</button>
+    </div>
+  </div>
+</main>
+
+<!-- =========================================================
      SETTINGS MODAL (WITH BUILT-IN ENGINE SELF-TEST)
      ========================================================= -->
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1497,7 +1738,7 @@
     <div class="setting-row" id="settingsInstallRow">
       <div>
         <div class="setting-label">Install as App</div>
-        <div class="setting-desc">Add Queens &amp; Zip to your home screen or GitHub Pages</div>
+        <div class="setting-desc">Add Queens, Zip &amp; Sudoku to your home screen or GitHub Pages</div>
       </div>
       <button class="new-btn" id="settingsInstallBtn">Install</button>
     </div>
@@ -1532,11 +1773,27 @@
       <label class="switch"><input type="checkbox" id="optZipStranded"><span class="slider"></span></label>
     </div>
 
+    <div class="setting-section">Sudoku</div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Auto-clear notes</div>
+        <div class="setting-desc">Placing a digit removes it from notes in the same row, column &amp; box</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="optSudokuAutoNotes"><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Highlight matching digits</div>
+        <div class="setting-desc">Shade every cell and note holding the selected digit</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="optSudokuHighlight"><span class="slider"></span></label>
+    </div>
+
     <div class="setting-section">Data &amp; Diagnostics</div>
     <div class="setting-row">
       <div>
         <div class="setting-label">Reset statistics</div>
-        <div class="setting-desc">Clear saved streaks and best times for Queens &amp; Zip</div>
+        <div class="setting-desc">Clear saved streaks and best times for Queens, Zip &amp; Sudoku</div>
       </div>
       <button class="danger-btn" id="resetStatsBtn">Reset Stats</button>
     </div>
@@ -1545,7 +1802,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div>
           <div class="setting-label">Engine Self-Test</div>
-          <div class="setting-desc">Verifies Queens, Zip, uniqueness &amp; gameplay invariants</div>
+          <div class="setting-desc">Verifies Queens, Zip, Sudoku, uniqueness &amp; gameplay invariants</div>
         </div>
         <button class="new-btn" id="runSelfTestBtn">Run Engine Self-Test</button>
       </div>
@@ -1568,6 +1825,7 @@
       <div class="segmented">
         <button class="seg-btn active" id="statsTabQueens">Queens</button>
         <button class="seg-btn" id="statsTabZip">Zip</button>
+        <button class="seg-btn" id="statsTabSudoku">Sudoku</button>
       </div>
     </div>
 
@@ -1631,7 +1889,7 @@
 <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
   <div class="modal">
     <div class="modal-head">
-      <h2 class="modal-title" id="installTitle">Install Queens &amp; Zip</h2>
+      <h2 class="modal-title" id="installTitle">Install LinkedIn Games</h2>
       <button class="close-btn" data-close-modal>&times;</button>
     </div>
     <div id="installModalBody"></div>
@@ -1683,7 +1941,8 @@
   const STORAGE_KEYS = {
     settings: 'li_hub_settings_v4',
     qStats:   'li_hub_queens_stats_v4',
-    zStats:   'li_hub_zip_stats_v4'
+    zStats:   'li_hub_zip_stats_v4',
+    sStats:   'li_hub_sudoku_stats_v1'
   };
 
   function defaultStats() {
@@ -1708,11 +1967,14 @@
     sound: true,
     autoX: true,
     zipTheme: 'blue',
-    zipStrandedWarn: true
+    zipStrandedWarn: true,
+    sudokuAutoNotes: true,
+    sudokuHighlight: true
   });
 
   let qStats = loadJson(STORAGE_KEYS.qStats, defaultStats());
   let zStats = loadJson(STORAGE_KEYS.zStats, defaultStats());
+  let sStats = loadJson(STORAGE_KEYS.sStats, defaultStats());
 
   function getTodayKey() {
     const d = new Date();
@@ -2837,6 +3099,7 @@ self.addEventListener('fetch', e => {
      ========================================================= */
   let activeGame = 'queens';
   let zipInitialized = false;
+  let sudokuInitialized = false;
   let lastVictoryGame = 'queens';
   let lastShareText = '';
 
@@ -2848,6 +3111,9 @@ self.addEventListener('fetch', e => {
     $('qDailyCheck').classList.toggle('show', qDone);
     $('navZipCheck').classList.toggle('show', zDone);
     $('zDailyCheck').classList.toggle('show', zDone);
+    const sDone = sStats.lastDailyDate === today;
+    $('navSudokuCheck').classList.toggle('show', sDone);
+    $('sDailyCheck').classList.toggle('show', sDone);
   }
 
   function switchGame(target) {
@@ -2859,6 +3125,18 @@ self.addEventListener('fetch', e => {
     $('navZip').setAttribute('aria-selected', String(target === 'zip'));
     $('queensPanel').classList.toggle('hidden', target !== 'queens');
     $('zipPanel').classList.toggle('hidden', target !== 'zip');
+    $('navSudoku').classList.toggle('active', target === 'sudoku');
+    $('navSudoku').setAttribute('aria-selected', String(target === 'sudoku'));
+    $('sudokuPanel').classList.toggle('hidden', target !== 'sudoku');
+
+    if (target === 'sudoku') {
+      if (!sudokuInitialized) {
+        sudokuInitialized = true;
+        S.startNewGame();
+      } else {
+        S.sizeFonts();
+      }
+    }
 
     if (target === 'zip') {
       if (!zipInitialized) {
@@ -2875,6 +3153,11 @@ self.addEventListener('fetch', e => {
       if (!Q.paused && !Q.won && !Q.loading) {
         Q.elapsed++;
         $('qTimerText').textContent = formatTime(Q.elapsed);
+      }
+    } else if (activeGame === 'sudoku') {
+      if (sudokuInitialized && !S.paused && !S.won && !S.loading) {
+        S.elapsed++;
+        $('sTimerText').textContent = formatTime(S.elapsed);
       }
     } else if (zipInitialized && !Z.paused && !Z.won && !Z.loading) {
       Z.elapsed++;
@@ -4105,10 +4388,730 @@ self.addEventListener('fetch', e => {
   };
 
   /* =========================================================
+     7B. SUDOKU ENGINE (6×6 MINI & 9×9, SEEDED, UNIQUE, TIER-GRADED)
+     ========================================================= */
+  const SudokuEngine = (() => {
+    const geoCache = {};
+
+    function geo(N) {
+      if (geoCache[N]) return geoCache[N];
+      const BR = N === 6 ? 2 : 3;
+      const BC = 3;
+      const L = N * N;
+      const rowOf = new Int8Array(L), colOf = new Int8Array(L), boxOf = new Int8Array(L);
+      const units = [];
+      const rows = [], cols = [], boxes = [];
+      for (let i = 0; i < N; i++) { rows.push([]); cols.push([]); boxes.push([]); }
+      for (let i = 0; i < L; i++) {
+        const r = (i / N) | 0, c = i % N;
+        const b = ((r / BR) | 0) * (N / BC) + ((c / BC) | 0);
+        rowOf[i] = r; colOf[i] = c; boxOf[i] = b;
+        rows[r].push(i); cols[c].push(i); boxes[b].push(i);
+      }
+      rows.forEach((cells, k) => units.push({ kind: 'row', idx: k, cells }));
+      cols.forEach((cells, k) => units.push({ kind: 'col', idx: k, cells }));
+      boxes.forEach((cells, k) => units.push({ kind: 'box', idx: k, cells }));
+      const peers = [];
+      for (let i = 0; i < L; i++) {
+        const s = new Set([...rows[rowOf[i]], ...cols[colOf[i]], ...boxes[boxOf[i]]]);
+        s.delete(i);
+        peers.push(Int16Array.from(s));
+      }
+      const ALL = (1 << (N + 1)) - 2; // bits 1..N
+      return (geoCache[N] = { N, BR, BC, L, rowOf, colOf, boxOf, rows, cols, boxes, units, peers, ALL });
+    }
+
+    function popcount(x) { let c = 0; while (x) { x &= x - 1; c++; } return c; }
+    function bitsOf(mask) { const out = []; for (let d = 1; d < 16; d++) if (mask & (1 << d)) out.push(d); return out; }
+
+    // Bitmask backtracking with MRV; counts up to `limit` solutions. Optionally fills `out` with the first solution.
+    function countSolutions(N, grid, limit = 2, rng = null, out = null) {
+      const G = geo(N);
+      const g = Int8Array.from(grid);
+      const rm = new Int32Array(N), cm = new Int32Array(N), bm = new Int32Array(N);
+      for (let i = 0; i < G.L; i++) {
+        const v = g[i];
+        if (!v) continue;
+        const bit = 1 << v;
+        if ((rm[G.rowOf[i]] | cm[G.colOf[i]] | bm[G.boxOf[i]]) & bit) return 0;
+        rm[G.rowOf[i]] |= bit; cm[G.colOf[i]] |= bit; bm[G.boxOf[i]] |= bit;
+      }
+      let count = 0;
+      let nodes = 0;
+      function rec() {
+        if (++nodes > 400000) return;
+        let best = -1, bestMask = 0, bestCnt = 99;
+        for (let i = 0; i < G.L; i++) {
+          if (g[i]) continue;
+          const m = G.ALL & ~(rm[G.rowOf[i]] | cm[G.colOf[i]] | bm[G.boxOf[i]]);
+          const cnt = popcount(m);
+          if (cnt === 0) return;
+          if (cnt < bestCnt) { best = i; bestMask = m; bestCnt = cnt; if (cnt === 1) break; }
+        }
+        if (best === -1) {
+          count++;
+          if (out && count === 1) for (let i = 0; i < G.L; i++) out[i] = g[i];
+          return;
+        }
+        const digits = bitsOf(bestMask);
+        if (rng) {
+          for (let k = digits.length - 1; k > 0; k--) {
+            const j = Math.floor(rng() * (k + 1));
+            const t = digits[k]; digits[k] = digits[j]; digits[j] = t;
+          }
+        }
+        const r = G.rowOf[best], c = G.colOf[best], b = G.boxOf[best];
+        for (const d of digits) {
+          const bit = 1 << d;
+          g[best] = d; rm[r] |= bit; cm[c] |= bit; bm[b] |= bit;
+          rec();
+          g[best] = 0; rm[r] &= ~bit; cm[c] &= ~bit; bm[b] &= ~bit;
+          if (count >= limit) return;
+        }
+      }
+      rec();
+      return count;
+    }
+
+    function computeCands(N, grid) {
+      const G = geo(N);
+      const cands = new Int32Array(G.L);
+      for (let i = 0; i < G.L; i++) {
+        if (grid[i]) continue;
+        let used = 0;
+        for (const p of G.peers[i]) if (grid[p]) used |= 1 << grid[p];
+        cands[i] = G.ALL & ~used;
+      }
+      return cands;
+    }
+
+    // One logical step. Tier 1: naked single, 2: hidden single, 3: pointing/claiming/naked pair eliminations.
+    function findStep(N, grid, cands, maxTier) {
+      const G = geo(N);
+      for (let i = 0; i < G.L; i++) {
+        if (!grid[i] && popcount(cands[i]) === 1) {
+          return { tier: 1, type: 'naked', cell: i, digit: bitsOf(cands[i])[0] };
+        }
+      }
+      if (maxTier < 2) return null;
+      // Hidden singles: boxes first (most natural for humans), then rows, then columns
+      const order = [...G.units.filter(u => u.kind === 'box'), ...G.units.filter(u => u.kind !== 'box')];
+      for (const u of order) {
+        for (let d = 1; d <= N; d++) {
+          const bit = 1 << d;
+          let spot = -1, cnt = 0, placed = false;
+          for (const i of u.cells) {
+            if (grid[i] === d) { placed = true; break; }
+            if (!grid[i] && (cands[i] & bit)) { spot = i; cnt++; }
+          }
+          if (!placed && cnt === 1) return { tier: 2, type: 'hidden', cell: spot, digit: d, unit: u };
+        }
+      }
+      if (maxTier < 3) return null;
+      // Pointing (box → line) and claiming (line → box)
+      for (const u of G.units) {
+        for (let d = 1; d <= N; d++) {
+          const bit = 1 << d;
+          const spots = u.cells.filter(i => !grid[i] && (cands[i] & bit));
+          if (spots.length < 2) continue;
+          const targets = [];
+          if (u.kind === 'box') {
+            const r0 = G.rowOf[spots[0]], c0 = G.colOf[spots[0]];
+            if (spots.every(i => G.rowOf[i] === r0)) targets.push({ kind: 'row', idx: r0, cells: G.rows[r0] });
+            if (spots.every(i => G.colOf[i] === c0)) targets.push({ kind: 'col', idx: c0, cells: G.cols[c0] });
+          } else {
+            const b0 = G.boxOf[spots[0]];
+            if (spots.every(i => G.boxOf[i] === b0)) targets.push({ kind: 'box', idx: b0, cells: G.boxes[b0] });
+          }
+          for (const t of targets) {
+            const elims = t.cells.filter(i => !grid[i] && !spots.includes(i) && (cands[i] & bit));
+            if (elims.length) {
+              return { tier: 3, type: u.kind === 'box' ? 'pointing' : 'claiming', digit: d, unit: u, target: t, spots, elims: elims.map(i => [i, bit]) };
+            }
+          }
+        }
+      }
+      // Naked pairs
+      for (const u of G.units) {
+        const empties = u.cells.filter(i => !grid[i]);
+        for (let a = 0; a < empties.length; a++) {
+          const m = cands[empties[a]];
+          if (popcount(m) !== 2) continue;
+          for (let b = a + 1; b < empties.length; b++) {
+            if (cands[empties[b]] !== m) continue;
+            const elims = empties.filter(i => i !== empties[a] && i !== empties[b] && (cands[i] & m)).map(i => [i, cands[i] & m]);
+            if (elims.length) return { tier: 3, type: 'pair', unit: u, spots: [empties[a], empties[b]], mask: m, elims };
+          }
+        }
+      }
+      return null;
+    }
+
+    function applyStep(N, grid, cands, step) {
+      const G = geo(N);
+      if (step.elims) {
+        for (const [i, m] of step.elims) cands[i] &= ~m;
+      } else {
+        grid[step.cell] = step.digit;
+        cands[step.cell] = 0;
+        const bit = 1 << step.digit;
+        for (const p of G.peers[step.cell]) cands[p] &= ~bit;
+      }
+    }
+
+    function solveLogical(N, puzzle, maxTier = 3) {
+      const grid = Int8Array.from(puzzle);
+      const cands = computeCands(N, grid);
+      let usedTier = 0, steps = 0;
+      while (steps < 2000) {
+        if (!grid.includes(0)) return { solved: true, maxTier: Math.max(1, usedTier), steps };
+        const st = findStep(N, grid, cands, maxTier);
+        if (!st) return { solved: false, maxTier: 4, steps };
+        usedTier = Math.max(usedTier, st.tier);
+        applyStep(N, grid, cands, st);
+        steps++;
+      }
+      return { solved: false, maxTier: 4, steps };
+    }
+
+    const DIFF_CFG = {
+      6: { easy: { tier: 1, min: 18 }, medium: { tier: 2, min: 13 }, hard: { tier: 3, min: 10 }, expert: { tier: 9, min: 8 } },
+      9: { easy: { tier: 1, min: 36 }, medium: { tier: 2, min: 29 }, hard: { tier: 3, min: 25 }, expert: { tier: 9, min: 22 } }
+    };
+    const TARGET_TIER = { easy: 1, medium: 2, hard: 3, expert: 4 };
+
+    function generateOnce(N, diff, rng) {
+      const G = geo(N);
+      const solution = new Int8Array(G.L);
+      countSolutions(N, new Int8Array(G.L), 1, rng, solution);
+      const puzzle = Int8Array.from(solution);
+      const cfg = DIFF_CFG[N][diff];
+
+      // Rotationally symmetric removal pairs
+      const pairs = [];
+      for (let i = 0; i < G.L; i++) {
+        const j = G.L - 1 - i;
+        if (i <= j) pairs.push(i === j ? [i] : [i, j]);
+      }
+      for (let k = pairs.length - 1; k > 0; k--) {
+        const j = Math.floor(rng() * (k + 1));
+        const t = pairs[k]; pairs[k] = pairs[j]; pairs[j] = t;
+      }
+      let clues = G.L;
+      for (const pr of pairs) {
+        if (clues - pr.length < cfg.min) continue;
+        const saved = pr.map(i => puzzle[i]);
+        pr.forEach(i => { puzzle[i] = 0; });
+        let ok = countSolutions(N, puzzle, 2) === 1;
+        if (ok && cfg.tier < 9) ok = solveLogical(N, puzzle, cfg.tier).solved;
+        if (ok) clues -= pr.length;
+        else pr.forEach((i, k) => { puzzle[i] = saved[k]; });
+      }
+      const grade = solveLogical(N, puzzle, 3);
+      return { puzzle, solution, clues, maxTier: grade.solved ? grade.maxTier : 4 };
+    }
+
+    function generatePuzzle(N, diff, seed) {
+      const rng = mulberry32(seed);
+      const target = TARGET_TIER[diff];
+      const t0 = Date.now();
+      let best = null, bestScore = Infinity;
+      for (let attempt = 0; attempt < 14; attempt++) {
+        const res = generateOnce(N, diff, rng);
+        const score = Math.abs(res.maxTier - target) * 100 + (target >= 3 ? res.clues : -res.clues * 0);
+        if (score < bestScore) { best = res; bestScore = score; }
+        if (res.maxTier === target) break;
+        if (Date.now() - t0 > 900) break;
+      }
+      return best;
+    }
+
+    return { geo, countSolutions, computeCands, findStep, applyStep, solveLogical, generatePuzzle, popcount, bitsOf };
+  })();
+
+  /* =========================================================
+     7C. SUDOKU CONTROLLER
+     ========================================================= */
+  const TIER_NAMES = { 1: 'Naked Singles', 2: 'Hidden Singles', 3: 'Pointing & Pairs', 4: 'Advanced Logic' };
+
+  const S = {
+    mode: 'practice',
+    practiceSize: 9,
+    practiceDiff: 'medium',
+    N: 9,
+    activeDiff: 'medium',
+    seed: null,
+    isChallenge: false,
+    given: null,
+    solution: null,
+    vals: null,
+    notes: null,
+    sel: -1,
+    notesMode: false,
+    hist: [],
+    won: false,
+    paused: false,
+    loading: false,
+    elapsed: 0,
+    hintsUsed: 0,
+    requestId: 0,
+    activeHint: null,
+    maxTier: 1,
+    clues: 0,
+    cells: [],
+    popCell: -1,
+
+    cellName(i) { return `<span class="coord-tag">R${((i / this.N) | 0) + 1}C${(i % this.N) + 1}</span>`; },
+    unitName(u) { return u.kind === 'row' ? `row ${u.idx + 1}` : u.kind === 'col' ? `column ${u.idx + 1}` : `box ${u.idx + 1}`; },
+
+    snapshot() {
+      this.hist.push({ vals: Int8Array.from(this.vals), notes: Int32Array.from(this.notes) });
+      if (this.hist.length > 300) this.hist.shift();
+      $('sUndoBtn').disabled = false;
+    },
+
+    undo() {
+      if (this.won || this.paused || !this.hist.length) return;
+      const h = this.hist.pop();
+      this.vals = h.vals;
+      this.notes = h.notes;
+      this.clearHint();
+      sfx.erase();
+      this.render();
+    },
+
+    setNotesMode(on) {
+      this.notesMode = on;
+      $('sNotesBtn').textContent = on ? 'Notes: On' : 'Notes: Off';
+      $('sNotesBtn').classList.toggle('toggle-on', on);
+      $('sNotesBtn').setAttribute('aria-pressed', String(on));
+      $('sPad').classList.toggle('notes-on', on);
+    },
+
+    select(i) {
+      if (this.won || this.paused || this.loading) return;
+      this.sel = i;
+      this.render();
+    },
+
+    input(d, forceNotes = false) {
+      if (this.won || this.paused || this.loading || this.sel < 0) return;
+      const i = this.sel;
+      if (this.given[i]) { sfx.bump(); return; }
+      const asNote = forceNotes || this.notesMode;
+      if (asNote) {
+        if (this.vals[i]) return;
+        this.clearHint();
+        this.snapshot();
+        this.notes[i] ^= (1 << d);
+        sfx.tapX();
+      } else {
+        this.clearHint();
+        this.snapshot();
+        if (this.vals[i] === d) {
+          this.vals[i] = 0;
+          sfx.erase();
+        } else {
+          this.vals[i] = d;
+          this.notes[i] = 0;
+          this.popCell = i;
+          if (settings.sudokuAutoNotes) {
+            const G = SudokuEngine.geo(this.N);
+            for (const p of G.peers[i]) this.notes[p] &= ~(1 << d);
+          }
+          sfx.crown();
+        }
+      }
+      this.render();
+      this.checkWin();
+    },
+
+    erase() {
+      if (this.won || this.paused || this.loading || this.sel < 0) return;
+      const i = this.sel;
+      if (this.given[i] || (!this.vals[i] && !this.notes[i])) return;
+      this.clearHint();
+      this.snapshot();
+      this.vals[i] = 0;
+      this.notes[i] = 0;
+      sfx.erase();
+      this.render();
+    },
+
+    moveSel(dr, dc) {
+      const N = this.N;
+      if (this.sel < 0) { this.sel = 0; this.render(); return; }
+      const r = (((this.sel / N) | 0) + dr + N) % N;
+      const c = ((this.sel % N) + dc + N) % N;
+      this.sel = r * N + c;
+      this.render();
+    },
+
+    currentGrid() {
+      const g = new Int8Array(this.N * this.N);
+      for (let i = 0; i < g.length; i++) g[i] = this.given[i] || this.vals[i];
+      return g;
+    },
+
+    findConflicts(grid) {
+      const G = SudokuEngine.geo(this.N);
+      const bad = new Set();
+      let msg = '';
+      for (const u of G.units) {
+        const seen = new Map();
+        for (const i of u.cells) {
+          const v = grid[i];
+          if (!v) continue;
+          if (seen.has(v)) {
+            bad.add(i); bad.add(seen.get(v));
+            if (!msg) msg = `Two ${v}s in ${this.unitName(u)}`;
+          } else seen.set(v, i);
+        }
+      }
+      return { bad, msg };
+    },
+
+    buildBoard() {
+      const N = this.N;
+      const G = SudokuEngine.geo(N);
+      const board = $('sBoard');
+      board.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+      board.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+      board.innerHTML = '';
+      this.cells = [];
+      for (let i = 0; i < N * N; i++) {
+        const r = (i / N) | 0, c = i % N;
+        const el = document.createElement('div');
+        el.className = 's-cell';
+        if (c === N - 1) el.classList.add('last-c');
+        else if ((c + 1) % G.BC === 0) el.classList.add('box-r');
+        if (r === N - 1) el.classList.add('last-r');
+        else if ((r + 1) % G.BR === 0) el.classList.add('box-b');
+        el.dataset.i = String(i);
+        el.setAttribute('role', 'gridcell');
+        board.appendChild(el);
+        this.cells.push(el);
+      }
+      this.sizeFonts();
+
+      const pad = $('sPad');
+      pad.style.gridTemplateColumns = `repeat(${N + 1}, 1fr)`;
+      let html = '';
+      for (let d = 1; d <= N; d++) html += `<button class="s-key" data-skey="${d}" aria-label="Enter ${d}">${d}<small id="sKeyLeft${d}">${N}</small></button>`;
+      html += `<button class="s-key erase" data-skey="0" aria-label="Erase" title="Erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16a1.5 1.5 0 0 1 0-2.1L13.4 3.5a1.5 1.5 0 0 1 2.1 0l5 5a1.5 1.5 0 0 1 0 2.1L12 19"></path><line x1="8.5" y1="9.5" x2="14.5" y2="15.5"></line></svg><small>Erase</small></button>`;
+      pad.innerHTML = html;
+    },
+
+    sizeFonts() {
+      const w = $('sBoard').getBoundingClientRect().width || 360;
+      const cell = w / this.N;
+      $('sBoard').style.setProperty('--s-font', `${Math.round(cell * 0.56)}px`);
+      $('sBoard').style.setProperty('--s-note', `${Math.max(7, Math.round(cell * (this.N === 6 ? 0.26 : 0.24)))}px`);
+    },
+
+    render() {
+      if (!this.vals) return;
+      const N = this.N;
+      const G = SudokuEngine.geo(N);
+      const grid = this.currentGrid();
+      const { bad, msg } = this.findConflicts(grid);
+      const sel = this.sel;
+      const selVal = sel >= 0 ? grid[sel] : 0;
+      const peerSet = sel >= 0 ? new Set(G.peers[sel]) : new Set();
+      const hint = this.activeHint;
+      const noteCols = N === 6 ? 3 : 3;
+      const noteRows = N === 6 ? 2 : 3;
+
+      for (let i = 0; i < N * N; i++) {
+        const el = this.cells[i];
+        const v = grid[i];
+        el.classList.toggle('given', !!this.given[i]);
+        el.classList.toggle('sel', i === sel);
+        el.classList.toggle('peer', i !== sel && peerSet.has(i));
+        el.classList.toggle('same', settings.sudokuHighlight && i !== sel && selVal > 0 && v === selVal);
+        el.classList.toggle('conflict', bad.has(i));
+        el.classList.toggle('hint-target', !!hint && hint.target === i);
+        el.classList.toggle('hint-wrong', !!hint && hint.wrong === i);
+        el.classList.toggle('hint-unit', !!hint && hint.unitCells && hint.unitCells.has(i) && hint.target !== i);
+        el.classList.toggle('hint-elim', !!hint && hint.elimCells && hint.elimCells.has(i) && hint.target !== i);
+        el.classList.toggle('pop', i === this.popCell);
+
+        if (v) {
+          el.innerHTML = `<span class="s-val">${v}</span>`;
+        } else if (this.notes[i]) {
+          let inner = `<div class="s-notes" style="grid-template-columns:repeat(${noteCols},1fr);grid-template-rows:repeat(${noteRows},1fr)">`;
+          for (let d = 1; d <= N; d++) {
+            const has = this.notes[i] & (1 << d);
+            inner += `<span class="s-note${has && settings.sudokuHighlight && d === selVal ? ' hl' : ''}">${has ? d : ''}</span>`;
+          }
+          el.innerHTML = inner + '</div>';
+        } else {
+          el.innerHTML = '';
+        }
+        el.setAttribute('aria-label', `Row ${((i / N) | 0) + 1}, column ${(i % N) + 1}${v ? `, ${v}` : ', empty'}`);
+      }
+      this.popCell = -1;
+
+      // Number pad remaining counts
+      for (let d = 1; d <= N; d++) {
+        let placed = 0;
+        for (let i = 0; i < N * N; i++) if (grid[i] === d) placed++;
+        const left = N - placed;
+        const lbl = $(`sKeyLeft${d}`);
+        if (lbl) {
+          lbl.textContent = left > 0 ? String(left) : '✓';
+          lbl.parentElement.classList.toggle('done', left <= 0);
+        }
+      }
+
+      const slot = $('sConflictSlot');
+      slot.innerHTML = msg
+        ? `<div class="conflict-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${msg}</span></div>`
+        : '';
+      $('sUndoBtn').disabled = this.hist.length === 0 || this.won;
+    },
+
+    checkWin() {
+      const grid = this.currentGrid();
+      for (let i = 0; i < grid.length; i++) if (grid[i] !== this.solution[i]) return;
+      this.handleWin();
+    },
+
+    clearHint() {
+      this.activeHint = null;
+      $('sHintCard').classList.remove('show');
+    },
+
+    showHint() {
+      if (this.won || this.paused || this.loading) return;
+      const N = this.N;
+      const G = SudokuEngine.geo(N);
+      const grid = this.currentGrid();
+      this.hintsUsed++;
+
+      // 1. A wrong entry comes first
+      for (let i = 0; i < grid.length; i++) {
+        if (!this.given[i] && this.vals[i] && this.vals[i] !== this.solution[i]) {
+          const { bad } = this.findConflicts(grid);
+          this.activeHint = { wrong: i, action: { erase: i } };
+          $('sHintTitle').textContent = 'Fix a mistake';
+          $('sHintRich').innerHTML = bad.has(i)
+            ? `<p>The ${this.vals[i]} in ${this.cellName(i)} clashes with another ${this.vals[i]} in the same row, column or box.</p>`
+            : `<p>The ${this.vals[i]} in ${this.cellName(i)} doesn't break a rule yet, but it can't be part of the solution, so it will cause a contradiction later.</p>`;
+          $('sHintApply').textContent = 'Erase It';
+          this.sel = i;
+          $('sHintCard').classList.add('show');
+          this.render();
+          return;
+        }
+      }
+
+      // 2. Logical chain to the next placement
+      const work = Int8Array.from(grid);
+      const cands = SudokuEngine.computeCands(N, work);
+      const elimSteps = [];
+      let place = null;
+      for (let guard = 0; guard < 60; guard++) {
+        const st = SudokuEngine.findStep(N, work, cands, 3);
+        if (!st) break;
+        if (st.elims) { elimSteps.push(st); SudokuEngine.applyStep(N, work, cands, st); continue; }
+        place = st;
+        break;
+      }
+
+      const parts = [];
+      const elimCells = new Set();
+      for (const st of elimSteps.slice(0, 4)) {
+        st.elims.forEach(([i]) => elimCells.add(i));
+        if (st.type === 'pointing') {
+          parts.push(`<li><strong>Pointing:</strong> in ${this.unitName(st.unit)}, ${st.digit} can only sit in ${this.unitName(st.target)}, so ${st.digit} is removed from the rest of ${this.unitName(st.target)}.</li>`);
+        } else if (st.type === 'claiming') {
+          parts.push(`<li><strong>Claiming:</strong> in ${this.unitName(st.unit)}, ${st.digit} only fits inside ${this.unitName(st.target)}, so ${st.digit} is removed from that box's other cells.</li>`);
+        } else {
+          const ds = SudokuEngine.bitsOf(st.mask).join(' & ');
+          parts.push(`<li><strong>Naked pair:</strong> ${this.cellName(st.spots[0])} and ${this.cellName(st.spots[1])} must hold ${ds}, so ${ds} leave the rest of ${this.unitName(st.unit)}.</li>`);
+        }
+      }
+      if (elimSteps.length > 4) parts.push(`<li>…plus ${elimSteps.length - 4} more elimination${elimSteps.length - 4 > 1 ? 's' : ''} of the same kind.</li>`);
+
+      let html = '';
+      let title = 'Hint';
+      let unitCells = new Set();
+      if (place) {
+        const cellTxt = this.cellName(place.cell);
+        if (place.type === 'naked') {
+          const seen = SudokuEngine.bitsOf(G.ALL & ~cands[place.cell] & ~(1 << place.digit));
+          title = elimSteps.length ? 'Eliminations → Single' : 'Naked Single';
+          G.peers[place.cell].forEach(p => unitCells.add(p));
+          html = elimSteps.length
+            ? `<ul>${parts.join('')}</ul><p>After that, ${cellTxt} has only one candidate left: <strong>${place.digit}</strong>.</p>`
+            : `<p>${cellTxt} already sees ${seen.join(', ')} in its row, column and box. The only digit left is <strong>${place.digit}</strong>.</p>`;
+        } else {
+          title = elimSteps.length ? 'Eliminations → Hidden Single' : 'Hidden Single';
+          place.unit.cells.forEach(i => unitCells.add(i));
+          html = (elimSteps.length ? `<ul>${parts.join('')}</ul>` : '') +
+            `<p>In ${this.unitName(place.unit)}, the digit <strong>${place.digit}</strong> has only one possible home: ${cellTxt}. Every other empty cell there already sees a ${place.digit}.</p>`;
+        }
+        this.activeHint = { target: place.cell, unitCells, elimCells, action: { place: place.cell, digit: place.digit } };
+      } else {
+        // Fallback: reveal a cell from the unique solution
+        let pick = -1, bestCnt = 99;
+        for (let i = 0; i < grid.length; i++) {
+          if (grid[i]) continue;
+          const c = SudokuEngine.popcount(cands[i]);
+          if (c < bestCnt) { bestCnt = c; pick = i; }
+        }
+        if (pick < 0) { this.hintsUsed--; return; }
+        title = 'Advanced step';
+        html = `<p>This position needs a technique beyond singles, pointing and pairs. ${this.cellName(pick)} has the fewest candidates (${SudokuEngine.bitsOf(cands[pick]).join(', ')}); the unique solution puts <strong>${this.solution[pick]}</strong> there.</p>`;
+        this.activeHint = { target: pick, unitCells: new Set(), elimCells, action: { place: pick, digit: this.solution[pick] } };
+      }
+
+      $('sHintTitle').textContent = title;
+      $('sHintRich').innerHTML = html;
+      $('sHintApply').textContent = 'Apply Step';
+      this.sel = this.activeHint.target;
+      $('sHintCard').classList.add('show');
+      this.render();
+    },
+
+    applyHint() {
+      const h = this.activeHint;
+      if (!h || this.won) return;
+      this.snapshot();
+      if (h.action.erase != null) {
+        this.vals[h.action.erase] = 0;
+        sfx.erase();
+      } else {
+        const i = h.action.place, d = h.action.digit;
+        this.vals[i] = d;
+        this.notes[i] = 0;
+        this.popCell = i;
+        if (settings.sudokuAutoNotes) {
+          for (const p of SudokuEngine.geo(this.N).peers[i]) this.notes[p] &= ~(1 << d);
+        }
+        sfx.crown();
+      }
+      this.clearHint();
+      this.render();
+      this.checkWin();
+    },
+
+    setPaused(state) {
+      if (this.won) return;
+      this.paused = state;
+      $('sBoard').classList.toggle('blurred', state);
+      $('sPauseOverlay').classList.toggle('show', state);
+      $('sPauseIcon').innerHTML = state
+        ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
+        : '<rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect>';
+    },
+
+    handleWin() {
+      this.won = true;
+      this.clearHint();
+      this.sel = -1;
+      this.render();
+      sfx.win();
+      launchConfetti();
+
+      sStats.solved++;
+      const bestKey = this.mode === 'daily' ? 'daily' : `${this.N}x${this.N}`;
+      if (sStats.bestTimes[bestKey] == null || this.elapsed < sStats.bestTimes[bestKey]) sStats.bestTimes[bestKey] = this.elapsed;
+      if (this.mode === 'daily') {
+        const today = getTodayKey();
+        if (sStats.lastDailyDate !== today) {
+          sStats.dailyStreak = sStats.lastDailyDate === getYesterdayKey() ? sStats.dailyStreak + 1 : 1;
+          sStats.bestStreak = Math.max(sStats.bestStreak || 0, sStats.dailyStreak);
+          sStats.lastDailyDate = today;
+        }
+      }
+      saveJson(STORAGE_KEYS.sStats, sStats);
+      updateDailyBadges();
+
+      const label = this.mode === 'daily' ? `Mini Sudoku Daily (${getTodayKey()})` : `Sudoku ${this.N}×${this.N} (${capFirst(this.activeDiff)})`;
+      lastShareText = `${label} | ${formatTime(this.elapsed)} 🔢\n${this.clues} clues · ${TIER_NAMES[this.maxTier]} · ${this.hintsUsed === 0 ? 'No hints' : `${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}`}`;
+      lastVictoryGame = 'sudoku';
+
+      setTimeout(() => {
+        showVictoryModal({
+          game: 'sudoku',
+          title: this.hintsUsed === 0 ? 'Flawless!' : 'Grid complete!',
+          sub: this.mode === 'daily' ? 'Daily Mini Sudoku completed' : `Practice ${this.N}×${this.N} solved`,
+          badge: `${capFirst(this.activeDiff)} · ${this.N}×${this.N} · ${this.clues} Clues · ${TIER_NAMES[this.maxTier]}`,
+          time: formatTime(this.elapsed),
+          best: formatTime(sStats.bestTimes[bestKey]),
+          streak: String(sStats.dailyStreak || 0)
+        });
+      }, 280);
+    },
+
+    startNewGame(forcedSeed = null, isChallenge = false) {
+      const reqId = ++this.requestId;
+      this.loading = true;
+      this.setPaused(false);
+      this.clearHint();
+      closeAllModals();
+
+      let seed;
+      if (this.mode === 'daily') {
+        this.N = 6;
+        this.activeDiff = 'hard';
+        seed = hashString(`li-sudoku-daily-${getTodayKey()}`);
+        this.isChallenge = false;
+        $('sModeSubtitle').textContent = 'Daily Mini 6×6';
+        $('sSeedTag').style.display = 'none';
+      } else {
+        this.N = this.practiceSize;
+        this.activeDiff = this.practiceDiff;
+        seed = forcedSeed !== null ? forcedSeed : Math.floor(100000 + Math.random() * 900000);
+        this.isChallenge = Boolean(isChallenge);
+        $('sModeSubtitle').textContent = `Practice ${this.N}×${this.N}`;
+        $('sSeedTag').textContent = `#${seed}`;
+        $('sSeedTag').style.display = 'inline';
+      }
+      this.seed = seed;
+      $('sChallengeBadge').classList.toggle('show', this.isChallenge);
+      $('sLoadingText').textContent = `Crafting ${capFirst(this.activeDiff)} ${this.N}×${this.N} Sudoku...`;
+      $('sLoadingOverlay').classList.add('show');
+
+      setTimeout(() => {
+        if (reqId !== this.requestId) return;
+        const res = SudokuEngine.generatePuzzle(this.N, this.activeDiff, seed);
+        this.given = res.puzzle;
+        this.solution = res.solution;
+        this.clues = res.clues;
+        this.maxTier = res.maxTier;
+        this.vals = new Int8Array(this.N * this.N);
+        this.notes = new Int32Array(this.N * this.N);
+        this.hist = [];
+        this.sel = -1;
+        this.won = false;
+        this.hintsUsed = 0;
+        this.elapsed = 0;
+        this.loading = false;
+        $('sTimerText').textContent = '0:00';
+
+        sStats.played++;
+        saveJson(STORAGE_KEYS.sStats, sStats);
+
+        $('sRatingDot').className = `rating-dot ${this.activeDiff}`;
+        $('sRatingText').textContent = `${capFirst(this.activeDiff)} · ${this.N}×${this.N} · ${this.clues} Clues · ${TIER_NAMES[this.maxTier]}`;
+
+        this.buildBoard();
+        this.render();
+        $('sLoadingOverlay').classList.remove('show');
+      }, 20);
+    }
+  };
+
+  /* =========================================================
      8. SHAREABLE CHALLENGE LINKS
      ========================================================= */
+  function ctrlFor(game) { return game === 'zip' ? Z : game === 'sudoku' ? S : Q; }
+
   function buildChallengeUrl(game = activeGame) {
-    const ctrl = game === 'zip' ? Z : Q;
+    const ctrl = ctrlFor(game);
     const seed = ctrl.seed != null ? ctrl.seed : Math.floor(100000 + Math.random() * 900000);
     const hash = `#${game}/${ctrl.N}/${ctrl.activeDiff}/${seed}`;
     let base = '';
@@ -4117,7 +5120,7 @@ self.addEventListener('fetch', e => {
   }
 
   function shareChallengeLink(game = activeGame) {
-    const ctrl = game === 'zip' ? Z : Q;
+    const ctrl = ctrlFor(game);
     const url = buildChallengeUrl(game);
     const label = `${capFirst(game)} ${ctrl.N}×${ctrl.N} (${capFirst(ctrl.activeDiff)})`;
     copyTextSafe(url);
@@ -4126,7 +5129,7 @@ self.addEventListener('fetch', e => {
     try {
       if (navigator.maxTouchPoints > 0 && navigator.share) {
         navigator.share({
-          title: `Queens & Zip Challenge — ${label}`,
+          title: `LinkedIn Games Challenge — ${label}`,
           text: `Can you beat my time on this exact ${label} board?`,
           url
         }).catch(() => {});
@@ -4141,12 +5144,13 @@ self.addEventListener('fetch', e => {
       const parts = raw.split('/');
       if (parts.length !== 4) return null;
       const [game, sizeStr, diff, seedStr] = parts;
-      if (game !== 'queens' && game !== 'zip') return null;
+      if (game !== 'queens' && game !== 'zip' && game !== 'sudoku') return null;
       const size = parseInt(sizeStr, 10);
       const seed = parseInt(seedStr, 10);
       if (!['easy', 'medium', 'hard', 'expert'].includes(diff) || !Number.isFinite(seed)) return null;
       if (game === 'queens' && (size < 6 || size > 10)) return null;
       if (game === 'zip' && (size < 5 || size > 8)) return null;
+      if (game === 'sudoku' && size !== 6 && size !== 9) return null;
       return { game, size, diff, seed };
     } catch (_) {
       return null;
@@ -4170,6 +5174,19 @@ self.addEventListener('fetch', e => {
       document.querySelectorAll('[data-qsize]').forEach(b => b.classList.toggle('active', +b.dataset.qsize === size));
       if (activeGame !== 'queens') switchGame('queens');
       Q.startNewGame(seed, true);
+    } else if (game === 'sudoku') {
+      S.mode = 'practice';
+      S.practiceSize = size;
+      S.practiceDiff = diff;
+      $('sPracticeTab').classList.add('active');
+      $('sDailyTab').classList.remove('active');
+      $('sDiffGroup').style.display = 'flex';
+      $('sPracticeRow').classList.remove('hidden');
+      document.querySelectorAll('[data-sdiff]').forEach(b => b.classList.toggle('active', b.dataset.sdiff === diff));
+      document.querySelectorAll('[data-ssize]').forEach(b => b.classList.toggle('active', +b.dataset.ssize === size));
+      sudokuInitialized = true;
+      if (activeGame !== 'sudoku') switchGame('sudoku');
+      S.startNewGame(seed, true);
     } else {
       Z.mode = 'practice';
       Z.practiceSize = size;
@@ -4195,7 +5212,7 @@ self.addEventListener('fetch', e => {
     const btn = $('runSelfTestBtn');
     btn.disabled = true;
     btn.textContent = 'Running...';
-    out.innerHTML = '<div style="color:var(--muted);">Running Queens &amp; Zip invariant checks...</div>';
+    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Zip &amp; Sudoku invariant checks...</div>';
 
     setTimeout(() => {
       const rows = [];
@@ -4250,6 +5267,25 @@ self.addEventListener('fetch', e => {
         addRow('Zip Engine (5×5–6×6)', false, err.message, 0);
       }
 
+      // 2b. Sudoku Engine
+      try {
+        const t0 = performance.now();
+        for (const [sz, diff] of [[6, 'medium'], [6, 'hard'], [9, 'easy'], [9, 'hard']]) {
+          const p = SudokuEngine.generatePuzzle(sz, diff, 300 + sz);
+          const G = SudokuEngine.geo(sz);
+          for (const u of G.units) {
+            const seen = new Set(u.cells.map(i => p.solution[i]));
+            if (seen.size !== sz || seen.has(0)) throw new Error(`Invalid solution ${u.kind} on ${sz}x${sz}`);
+          }
+          for (let i = 0; i < G.L; i++) if (p.puzzle[i] && p.puzzle[i] !== p.solution[i]) throw new Error('Clue mismatch');
+          if (SudokuEngine.countSolutions(sz, p.puzzle, 2) !== 1) throw new Error(`Non-unique Sudoku ${sz}x${sz}`);
+          if (diff !== 'expert' && !SudokuEngine.solveLogical(sz, p.puzzle, 3).solved) throw new Error(`Logic solver failed ${sz}x${sz} ${diff}`);
+        }
+        addRow('Sudoku Engine (6×6 & 9×9)', true, 'Valid units, clue consistency, uniqueness & logical solvability verified', Math.round(performance.now() - t0));
+      } catch (err) {
+        addRow('Sudoku Engine (6×6 & 9×9)', false, err.message, 0);
+      }
+
       // 3. Gameplay Invariants
       try {
         const t0 = performance.now();
@@ -4280,7 +5316,10 @@ self.addEventListener('fetch', e => {
   function showVictoryModal({ game, title, sub, badge, time, best, streak }) {
     const circle = $('victoryIconCircle');
     circle.classList.toggle('zip-circle', game === 'zip');
-    circle.innerHTML = game === 'zip'
+    circle.classList.toggle('sudoku-circle', game === 'sudoku');
+    circle.innerHTML = game === 'sudoku'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>`
+      : game === 'zip'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v6H5v6h14" stroke="#0A66C2"></path><circle cx="5" cy="6" r="2.7" fill="#191919"></circle><circle cx="19" cy="18" r="2.7" fill="#191919"></circle></svg>`
       : `<svg viewBox="0 0 24 24" fill="#191919"><path d="M3 18h18v2.2a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8V18zm0-2L1.8 6.8a.7.7 0 0 1 1.1-.68L7.4 9.6l4.02-5.45a.72.72 0 0 1 1.16 0L16.6 9.6l4.5-3.48a.7.7 0 0 1 1.1.68L21 16H3z"/></svg>`;
     $('victoryTitle').textContent = title;
@@ -4297,7 +5336,8 @@ self.addEventListener('fetch', e => {
   function renderStatsModal() {
     $('statsTabQueens').classList.toggle('active', statsTab === 'queens');
     $('statsTabZip').classList.toggle('active', statsTab === 'zip');
-    const st = statsTab === 'queens' ? qStats : zStats;
+    $('statsTabSudoku').classList.toggle('active', statsTab === 'sudoku');
+    const st = statsTab === 'queens' ? qStats : statsTab === 'sudoku' ? sStats : zStats;
     $('statPlayed').textContent = String(st.played || 0);
     $('statSolved').textContent = String(st.solved || 0);
     $('statStreak').textContent = String(st.dailyStreak || 0);
@@ -4307,6 +5347,7 @@ self.addEventListener('fetch', e => {
 
     const sizes = statsTab === 'queens'
       ? ['daily', '6x6', '7x7', '8x8', '9x9', '10x10']
+      : statsTab === 'sudoku' ? ['daily', '6x6', '9x9']
       : ['daily', '5x5', '6x6', '7x7', '8x8'];
 
     $('bestTimesList').innerHTML = sizes.map(k => {
@@ -4324,6 +5365,14 @@ self.addEventListener('fetch', e => {
         <div class="rule-item"><span class="rule-num">2</span><div>Two crowns <strong>cannot touch</strong> each other, <strong>not even diagonally</strong>.</div></div>
         <div class="rule-item"><span class="rule-num">3</span><div><strong>Tap once</strong> for &times;, <strong>tap twice</strong> for a crown. Drag across empty cells to paint &times;'s, or drag from an &times; to erase.</div></div>
         <div class="rule-item"><span class="rule-num">4</span><div>Press <strong>Hint</strong> for a step-by-step causal explanation (including an interactive proof stepper on Tier 5 contradictions).</div></div>
+      `;
+    } else if (activeGame === 'sudoku') {
+      $('helpTitle').textContent = 'How to play Sudoku';
+      $('helpBody').innerHTML = `
+        <div class="rule-item"><span class="rule-num">1</span><div>Fill the grid so every <strong>row</strong>, <strong>column</strong> and <strong>box</strong> contains each digit exactly once (1&ndash;6 on Mini, 1&ndash;9 on Classic).</div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div><strong>Tap a cell</strong>, then a digit on the pad. Tap the same digit again (or Erase) to clear it. Bold digits are clues and can't change.</div></div>
+        <div class="rule-item"><span class="rule-num">3</span><div>Turn on <strong>Notes</strong> to pencil in candidates. Clashing digits turn <strong>red</strong>.</div></div>
+        <div class="rule-item"><span class="rule-num">4</span><div><strong>Hint</strong> explains the next logical step (singles, pointing, pairs). Keyboard: <strong>digits</strong>, <strong>arrows</strong>, <strong>Backspace</strong>, <strong>N</strong> for notes, <strong>Z</strong> undo, <strong>H</strong> hint.</div></div>
       `;
     } else {
       $('helpTitle').textContent = 'How to play Zip';
@@ -4344,6 +5393,9 @@ self.addEventListener('fetch', e => {
     $('optZipStranded').checked = settings.zipStrandedWarn;
     $('qTimerPill').classList.toggle('hidden', !settings.showClock);
     $('zTimerPill').classList.toggle('hidden', !settings.showClock);
+    $('sTimerPill').classList.toggle('hidden', !settings.showClock);
+    $('optSudokuAutoNotes').checked = settings.sudokuAutoNotes;
+    $('optSudokuHighlight').checked = settings.sudokuHighlight;
     $('globalSoundIcon').style.opacity = settings.sound ? '1' : '0.4';
     document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.ztheme === settings.zipTheme));
     if (zipInitialized) Z.applyTheme();
@@ -4354,6 +5406,7 @@ self.addEventListener('fetch', e => {
      ========================================================= */
   $('navQueens').addEventListener('click', () => switchGame('queens'));
   $('navZip').addEventListener('click', () => switchGame('zip'));
+  $('navSudoku').addEventListener('click', () => switchGame('sudoku'));
 
   $('globalInstallBtn').addEventListener('click', triggerInstallFlow);
   $('settingsInstallBtn').addEventListener('click', triggerInstallFlow);
@@ -4365,6 +5418,8 @@ self.addEventListener('fetch', e => {
   $('qResumeBtn').addEventListener('click', () => Q.setPaused(false));
   $('zPauseBtn').addEventListener('click', () => Z.setPaused(!Z.paused));
   $('zResumeBtn').addEventListener('click', () => Z.setPaused(false));
+  $('sPauseBtn').addEventListener('click', () => S.setPaused(!S.paused));
+  $('sResumeBtn').addEventListener('click', () => S.setPaused(false));
 
   $('globalSoundBtn').addEventListener('click', () => {
     settings.sound = !settings.sound;
@@ -4375,6 +5430,7 @@ self.addEventListener('fetch', e => {
   $('globalStatsBtn').addEventListener('click', () => { statsTab = activeGame; renderStatsModal(); openModal('statsModal'); });
   $('statsTabQueens').addEventListener('click', () => { statsTab = 'queens'; renderStatsModal(); });
   $('statsTabZip').addEventListener('click', () => { statsTab = 'zip'; renderStatsModal(); });
+  $('statsTabSudoku').addEventListener('click', () => { statsTab = 'sudoku'; renderStatsModal(); });
 
   $('globalHelpBtn').addEventListener('click', openHelpModal);
   $('globalSettingsBtn').addEventListener('click', () => { applySettingsUI(); openModal('settingsModal'); });
@@ -4385,6 +5441,8 @@ self.addEventListener('fetch', e => {
   $('optShowClock').addEventListener('change', (e) => { settings.showClock = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optSound').addEventListener('change', (e) => { settings.sound = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optAutoX').addEventListener('change', (e) => { settings.autoX = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); });
+  $('optSudokuAutoNotes').addEventListener('change', (e) => { settings.sudokuAutoNotes = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); });
+  $('optSudokuHighlight').addEventListener('change', (e) => { settings.sudokuHighlight = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); if (sudokuInitialized) S.render(); });
   $('optZipStranded').addEventListener('change', (e) => { settings.zipStrandedWarn = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); if (zipInitialized) Z.syncLogicalUI(); });
 
   document.querySelectorAll('.theme-dot').forEach(d => {
@@ -4398,6 +5456,8 @@ self.addEventListener('fetch', e => {
   $('resetStatsBtn').addEventListener('click', () => {
     qStats = defaultStats();
     zStats = defaultStats();
+    sStats = defaultStats();
+    saveJson(STORAGE_KEYS.sStats, sStats);
     saveJson(STORAGE_KEYS.qStats, qStats);
     saveJson(STORAGE_KEYS.zStats, zStats);
     updateDailyBadges();
@@ -4516,7 +5576,54 @@ self.addEventListener('fetch', e => {
   });
   window.addEventListener('pointercancel', () => { Q.drag = null; });
   window.addEventListener('blur', () => { Q.drag = null; Z.dragging = false; Z.targetLeadX = 0; Z.targetLeadY = 0; });
-  window.addEventListener('resize', () => { if (zipInitialized) Z.cacheRect(); });
+  window.addEventListener('resize', () => { if (zipInitialized) Z.cacheRect(); if (sudokuInitialized && activeGame === 'sudoku') S.sizeFonts(); });
+
+  // Sudoku Controls
+  $('sDailyTab').addEventListener('click', () => {
+    if (S.mode === 'daily') return;
+    S.mode = 'daily';
+    $('sDailyTab').classList.add('active'); $('sPracticeTab').classList.remove('active');
+    $('sDiffGroup').style.display = 'none'; $('sPracticeRow').classList.add('hidden');
+    S.startNewGame();
+  });
+  $('sPracticeTab').addEventListener('click', () => {
+    if (S.mode === 'practice') return;
+    S.mode = 'practice';
+    $('sPracticeTab').classList.add('active'); $('sDailyTab').classList.remove('active');
+    $('sDiffGroup').style.display = 'flex'; $('sPracticeRow').classList.remove('hidden');
+    S.startNewGame();
+  });
+  document.querySelectorAll('[data-sdiff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.practiceDiff = btn.dataset.sdiff;
+      document.querySelectorAll('[data-sdiff]').forEach(b => b.classList.toggle('active', b === btn));
+      S.startNewGame();
+    });
+  });
+  document.querySelectorAll('[data-ssize]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.practiceSize = +btn.dataset.ssize;
+      document.querySelectorAll('[data-ssize]').forEach(b => b.classList.toggle('active', b === btn));
+      S.startNewGame();
+    });
+  });
+  $('sNewBtn').addEventListener('click', () => S.startNewGame());
+  $('sUndoBtn').addEventListener('click', () => S.undo());
+  $('sNotesBtn').addEventListener('click', () => S.setNotesMode(!S.notesMode));
+  $('sHintBtn').addEventListener('click', () => S.showHint());
+  $('sHintApply').addEventListener('click', () => S.applyHint());
+  $('sHintClose').addEventListener('click', () => { S.clearHint(); S.render(); });
+  $('sBoard').addEventListener('pointerdown', (e) => {
+    const cell = e.target.closest('.s-cell');
+    if (!cell) return;
+    S.select(+cell.dataset.i);
+  });
+  $('sPad').addEventListener('click', (e) => {
+    const key = e.target.closest('[data-skey]');
+    if (!key) return;
+    const d = +key.dataset.skey;
+    if (d === 0) S.erase(); else S.input(d);
+  });
 
   // Zip Controls
   $('zDailyTab').addEventListener('click', () => {
@@ -4622,7 +5729,7 @@ self.addEventListener('fetch', e => {
 
     if ((e.ctrlKey || e.metaKey) && k === 'z') {
       e.preventDefault();
-      if (activeGame === 'queens') Q.undo(); else Z.undo();
+      if (activeGame === 'queens') Q.undo(); else if (activeGame === 'sudoku') S.undo(); else Z.undo();
       return;
     }
 
@@ -4643,6 +5750,24 @@ self.addEventListener('fetch', e => {
         e.preventDefault(); Q.undo();
       } else if (k === 'h') {
         e.preventDefault(); Q.showHint();
+      }
+    } else if (activeGame === 'sudoku' && sudokuInitialized && !S.won && !S.paused && !S.loading) {
+      const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
+      const digit = /^Digit[1-9]$/.test(e.code) ? +e.code.slice(5) : (/^Numpad[1-9]$/.test(e.code) ? +e.code.slice(6) : 0);
+      if (move) {
+        e.preventDefault(); S.moveSel(move[0], move[1]);
+      } else if (digit && digit <= S.N) {
+        e.preventDefault(); S.input(digit, e.shiftKey);
+      } else if (k === 'backspace' || k === 'delete' || k === '0') {
+        e.preventDefault(); S.erase();
+      } else if (k === 'n') {
+        e.preventDefault(); S.setNotesMode(!S.notesMode);
+      } else if (k === 'z') {
+        e.preventDefault(); S.undo();
+      } else if (k === 'h') {
+        e.preventDefault(); S.showHint();
+      } else if (k === 'escape') {
+        S.sel = -1; S.render();
       }
     } else if (activeGame === 'zip' && !Z.won && !Z.paused) {
       const dirs = { arrowup: [-1, 0], w: [-1, 0], arrowdown: [1, 0], s: [1, 0], arrowleft: [0, -1], a: [0, -1], arrowright: [0, 1], d: [0, 1] };
@@ -4678,6 +5803,13 @@ self.addEventListener('fetch', e => {
         $('qDiffGroup').style.display = 'flex'; $('qPracticeRow').classList.remove('hidden');
       }
       Q.startNewGame();
+    } else if (lastVictoryGame === 'sudoku') {
+      if (S.mode === 'daily') {
+        S.mode = 'practice';
+        $('sPracticeTab').classList.add('active'); $('sDailyTab').classList.remove('active');
+        $('sDiffGroup').style.display = 'flex'; $('sPracticeRow').classList.remove('hidden');
+      }
+      S.startNewGame();
     } else {
       if (Z.mode === 'daily') {
         Z.mode = 'practice';
