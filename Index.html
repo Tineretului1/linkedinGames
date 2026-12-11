@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Queens, Zip &amp; Sudoku — LinkedIn Games Hub</title>
+<title>LinkedIn Games Hub — Queens, Zip, Sudoku &amp; Rush</title>
 
 <!-- PWA & Mobile App Meta -->
 <link rel="manifest" href="./manifest.json">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-title" content="LinkedIn Games">
 
 <!-- Open Graph & Social Preview -->
-<meta property="og:title" content="Queens, Zip &amp; Sudoku — LinkedIn Games Hub">
-<meta property="og:description" content="Play daily and practice Queens, Zip and Sudoku logic puzzles with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
+<meta property="og:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku &amp; Rush">
+<meta property="og:description" content="Play daily and practice Queens, Zip, Sudoku and Rush puzzles with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Queens, Zip &amp; Sudoku — LinkedIn Games Hub">
-<meta name="twitter:description" content="Daily &amp; Practice Queens, Zip and Sudoku logic puzzles. Race friends on identical seeded boards.">
+<meta name="twitter:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku &amp; Rush">
+<meta name="twitter:description" content="Daily &amp; Practice Queens, Zip, Sudoku and Rush puzzles. Race friends on identical seeded boards.">
 
 <script>
   window.__deferredInstallPrompt = null;
@@ -1296,11 +1296,309 @@
     .s-pad { gap: 4px; }
   }
 
-  /* Three-tab hub nav: move the game switcher to its own row on narrow screens */
-  @media (max-width: 600px) {
-    .hub-nav { flex-wrap: wrap; row-gap: 6px; }
-    .hub-switcher { order: 3; width: 100%; }
-    .hub-tab { flex: 1; justify-content: center; padding: 6px 8px; }
+  /* =========================================================
+     RUSH (6×6 SLIDING CARS)
+     ========================================================= */
+  .rush-badge { background: var(--li-red-soft); border: 1px solid #F5C2C4; }
+  .victory-circle.rush-circle { background: var(--li-red-soft); border: 2px solid #D11124; }
+
+  .rh-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #F8F7F4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .rh-stat { display: inline-flex; align-items: baseline; gap: 5px; }
+  .rh-stat-val { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rh-stat-val.over { color: var(--li-amber); }
+  .rh-stat-sep { width: 1px; height: 14px; background: var(--border); }
+
+  .rh-wrap {
+    position: relative;
+    width: min(100%, 468px, 58vh);
+    aspect-ratio: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1D2226;
+    padding: 2.4%;
+  }
+  /* Opening in the right-hand frame, level with the exit row (row 3) */
+  .rh-exit {
+    position: absolute;
+    right: 0;
+    width: 2.4%;
+    top: calc(2.4% + 2 * (100% - 4.8%) / 6);
+    height: calc((100% - 4.8%) / 6);
+    background: #F1EEE8;
+    z-index: 1;
+  }
+  .rh-board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background-color: #F1EEE8;
+    background-image:
+      linear-gradient(to right, rgba(29, 34, 38, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(29, 34, 38, 0.08) 1px, transparent 1px);
+    background-size: calc(100% / 6) calc(100% / 6);
+    touch-action: none;
+    --cell: 60px;
+  }
+  .rh-board.blurred { filter: blur(10px); }
+  .rh-board.no-anim .rh-car { transition: none !important; }
+  .rh-lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(2 * 100% / 6);
+    height: calc(100% / 6);
+    background: rgba(209, 17, 36, 0.05);
+    pointer-events: none;
+  }
+  .rh-chevrons {
+    position: absolute;
+    right: 0;
+    top: calc(2 * 100% / 6);
+    width: calc(100% / 6);
+    height: calc(100% / 6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(209, 17, 36, 0.28);
+    pointer-events: none;
+  }
+  .rh-chevrons svg { width: 62%; height: 62%; }
+
+  .rh-car {
+    position: absolute;
+    padding: calc(var(--cell) * 0.07);
+    cursor: grab;
+    z-index: 2;
+    outline: none;
+    transition: left 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .rh-car.dragging { cursor: grabbing; z-index: 4; }
+  .rh-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--cell) * 0.2);
+    background: var(--car);
+    box-shadow: inset 0 calc(var(--cell) * -0.06) 0 rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  /* Windshield and rear window */
+  .rh-body::before, .rh-body::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: calc(var(--cell) * 0.06);
+  }
+  .rh-h .rh-body::before { top: 18%; bottom: 22%; right: calc(var(--cell) * 0.2); width: calc(var(--cell) * 0.16); }
+  .rh-h .rh-body::after  { top: 22%; bottom: 26%; left: calc(var(--cell) * 0.18); width: calc(var(--cell) * 0.1); }
+  .rh-v .rh-body::before { left: 18%; right: 18%; bottom: calc(var(--cell) * 0.24); height: calc(var(--cell) * 0.16); }
+  .rh-v .rh-body::after  { left: 22%; right: 22%; top: calc(var(--cell) * 0.18); height: calc(var(--cell) * 0.1); }
+  /* Trucks: cab window only, plus a cargo seam */
+  .rh-truck .rh-body::after { background: rgba(0, 0, 0, 0.12); border-radius: 2px; }
+  .rh-h.rh-truck .rh-body::after { left: calc(var(--cell) * 1.94); width: 3px; top: 12%; bottom: 18%; }
+  .rh-v.rh-truck .rh-body::after { top: calc(var(--cell) * 1.94); height: 3px; left: 12%; right: 12%; }
+
+  .rh-arrow { position: relative; z-index: 1; width: calc(var(--cell) * 0.42); height: calc(var(--cell) * 0.42); color: #FFFFFF; margin-right: calc(var(--cell) * 0.34); }
+  .rh-target .rh-body::after { display: none; }
+
+  .rh-car:focus-visible .rh-body, .rh-car.selected .rh-body {
+    box-shadow: inset 0 calc(var(--cell) * -0.06) 0 rgba(0, 0, 0, 0.18), 0 0 0 3px #FFFFFF, 0 0 0 5.5px var(--li-blue);
+  }
+  .rh-car.dragging .rh-body {
+    transform: scale(1.03);
+    box-shadow: inset 0 calc(var(--cell) * -0.06) 0 rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.28);
+  }
+  .rh-car.hinted .rh-body {
+    box-shadow: inset 0 calc(var(--cell) * -0.06) 0 rgba(0, 0, 0, 0.18), 0 0 0 3px #FFFFFF, 0 0 0 6px var(--li-green);
+    animation: rhNudge 1.1s ease-in-out infinite;
+  }
+  @keyframes rhNudge {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.12); }
+  }
+  .rh-ghost {
+    position: absolute;
+    display: none;
+    padding: calc(var(--cell) * 0.07);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .rh-ghost.show { display: block; }
+  .rh-ghost > div {
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--cell) * 0.2);
+    border: 3px dashed var(--li-green);
+    background: rgba(5, 118, 66, 0.08);
+  }
+  .rh-car.exiting {
+    transform: translateX(calc(var(--cell) * 2.8)) !important;
+    transition: transform 0.55s cubic-bezier(0.55, 0, 0.9, 0.45) 0.12s !important;
+  }
+
+  .rh-tip {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .rh-tip.hidden { visibility: hidden; }
+  .practice-note { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* =========================================================
+     HOME SCREEN (TODAY'S PUZZLES)
+     ========================================================= */
+  .home-panel {
+    width: min(96vw, 540px);
+    margin-top: 14px;
+  }
+  .home-panel.hidden { display: none; }
+  .home-hero {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .home-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .home-date { margin: 2px 0 12px; font-size: 13px; color: var(--muted); }
+  .home-progress { display: flex; align-items: center; gap: 10px; }
+  .home-progress-bar { flex: 1; height: 8px; border-radius: 99px; background: #EBE9E4; overflow: hidden; }
+  .home-progress-fill { display: block; height: 100%; width: 0; background: var(--li-green); border-radius: 99px; transition: width 0.4s ease; }
+  .home-progress-text { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 380px) { .home-grid { grid-template-columns: 1fr; } }
+
+  .home-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .home-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .home-card-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; margin-top: 2px; }
+  .home-card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.35; min-height: 34px; }
+  .home-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+  .home-chip.done { background: var(--li-green-soft); color: var(--li-green); }
+  .home-chip.todo { background: var(--li-blue-soft); color: var(--li-blue-hover); }
+  .home-chip.live { background: var(--li-amber-soft); color: var(--li-amber); }
+  .home-streak { font-size: 11.5px; font-weight: 700; color: var(--li-amber); min-height: 16px; }
+  .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+  .home-btn {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 6px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .home-btn:hover { background: #F4F2EE; border-color: #C8C6C0; }
+  .home-btn.primary { background: var(--li-blue); border-color: var(--li-blue); color: #FFFFFF; }
+  .home-btn.primary:hover { background: var(--li-blue-hover); border-color: var(--li-blue-hover); }
+  .home-foot { text-align: center; font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+
+  .hub-brand { color: inherit; text-decoration: none; border-radius: 8px; }
+  .hub-brand:focus-visible { outline: 2px solid var(--li-blue); outline-offset: 3px; }
+  .icon-btn.home-hidden { display: none; }
+  body.on-home .icon-btn.game-only { display: none; }
+
+  /* =========================================================
+     RESPONSIVE NAV: TOP TABS ON WIDE SCREENS, BOTTOM TAB BAR ON PHONES
+     ========================================================= */
+  @media (min-width: 861px) {
+    .hub-nav { max-width: 980px; }
+  }
+  @media (max-width: 860px) {
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    /* backdrop-filter would make the header the containing block for the fixed tab bar and pin it inside the header */
+    .hub-nav-wrap { backdrop-filter: none; -webkit-backdrop-filter: none; background: #FFFFFF; }
+    .hub-switcher {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+      padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
+      gap: 2px;
+      justify-content: space-around;
+    }
+    .hub-tab {
+      flex: 1;
+      max-width: 120px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      font-size: 11px;
+      border-radius: 12px;
+      position: relative;
+    }
+    .hub-tab .tab-ico-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 28px;
+      border-radius: 99px;
+      transition: background 0.15s;
+    }
+    .hub-tab .tab-ico { width: 21px; height: 21px; }
+    .hub-tab.active { background: transparent; box-shadow: none; color: var(--li-blue-hover); }
+    .hub-tab.active .tab-ico-pill { background: var(--li-blue-soft); }
+    .hub-tab-check {
+      position: absolute;
+      top: 2px;
+      left: calc(50% + 12px);
+      width: 15px;
+      height: 15px;
+      padding: 2px;
+      border-radius: 50%;
+      background: var(--li-green);
+      color: #FFFFFF;
+    }
+    .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (min-width: 861px) {
+    .hub-tab .tab-ico-pill { display: inline-flex; }
   }
 </style>
 </head>
@@ -1310,42 +1608,57 @@
 <div class="toast" id="hubToast" role="status" aria-live="polite"></div>
 
 <!-- =========================================================
-     STICKY NAVIGATION HEADER (QUEENS, ZIP & SUDOKU)
+     STICKY NAVIGATION HEADER (HOME, QUEENS, ZIP, SUDOKU & RUSH)
      ========================================================= -->
 <nav class="hub-nav-wrap" aria-label="LinkedIn Games Hub Navigation">
   <div class="hub-nav">
-    <div class="hub-brand">
+    <a class="hub-brand" href="#home" id="brandHome" aria-label="All games">
       <span class="hub-brand-dot" aria-hidden="true">in</span>
       <span class="hub-brand-text">Games</span>
-    </div>
+    </a>
 
     <div class="hub-switcher" role="tablist" aria-label="Select game">
-      <button class="hub-tab active" id="navQueens" role="tab" aria-selected="true">
-        <svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor">
+      <button class="hub-tab active" id="navHome" role="tab" aria-selected="true" data-nav="home">
+        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9v11h13V9"></path><path d="M10 20v-6h4v6"></path></svg></span>
+        <span>Home</span>
+      </button>
+
+      <button class="hub-tab" id="navQueens" role="tab" aria-selected="false" data-nav="queens">
+        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24" fill="currentColor">
           <path d="M3 18h18v2.2a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8V18zm0-2L1.8 6.8a.7.7 0 0 1 1.1-.68L7.4 9.6l4.02-5.45a.72.72 0 0 1 1.16 0L16.6 9.6l4.5-3.48a.7.7 0 0 1 1.1.68L21 16H3z"/>
-        </svg>
+        </svg></span>
         <span>Queens</span>
         <svg class="hub-tab-check" id="navQueensCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
 
-      <button class="hub-tab" id="navZip" role="tab" aria-selected="false">
-        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <button class="hub-tab" id="navZip" role="tab" aria-selected="false" data-nav="zip">
+        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 6h12v6H6v6h12" stroke="#0A66C2"></path>
           <circle cx="6" cy="6" r="2.6" fill="#191919" stroke="none"></circle>
           <circle cx="18" cy="18" r="2.6" fill="#191919" stroke="none"></circle>
-        </svg>
+        </svg></span>
         <span>Zip</span>
         <svg class="hub-tab-check" id="navZipCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
 
-      <button class="hub-tab" id="navSudoku" role="tab" aria-selected="false">
-        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <button class="hub-tab" id="navSudoku" role="tab" aria-selected="false" data-nav="sudoku">
+        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <rect x="3.5" y="3.5" width="17" height="17" rx="2.5"></rect>
           <line x1="9.2" y1="4" x2="9.2" y2="20" stroke="#057642"></line><line x1="14.8" y1="4" x2="14.8" y2="20" stroke="#057642"></line>
           <line x1="4" y1="9.2" x2="20" y2="9.2" stroke="#057642"></line><line x1="4" y1="14.8" x2="20" y2="14.8" stroke="#057642"></line>
-        </svg>
+        </svg></span>
         <span>Sudoku</span>
         <svg class="hub-tab-check" id="navSudokuCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+
+      <button class="hub-tab" id="navRush" role="tab" aria-selected="false" data-nav="rush">
+        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="7" width="15" height="10" rx="3" fill="#D11124"></rect>
+          <rect x="11.3" y="8.8" width="3" height="6.4" rx="1" fill="#FFFFFF" opacity="0.75"></rect>
+          <path d="M19.2 9.2 22 12l-2.8 2.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg></span>
+        <span>Rush</span>
+        <svg class="hub-tab-check" id="navRushCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
     </div>
 
@@ -1354,7 +1667,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         <span class="install-lbl">Install</span>
       </button>
-      <button class="icon-btn" id="globalChallengeBtn" title="Share Challenge Link" aria-label="Share Challenge Link">
+      <button class="icon-btn game-only" id="globalChallengeBtn" title="Share Challenge Link" aria-label="Share Challenge Link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
       </button>
       <button class="icon-btn" id="globalSoundBtn" title="Toggle sound" aria-label="Toggle sound">
@@ -1374,9 +1687,25 @@
 </nav>
 
 <!-- =========================================================
+     HOME: TODAY'S PUZZLES
+     ========================================================= -->
+<main class="home-panel game-panel" id="homePanel" aria-labelledby="homeTitle">
+  <section class="home-hero">
+    <h1 class="home-title" id="homeTitle">Today's puzzles</h1>
+    <p class="home-date" id="homeDate"></p>
+    <div class="home-progress">
+      <div class="home-progress-bar" aria-hidden="true"><span class="home-progress-fill" id="homeProgressFill"></span></div>
+      <span class="home-progress-text" id="homeProgressText">0 of 4 solved</span>
+    </div>
+  </section>
+  <div class="home-grid" id="homeGrid"></div>
+  <p class="home-foot">Every game also has unlimited Practice puzzles in four difficulties.</p>
+</main>
+
+<!-- =========================================================
      PANEL 1: QUEENS (6x6 to 10x10)
      ========================================================= -->
-<main class="game-card game-panel" id="queensPanel">
+<main class="game-card game-panel hidden" id="queensPanel">
   <header class="header">
     <div class="brand">
       <div class="logo-badge queens-badge" aria-hidden="true">
@@ -1740,6 +2069,122 @@
 </main>
 
 <!-- =========================================================
+     PANEL 4: RUSH (6×6 SLIDING CARS)
+     ========================================================= -->
+<main class="game-card game-panel hidden" id="rushPanel">
+  <header class="header">
+    <div class="brand">
+      <div class="logo-badge rush-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="7" width="15" height="10" rx="3" fill="#D11124"></rect>
+          <rect x="11.3" y="8.8" width="3" height="6.4" rx="1" fill="#FFFFFF" opacity="0.75"></rect>
+          <path d="M19.2 9.2 22 12l-2.8 2.8" stroke="#191919" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+      <div class="title-group">
+        <h1 class="title">Rush</h1>
+        <div class="mode-sub-row">
+          <span class="mode-pill" id="rModeSubtitle">Practice 6×6</span>
+          <span class="seed-tag" id="rSeedTag">#000000</span>
+          <span class="challenge-badge" id="rChallengeBadge">Challenge</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" id="rPauseBtn" title="Pause Rush" aria-label="Pause Rush">
+        <svg id="rPauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg>
+      </button>
+      <div class="timer-pill" id="rTimerPill" aria-label="Rush elapsed time">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+        <span id="rTimerText">0:00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-stack">
+    <div class="mode-bar">
+      <div class="segmented" role="tablist" aria-label="Rush mode">
+        <button class="seg-btn" id="rDailyTab" role="tab" aria-selected="false">
+          Daily
+          <svg class="daily-check" id="rDailyCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+        <button class="seg-btn active" id="rPracticeTab" role="tab" aria-selected="true">Practice</button>
+      </div>
+
+      <div class="pill-group" id="rDiffGroup" aria-label="Rush difficulty">
+        <button class="diff-pill" data-rdiff="easy" data-diff="easy">Easy</button>
+        <button class="diff-pill active" data-rdiff="medium" data-diff="medium">Medium</button>
+        <button class="diff-pill" data-rdiff="hard" data-diff="hard">Hard</button>
+        <button class="diff-pill" data-rdiff="expert" data-diff="expert">Expert</button>
+      </div>
+    </div>
+
+    <div class="practice-row" id="rPracticeRow">
+      <span class="practice-note">Classic 6×6 lot · par is the fewest possible moves</span>
+      <button class="new-btn" id="rNewBtn">New</button>
+    </div>
+  </div>
+
+  <div class="rating-bar">
+    <div class="rating-pill">
+      <span class="rating-dot medium" id="rRatingDot"></span>
+      <span id="rRatingText">Medium · Par 10</span>
+    </div>
+  </div>
+
+  <div class="conflict-slot" aria-live="polite">
+    <div class="rh-status" id="rStatus">
+      <span class="rh-stat"><span>Moves</span><span class="rh-stat-val" id="rMovesText">0</span></span>
+      <span class="rh-stat-sep" aria-hidden="true"></span>
+      <span class="rh-stat"><span>Par</span><span class="rh-stat-val" id="rParText">0</span></span>
+    </div>
+  </div>
+
+  <div class="rh-wrap" id="rWrap">
+    <div class="rh-exit" aria-hidden="true"></div>
+    <div class="rh-board" id="rBoard" role="application" aria-label="Rush puzzle board. Drag a vehicle along its lane, or select it and use the arrow keys.">
+      <div class="rh-lane" aria-hidden="true"></div>
+      <div class="rh-chevrons" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 6 11 12 5 18"></polyline><polyline points="13 6 19 12 13 18"></polyline></svg></div>
+      <div class="rh-ghost" id="rGhost" aria-hidden="true"><div></div></div>
+    </div>
+
+    <div class="board-overlay" id="rPauseOverlay">
+      <h2 class="overlay-title">Game paused</h2>
+      <p class="overlay-sub">Take a breather, your clock is stopped.</p>
+      <button class="primary-pill-btn" id="rResumeBtn">Resume</button>
+    </div>
+
+    <div class="board-overlay" id="rLoadingOverlay">
+      <div class="spinner"></div>
+      <p class="overlay-sub" id="rLoadingText" style="margin:0;font-weight:600;">Parking the cars...</p>
+    </div>
+  </div>
+
+  <p class="rh-tip" id="rTip">Drag the cars along their lanes and drive the red car out of the exit &rarr;</p>
+
+  <div class="action-bar">
+    <button class="action-btn" id="rUndoBtn" disabled>Undo</button>
+    <button class="action-btn" id="rResetBtn" disabled>Reset</button>
+    <button class="action-btn" id="rHintBtn">Hint</button>
+  </div>
+
+  <div class="hint-card" id="rHintCard" role="status" aria-live="polite">
+    <div class="hint-top">
+      <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>
+      <div class="hint-body-wrap">
+        <div class="hint-title" id="rHintTitle">Hint</div>
+        <div class="hint-rich" id="rHintRich"></div>
+      </div>
+    </div>
+    <div class="hint-actions">
+      <button class="hint-btn-dismiss" id="rHintClose">Dismiss</button>
+      <button class="hint-btn-apply" id="rHintApply">Apply Step</button>
+    </div>
+  </div>
+</main>
+
+<!-- =========================================================
      SETTINGS MODAL (WITH BUILT-IN ENGINE SELF-TEST)
      ========================================================= -->
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1767,7 +2212,7 @@
     <div class="setting-row" id="settingsInstallRow">
       <div>
         <div class="setting-label">Install as App</div>
-        <div class="setting-desc">Add Queens, Zip &amp; Sudoku to your home screen or GitHub Pages</div>
+        <div class="setting-desc">Add Queens, Zip, Sudoku &amp; Rush to your home screen</div>
       </div>
       <button class="new-btn" id="settingsInstallBtn">Install</button>
     </div>
@@ -1836,7 +2281,7 @@
     <div class="setting-row">
       <div>
         <div class="setting-label">Reset statistics</div>
-        <div class="setting-desc">Clear saved streaks and best times for Queens, Zip &amp; Sudoku</div>
+        <div class="setting-desc">Clear saved streaks and best times for every game</div>
       </div>
       <button class="danger-btn" id="resetStatsBtn">Reset Stats</button>
     </div>
@@ -1845,7 +2290,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div>
           <div class="setting-label">Engine Self-Test</div>
-          <div class="setting-desc">Verifies Queens, Zip, Sudoku, uniqueness &amp; gameplay invariants</div>
+          <div class="setting-desc">Verifies Queens, Zip, Sudoku, Rush, uniqueness &amp; gameplay invariants</div>
         </div>
         <button class="new-btn" id="runSelfTestBtn">Run Engine Self-Test</button>
       </div>
@@ -1869,6 +2314,7 @@
         <button class="seg-btn active" id="statsTabQueens">Queens</button>
         <button class="seg-btn" id="statsTabZip">Zip</button>
         <button class="seg-btn" id="statsTabSudoku">Sudoku</button>
+        <button class="seg-btn" id="statsTabRush">Rush</button>
       </div>
     </div>
 
@@ -1921,7 +2367,9 @@
     <div class="victory-actions">
       <button class="action-btn" id="shareResultBtn">Share Result</button>
       <button class="action-btn" id="challengeFriendBtn">Challenge a Friend</button>
+      <button class="primary-pill-btn full-row" id="nextDailyBtn" hidden>Next daily</button>
       <button class="primary-pill-btn full-row" id="nextPuzzleBtn">Next Puzzle</button>
+      <button class="action-btn full-row" id="victoryHomeBtn">All games</button>
     </div>
   </div>
 </div>
@@ -1986,7 +2434,8 @@
     settings: 'li_hub_settings_v4',
     qStats:   'li_hub_queens_stats_v4',
     zStats:   'li_hub_zip_stats_v4',
-    sStats:   'li_hub_sudoku_stats_v1'
+    sStats:   'li_hub_sudoku_stats_v1',
+    rStats:   'li_hub_rush_stats_v1'
   };
 
   function defaultStats() {
@@ -2021,6 +2470,7 @@
   let qStats = loadJson(STORAGE_KEYS.qStats, defaultStats());
   let zStats = loadJson(STORAGE_KEYS.zStats, defaultStats());
   let sStats = loadJson(STORAGE_KEYS.sStats, defaultStats());
+  let rStats = loadJson(STORAGE_KEYS.rStats, defaultStats());
 
   function getTodayKey() {
     const d = new Date();
@@ -2089,6 +2539,8 @@
     step:  (len = 1) => playTone(380 + Math.min(len, 36) * 10, 0.032, 'sine', 0.036),
     wp:    () => playTone(690, 0.065, 'sine', 0.05),
     bump:  () => playTone(145, 0.085, 'sawtooth', 0.04),
+    slide: () => { playTone(330, 0.045, 'triangle', 0.04); setTimeout(() => playTone(440, 0.05, 'triangle', 0.036), 35); },
+    tick:  () => playTone(760, 0.018, 'square', 0.012),
     win:   () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'sine', 0.055), i * 85))
   };
 
@@ -3192,74 +3644,182 @@
   });
 
   /* =========================================================
-     5. HUB NAVIGATION & MASTER CLOCK
+     5. HUB NAVIGATION (HOME + HASH ROUTER) & MASTER CLOCK
      ========================================================= */
-  let activeGame = 'queens';
+  const GAME_IDS = ['queens', 'zip', 'sudoku', 'rush'];
+  const GAME_INFO = {
+    queens: { name: 'Queens', prefix: 'q', panel: 'queensPanel', badge: 'queens-badge', desc: 'One crown in every row, column and colour region.' },
+    zip:    { name: 'Zip',    prefix: 'z', panel: 'zipPanel',    badge: 'zip-badge',    desc: 'Draw one path through every cell, in number order.' },
+    sudoku: { name: 'Sudoku', prefix: 's', panel: 'sudokuPanel', badge: 'sudoku-badge', desc: 'Every digit once per row, column and box.' },
+    rush:   { name: 'Rush',   prefix: 'r', panel: 'rushPanel',   badge: 'rush-badge',   desc: 'Slide the cars aside and drive the red one out.' }
+  };
+  const GAME_ICONS = {
+    queens: '<svg viewBox="0 0 24 24" fill="#191919"><path d="M3 18h18v2.2a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8V18zm0-2L1.8 6.8a.7.7 0 0 1 1.1-.68L7.4 9.6l4.02-5.45a.72.72 0 0 1 1.16 0L16.6 9.6l4.5-3.48a.7.7 0 0 1 1.1.68L21 16H3z"/></svg>',
+    zip: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v6H5v6h14" stroke="#0A66C2"></path><circle cx="5" cy="6" r="2.7" fill="#191919"></circle><circle cx="19" cy="18" r="2.7" fill="#191919"></circle></svg>',
+    sudoku: '<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>',
+    rush: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="15" height="10" rx="3" fill="#D11124"></rect><rect x="11.3" y="8.8" width="3" height="6.4" rx="1" fill="#FFFFFF" opacity="0.75"></rect><path d="M19.2 9.2 22 12l-2.8 2.8" stroke="#191919" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+  };
+  const HOME_TITLE = 'LinkedIn Games Hub — Queens, Zip, Sudoku & Rush';
+
+  let activeGame = null;           // 'home' or a game id once the router has run
+  let lastGame = 'queens';         // most recent game screen (Stats opened from Home starts there)
+  let queensInitialized = false;
   let zipInitialized = false;
   let sudokuInitialized = false;
+  let rushInitialized = false;
   let lastVictoryGame = 'queens';
+  let lastVictoryDaily = false;
   let lastShareText = '';
 
-  function updateDailyBadges() {
-    const today = getTodayKey();
-    const qDone = qStats.lastDailyDate === today;
-    const zDone = zStats.lastDailyDate === today;
-    $('navQueensCheck').classList.toggle('show', qDone);
-    $('qDailyCheck').classList.toggle('show', qDone);
-    $('navZipCheck').classList.toggle('show', zDone);
-    $('zDailyCheck').classList.toggle('show', zDone);
-    const sDone = sStats.lastDailyDate === today;
-    $('navSudokuCheck').classList.toggle('show', sDone);
-    $('sDailyCheck').classList.toggle('show', sDone);
+  function ctrlFor(game) { return game === 'zip' ? Z : game === 'sudoku' ? S : game === 'rush' ? R : Q; }
+  function statsFor(game) { return game === 'zip' ? zStats : game === 'sudoku' ? sStats : game === 'rush' ? rStats : qStats; }
+  function isInitialized(game) {
+    return game === 'zip' ? zipInitialized : game === 'sudoku' ? sudokuInitialized : game === 'rush' ? rushInitialized : queensInitialized;
+  }
+  function markInitialized(game) {
+    if (game === 'zip') zipInitialized = true;
+    else if (game === 'sudoku') sudokuInitialized = true;
+    else if (game === 'rush') rushInitialized = true;
+    else queensInitialized = true;
+  }
+  function dailyDone(game) { return statsFor(game).lastDailyDate === getTodayKey(); }
+
+  // Daily / Practice tab state for one game. Does not start a puzzle by itself.
+  function setModeUI(game, mode) {
+    const p = GAME_INFO[game].prefix;
+    const daily = mode === 'daily';
+    ctrlFor(game).mode = mode;
+    $(`${p}DailyTab`).classList.toggle('active', daily);
+    $(`${p}DailyTab`).setAttribute('aria-selected', String(daily));
+    $(`${p}PracticeTab`).classList.toggle('active', !daily);
+    $(`${p}PracticeTab`).setAttribute('aria-selected', String(!daily));
+    $(`${p}DiffGroup`).style.display = daily ? 'none' : 'flex';
+    $(`${p}PracticeRow`).classList.toggle('hidden', daily);
   }
 
-  function switchGame(target) {
-    if (activeGame === target) return;
-    activeGame = target;
-    $('navQueens').classList.toggle('active', target === 'queens');
-    $('navQueens').setAttribute('aria-selected', String(target === 'queens'));
-    $('navZip').classList.toggle('active', target === 'zip');
-    $('navZip').setAttribute('aria-selected', String(target === 'zip'));
-    $('queensPanel').classList.toggle('hidden', target !== 'queens');
-    $('zipPanel').classList.toggle('hidden', target !== 'zip');
-    $('navSudoku').classList.toggle('active', target === 'sudoku');
-    $('navSudoku').setAttribute('aria-selected', String(target === 'sudoku'));
-    $('sudokuPanel').classList.toggle('hidden', target !== 'sudoku');
+  // Switch a game between Daily and Practice, loading a fresh puzzle if the game is already running.
+  function changeMode(game, mode) {
+    if (ctrlFor(game).mode === mode) return;
+    setModeUI(game, mode);
+    if (isInitialized(game)) ctrlFor(game).startNewGame();
+  }
 
-    if (target === 'sudoku') {
-      if (!sudokuInitialized) {
-        sudokuInitialized = true;
-        S.startNewGame();
-      } else {
+  function updateDailyBadges() {
+    for (const g of GAME_IDS) {
+      const done = dailyDone(g);
+      $(`nav${GAME_INFO[g].name}Check`).classList.toggle('show', done);
+      $(`${GAME_INFO[g].prefix}DailyCheck`).classList.toggle('show', done);
+    }
+    if (activeGame === 'home') renderHome();
+  }
+
+  function renderHome() {
+    const today = getTodayKey();
+    const yesterday = getYesterdayKey();
+    let solved = 0;
+    $('homeGrid').innerHTML = GAME_IDS.map(g => {
+      const info = GAME_INFO[g];
+      const st = statsFor(g);
+      const ctrl = ctrlFor(g);
+      const done = st.lastDailyDate === today;
+      if (done) solved++;
+      const inDaily = isInitialized(g) && ctrl.mode === 'daily' && !ctrl.won && ctrl.elapsed > 0;
+      const chip = done
+        ? `<span class="home-chip done">✓ ${st.lastDailyTime != null ? formatTime(st.lastDailyTime) : 'Solved'}</span>`
+        : inDaily ? '<span class="home-chip live">In progress</span>'
+        : '<span class="home-chip todo">New today</span>';
+      const streakAlive = st.dailyStreak > 0 && (done || st.lastDailyDate === yesterday);
+      const streak = streakAlive ? `🔥 ${st.dailyStreak}-day streak${done ? '' : ' · play to keep it'}` : '';
+      return `<article class="home-card" aria-label="${info.name}">
+          <div class="home-card-top"><span class="logo-badge ${info.badge}" aria-hidden="true">${GAME_ICONS[g]}</span>${chip}</div>
+          <div class="home-card-name">${info.name}</div>
+          <div class="home-card-desc">${info.desc}</div>
+          <div class="home-streak">${streak}</div>
+          <div class="home-actions">
+            <button class="home-btn${done ? '' : ' primary'}" data-open="${g}" data-mode="daily" aria-label="${info.name} daily puzzle">${done ? 'Daily ✓' : inDaily ? 'Resume' : 'Daily'}</button>
+            <button class="home-btn${done ? ' primary' : ''}" data-open="${g}" data-mode="practice" aria-label="${info.name} practice">Practice</button>
+          </div>
+        </article>`;
+    }).join('');
+    $('homeProgressFill').style.width = `${(solved / GAME_IDS.length) * 100}%`;
+    $('homeProgressText').textContent = solved === GAME_IDS.length
+      ? 'All 4 solved 🎉 See you tomorrow'
+      : `${solved} of ${GAME_IDS.length} solved`;
+    try {
+      $('homeDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    } catch (_) {
+      $('homeDate').textContent = today;
+    }
+  }
+
+  function showView(view) {
+    if (view !== 'home' && !GAME_INFO[view]) view = 'home';
+    if (view === activeGame) return;
+    closeAllModals();
+    if (view === 'home') {
+      activeGame = 'home';
+      for (const g of GAME_IDS) $(GAME_INFO[g].panel).classList.add('hidden');
+      $('homePanel').classList.remove('hidden');
+      renderHome();
+    } else {
+      activeGame = view;
+      lastGame = view;
+      $('homePanel').classList.add('hidden');
+      for (const g of GAME_IDS) $(GAME_INFO[g].panel).classList.toggle('hidden', g !== view);
+      if (!isInitialized(view)) {
+        markInitialized(view);
+        ctrlFor(view).startNewGame();
+      } else if (view === 'sudoku') {
         S.sizeFonts();
-      }
-    }
-
-    if (target === 'zip') {
-      if (!zipInitialized) {
-        zipInitialized = true;
-        Z.startNewGame();
-      } else {
+      } else if (view === 'zip') {
         Z.cacheRect();
+      } else if (view === 'rush') {
+        R.sizeCell();
       }
     }
+    document.body.classList.toggle('on-home', view === 'home');
+    document.querySelectorAll('.hub-tab[data-nav]').forEach(t => {
+      const on = t.dataset.nav === view;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.title = view === 'home' ? HOME_TITLE : `${GAME_INFO[view].name} — LinkedIn Games Hub`;
+    window.scrollTo(0, 0);
+  }
+
+  // Every screen has its own URL (#home, #queens, #zip, #sudoku, #rush), so the browser and
+  // phone Back buttons move between screens, and a screen can be bookmarked or installed.
+  function viewFromHash() {
+    const h = (window.location.hash || '').replace(/^#/, '');
+    return GAME_INFO[h] ? h : 'home';
+  }
+
+  function navigate(view) {
+    showView(view); // synchronous, so the panel is visible before any puzzle is generated into it
+    const target = `#${view}`;
+    if (window.location.hash !== target) window.location.hash = target; // adds a Back-button step; route() then no-ops
+  }
+
+  function route() {
+    if (applyChallengeFromHash()) return;
+    showView(viewFromHash());
+  }
+
+  function openGame(game, mode) {
+    if (mode && !isInitialized(game)) setModeUI(game, mode); // first visit: generate straight into the chosen mode
+    navigate(game);
+    if (mode) changeMode(game, mode); // no-op when the game is already in that mode
   }
 
   setInterval(() => {
-    if (activeGame === 'queens') {
-      if (!Q.paused && !Q.won && !Q.loading && !Q.awaitingStart) {
-        Q.elapsed++;
-        $('qTimerText').textContent = formatTime(Q.elapsed);
-      }
-    } else if (activeGame === 'sudoku') {
-      if (sudokuInitialized && !S.paused && !S.won && !S.loading) {
-        S.elapsed++;
-        $('sTimerText').textContent = formatTime(S.elapsed);
-      }
-    } else if (zipInitialized && !Z.paused && !Z.won && !Z.loading) {
-      Z.elapsed++;
-      $('zTimerText').textContent = formatTime(Z.elapsed);
-    }
+    const g = activeGame;
+    if (!GAME_INFO[g] || !isInitialized(g)) return;
+    const c = ctrlFor(g);
+    if (c.paused || c.won || c.loading) return;
+    if (g === 'queens' && c.awaitingStart) return;
+    if (g === 'rush' && !c.started) return; // Rush's clock starts with your first move
+    c.elapsed++;
+    $(`${GAME_INFO[g].prefix}TimerText`).textContent = formatTime(c.elapsed);
   }, 1000);
 
   /* =========================================================
@@ -3437,6 +3997,7 @@
     },
 
     render() {
+      if (this.queens.length !== this.N) return; // not generated yet (Queens loads lazily)
       const { badRows, badCols, badRegs, touchBad, badCrowns, msg, count } = this.computeConflicts();
       const check = settings.autoCheck;
       const ax = this.computeAutoX();
@@ -3709,6 +4270,7 @@
           qStats.dailyStreak = qStats.lastDailyDate === getYesterdayKey() ? qStats.dailyStreak + 1 : 1;
           qStats.bestStreak = Math.max(qStats.bestStreak || 0, qStats.dailyStreak);
           qStats.lastDailyDate = today;
+          qStats.lastDailyTime = this.elapsed;
         }
       }
       saveJson(STORAGE_KEYS.qStats, qStats);
@@ -3721,6 +4283,7 @@
       setTimeout(() => {
         showVictoryModal({
           game: 'queens',
+          daily: this.mode === 'daily',
           title: this.hintsUsed === 0 ? 'Flawless!' : 'Puzzle complete!',
           sub: this.mode === 'daily' ? `Daily ${this.N}×${this.N} completed` : `Practice ${this.N}×${this.N} solved`,
           badge: `${capFirst(this.activeDiff)} · Logic Tier ${this.analysis ? this.analysis.maxTier : 1} · Unique`,
@@ -4414,6 +4977,7 @@
           zStats.dailyStreak = zStats.lastDailyDate === getYesterdayKey() ? zStats.dailyStreak + 1 : 1;
           zStats.bestStreak = Math.max(zStats.bestStreak || 0, zStats.dailyStreak);
           zStats.lastDailyDate = today;
+          zStats.lastDailyTime = this.elapsed;
         }
       }
       saveJson(STORAGE_KEYS.zStats, zStats);
@@ -4426,6 +4990,7 @@
       setTimeout(() => {
         showVictoryModal({
           game: 'zip',
+          daily: this.mode === 'daily',
           title: this.hintsUsed === 0 ? 'Flawless!' : 'Path complete!',
           sub: this.mode === 'daily' ? 'Daily 6×6 completed' : `Practice ${this.N}×${this.N} solved`,
           badge: `${capFirst(this.activeDiff)} · ${this.N}×${this.N} · ${this.waypoints.length} Waypoints · ${this.walls.length} Walls`,
@@ -5141,6 +5706,7 @@
           sStats.dailyStreak = sStats.lastDailyDate === getYesterdayKey() ? sStats.dailyStreak + 1 : 1;
           sStats.bestStreak = Math.max(sStats.bestStreak || 0, sStats.dailyStreak);
           sStats.lastDailyDate = today;
+          sStats.lastDailyTime = this.elapsed;
         }
       }
       saveJson(STORAGE_KEYS.sStats, sStats);
@@ -5153,6 +5719,7 @@
       setTimeout(() => {
         showVictoryModal({
           game: 'sudoku',
+          daily: this.mode === 'daily',
           title: this.hintsUsed === 0 ? 'Flawless!' : 'Grid complete!',
           sub: this.mode === 'daily' ? 'Daily Mini Sudoku completed' : `Practice ${this.N}×${this.N} solved`,
           badge: `${capFirst(this.activeDiff)} · ${this.N}×${this.N} · ${this.clues} Clues · ${TIER_NAMES[this.maxTier]}`,
@@ -5223,10 +5790,680 @@
   };
 
   /* =========================================================
+     RUSH ENGINE (6×6 SLIDING-BLOCK, BFS-OPTIMAL PAR & HINTS)
+     ========================================================= */
+  const RushEngine = (() => {
+    const N = 6;
+    const EXIT_ROW = 2;
+    const TARGETS = {
+      easy:   { lo: 4,  hi: 7 },
+      medium: { lo: 8,  hi: 13 },
+      hard:   { lo: 14, hi: 22 },
+      expert: { lo: 23, hi: 99 }
+    };
+    const STATE_CAP = 60000;
+    // Hard & Expert boards found offline by hill-climbing over random layouts (exact BFS depth 14–46).
+    // 36 chars per board, row by row: 'o' empty, 'A' the red car, other letters one vehicle each.
+    const BANK = {
+      hard: 'JoLLFFJoDoMMAADooHEoooGHEIIIGBCCCKKB FFLLDIKKooDIEoAAoIEooHMMGCCHBBGooJJJ HoIIGGHBBBoEAAKCoELoKCFFLoJJDoMMooDo oMoooGoMCCCGAAEoJFDDEoJFKoBBIIKoHHLL EELLMoFCCCMoFAABooKoHBIIKoHJJGKoDDoG HCCCDDHBBBIKAAEoIKooEGGLoooJoLFFFJoo KKooMoHooEMoHAAEMLFDDJJLFoGIBBooGICC LLFFFEooGIoEAAGIoEBKJoCCBKJoooBHHoDD DCLLFoDCoKFJDAAKFJooEIIJooEHHoGGoBBo LLHEooooHEBBAAoEFGKIDDFGKIoooooCCJJo DDILLooKIoGFoKAAGFEEoCGFoooCBBoJJHHo CCHHoFLooEKFLAAEKFLBGGKoJBoDDoJBMMII MFCCBBMFoIIKMFoAAKGGDDLHooooLHoJJEEE oIIoooooEFKCAAEFKCJBBLLCJHoMMMoHDDGG oMMoJJoFFFooAALBooGoLBIIGoCDDKEECHHK BBBFooooEFHHAAEoCLGKKoCLGoIIJLDDDoJo IEBFFJIEBMMJIAACGHKooCGHKooDooLLoDoo CMFFGICMoEGIDAAEooDJLLooDJKBBBHHKooo GFKKDDGFMMooGAAIoooHoIBBoHCCEJLLooEJ oCJDDBoCJoHBAAooHBGoFFEEGoMKLLGoMKII HoDoIIHoDoEGMoAAEGMFFLLGCCCKooJJoKBB KooLLIKCCDDIAAEFGoHHEFGooMBBBooMJJoo MoCGGDMoCFJDMAAFJIoooHHIEEoBBBoKKoLL JLLoooJBBBECAAoFECGKKFoHGoDFoHooDIII KMMFooKBGFDDEBGAAIEBCooIooCoJLHHCoJL DIIKKKDFFCoBAAMCoBooMHHBEGooooEGJJLL oooMMEooHICEAAHICEGDoLBBGDoLJJGKKKFF ooFoooooFBBBAAoCoGKKoCLGJIIHLDJEEHoD IooEKKICCEoMAAJooMoBJDDMoBFoGGHHFoLL ILLoooIoBCCCAABJFKMMEJFKoHEDDooHooGG LooooFLoDCCFooDAAHEIIGoHEJoGKKEJoBBB MLLHHFMEDDDFoEAAKooICGKooICGBBJJCGoo ooDIIIGGDBooFAABooFooBEEKKJJoCoHHLLC oDCCBBoDLEEKAALJoKGIIJooGMMoooGHHFFF HHoGGoBoooDMBAAEDMBIIEDFooJCCFKKJoLL GHHJJEGIIKKEAABoDMCoBoDMCFFFooooLLLo FMIICCFMLGGoAALBoooooBHEKDDBHEKoJJoo ooBBHHoGoooDFGAAoDFGKKoDooJCEEIIJCLL oGHKKKoGHLLLoAAEDooBBEDMoFFCCMoIIJJo IBLLoMIBJJDMAAHEDKooHEFKooGCFoooGCoo oIIoLLoEEoooAABooHFCBDDHFCBoKJoGGGKJ BCoKKoBCoDEoBAADEoGGJJoIMoLFFIMoLHHI ooBKKKEEBCDoAAoCDMoFFCHMLIIoHJLoGGGJ ooCDDoooCBEEAACBooIJJHoFIKKHoFoLLGGo HoGGIIHooDooHAADoCJMBBBCJMEoLFKKEoLF oooJLLKEEJFBKoAAFBDDoooBMCCCGGMHHHII MEEoHoMCCCHoAAIoBKFFIoBKoDoGGJoDLLoJ LIIoooLoEJJoAAEoooHoEGGBHCCKDBFFFKDB LMJJEELMoHHDAAoooDKKBFFDooBGIIooBGCC LooEMMLIIEoBooJAABooJCCCFFDDHGoKKKHG KIoECCKIoEoGAAooBGooHHBDoooFBDoJJFLL oMoooGEMCCBGEDAABGKDoLBoKDFLIIJJFHHo LHHHKDLoooKDAAFooIEEFooIMJBBBIMJGGCC KoBoMMKoBJJJAAoDoooCoDFFoCEGGHIIELLH JJGooCooGHHCLDAAoCLDooMMLDBFKKEEBFII oLCCFooLKKFIAAEBoIDDEBooJMMBHHJoGGoo ooCooGooCDDGAACKLIFEEKLIFBBBoooHHoJJ CHHoDoCIIJDEAAGJoEooGJLLBBBooKoFFFoK ooHBBDooHKCDoAAKCoooEKIIGoEooJGLLFFJ BBBooGLLLooGAAIooKDoIHHKDoFFJJooCCEE BJJIIIBLoooHBLAAKHDDEoKHooECCCoFFoGG BBBoooGGFoooAAFHIoDDoHILKEEHJLKCCCJL ooGGoHBBBCLHoAACLDooFKKDooFIJJoMMIEE DKCFBBDKCFoIAAoooIooHHHoMoGLLEMoGJJE oDDDLLIIFEEEAAFoGKBBooGKJooHHCJooMMC oFFIIGoooKoGAAoKooJDCCEEJDooLHoBBBLH DMMMKKDFFIIoAAooBoJLHHBoJLoGCCEEoGoo JJJBBELLIooEAAIFHEKKoFHoCoDDooCoMMGG LLKoEIBCKoEIBCAAoIBoGGJJoooMFFDDoMHH oooFooooDFooAADLJCKKELJCHIEGGCHIBBoo LIIoFGLooEFGAAoEFCJJoDDCoKBHHHoKBMMo DMMHLLDFoHEEIFAABJICCoBJooooKoGGooKo CILLHHCIJDDDAAJMFGEKKMFGEoooBoooooBo oFIIJJoFLooCAALoGCKKHHGCoDDoMMooBBEE EEoFDoooLFDoAALoDHoKMMoHGKoCIIGJJCBB EEEoBoGoooBoGAAoBFGIJHHFoIJCCooIDDKK BGGJJoBooooEAAHKoEIIHKDLCCCoDLFFFooo BMMFDCBoLFDCAALoDGEEEooGKKooJJoHHIIo JKKLBBJooLCoAAooCFHHIICFMEEDooMooDGG KKKLoFoooLoFAAoLBEIoJJBEIoDCCCGGDHHo LHHHGoLoCoGJAACoDJEFKKDBEFoMoBEFoMII oBBLLoJJCGGKAACooKMECFFoMEDDIoHHHoIo oIIJDDoooJoBoAAJFBHHCCFGooEKKGooEoLL LLoooFBBBooFAADoIoCCDoIooKHHJEoKGGJE oLoGGCoLEEMCAAJoMCooJHDDIBBHooIFFKKK oCooDDoCMMFFAAGooJKKGBEJLIIBEHLooooH BBKoJJIIKoooMCAAFoMCEEFooCGGGHLLDDoH EoJJFFEooGGHoooAAHIIDDKHBBBLKooooLCC ooKKooCFFIIECLAAoEJLHHoEJooGBBDDoGoo oFMMDDJFoCCCJAALGKEEILGKooIHHBoooooB LEEDDoLKKIooAAGIooJCGoMMJCBBFHooooFH oCKKFFoCJJBBAAoLoHoIILoHooGooDooGEED HHFFKDoEEoKDCAABoDCooBooCoGBJJIIGooo MoHEEDMJHooDFJAAGoFCCBGKFLoBIKoLoBIo DDCCFLGGJJFLoAAKFooHIKEEoHIBBooooooo JFMDDKJFMLIKAAoLIoGGoCIHoooCoHEEooBB oDoFIIKDoFooKDAAoEKCCooEGGHooJBBHLLJ HHHoLLGGGoooAAoMDFoIIMDFCoEBBKCoEJJK KoIIJJKHHLCCAAMLooooMLBDoEFFBDoEoGGo ooBEHHDoBEILDAAoILCoGGFoCooKFoCooKJJ oCKKHHoCFoooAAFooJDIILLJDEEEGJBBooGo KKJJoFDDGGGFAAooMLHCCoMLHoBoIIEEBooo ooLLoCKFFoBCKAAoBCoMGEBoHMGEJJHMIIDD MDEEoJMDLBIJAALBIHoooCoHKooCooKoGGFF oLLDMMBBBDoKooIAAKGGIooJFHHooJFoCCEE KFBBooKFEooDAAEHoDLIEHJJLIGGCooIMMCo HHoEKCoooEKCAAoGoCDooGJJDBFFooDBIIIo CCCELoGGKELoAAKoooJoFIIoJHFoooJHDDBB ooIoDDLLIoHBJAAoHBJooooFEECCCFGGooKK KMIIHLKMoGHLJAAGooJCFEDDoCFEooooFBBo DHHCCoDoEEKoAALFKooILFBBoIGGoJoIMMMJ CoooIICoJELoAAJELBoooKDBFFFKDGHHoooG MoooGGMoooDDAAEKHFJJEKHFILooHBILCCCB DDoEEoCCCoKIJAABKIJGGBooLFoBoMLFHHHM HHMMJEBFFFJEBCGAAEoCGDooLIGDooLIoDKK EoJJGoEoIIGoDoAABoDCCCBoFFoKHHLLoKMM HHDDoCoJoKKCoJAAoCIIBEEoLoBFGGLoBFMM EJJJGHEoFKGHAAFKooBBCKooooCDDLoooIIL KKoLoooEoLHHFEAABCFMMoBCIooooGIJJDDG oILLoooIBGKKAABGDFooCEDFooCEHFoJJoHo oHHFFGCCCLoGAAoLoBDKKooBDoJEEEooJIII JCCooMJoEoIMAAEGIoFFDGBBHHDGooooLLKK JCCoEEJoGHooAAGHIFoBBBIFoooooooDDDKK oIIoGooLLHGKAADHGKEoDBCCEooBooEFFJJo LoEEBBLoDCGGAADCoIooDMMIoooKFFHHoKJJ FFLHHCGoLDoCGAADooGKBBBEIKoooEIJJooo oHoCCooHMMBooAAEBDGGFEBDIoFKooILLKJJ oEEHHLoFFIILAABGoooCBGDDJCBoMoJKKKMo oHGGBooHEFBoAAEFKoJJCCKoIooDDoIoLLLo EFFCBBEIICoKAADMoKGGDMooooDHHooJJoLL oHooCCoHoEooAAoEBIMGGKBIMoFKBDLLFJJD KBBoFGKoooFGooCAAIDDCHoIooJHEELLJHoo GooFLJGDDFLJAAECoKIIECoKBBBoHoMMooHo oEEEHoooFoHoAAFooKCCLIIKGDLoJJGDBBoo LLBBMKHIJJMKHIoAAKFFDEooooDEGGooDCCC CooJIICoEJoDCoEAADHHooKFBBLLKFGGoooo oEEooLJCooKLJCAAKFDDGGKFMMBHHoooBIII LLHHoooGGCDDAAoCooEMoCBBEMIKKJFFIooJ ooGJHHooGJLIoAAoLICCEELooFoBBooFKKDD DDMMKEGGoCKEAAoCooLLoBHHJooBIIJFFFoo oGIoHHoGIoJCEGAAJCEFFBoCMooBDDMLLoKK HoKKLLHoGEoMAAGEoMFDDIJJFooIBBooCCoo oLLoHHooCooFooCAAFDDCIIFGMMJKKGBBJEE EEEDoooIIDJJAALDoCooLFFCoKKKGMHHBBGM GGJKICDoJKICDAAFoCDBoFoooBEEooHHHooo FCCBBBFJJooEGAAoLEGKKKLDoIHHHDoIoooo MMoJBBoooJFFAAoJoIKCLGGIKCLoHHEEooDD BFFDDIBKKELIAAGELIoHGMMooHoCCCooooJJ LLCoooooCBBBAAooHEKKooHEoJGGIDoJFFID oIJJHHoIBoooAABEooooBEFFoGGooDCCCooD FFLoooECLGGMECAAKMHHIoKoooIoJJDDBBoo KKKoMIooCLMIAACLooEBBLHoEDDoHGFFoJJG LLoFooBooFDoBAAoDCEEEoDCJJKoIIGGKHHo ooooooGoBBoCGAAFICDEEFICDoHFJJKKHooo BJJoEoBoGoEoAAGoooFIHHLLFIoKKMDDCCCM KoBBHoKooEHCAAoEHCoIFFDDoIGoLLJJGooo oLLFooBBBFECJAAFECJoKKoHGMDooHGMDIII LoGGHoLDDoHFAAEoHFIoEoJJIKoooBoKCCCB ICCEKJIoFEKJAAFooDoMLLBDoMoGBoHHoGBo oHDDEEGHoCoLGAACoLGoIBBBFoIoJoFKKoJo oooFFEGGMMCEBoAACKBooICKHooIDDHJJoLL LooEDDLMoEFGJMAAFGJCCoFoJHIBBooHIKKK BBBFLGoKKFLGAADFMJIIDoMJEHHooJECCCoo KKFIEDooFIEDAAoooDoLoBGGoLHBJJCCHooo IIooBoooooBJoGAABJoGHEEoCCHKDDoLLKFF ooJJooooLLCBooAACBKKFFCBoGGHDDoEEHII MFFoLLMBBBEoIAADEoIooDKKCCGGoHJJJooH oKKMMMoHEEBBoHAAoDFFJooDIoJGoCILLGoC HLLoFFHoJJMMAADEooIIDEGoCBBEGoCKKooo LEKKJJLECDBBAACDoGMoCFFGMHHoooIIIooo EEEBBHDDMILHAAMILHCoooKKCooFFoGGooJJ KoFJJJKoFHCIBAAHCIBooDCLoEoDoLoEoDGG oBBIKKGGGIHooDAAHooDooCCoDJEEFLLJooF IIILLEooCKKEAACDFEMMCDFooooHBBoGGHJJ LLoGooJEEGooJAADKBIIFDKBooFCCCoHHHMM KKKICJooBICJAABooGoLLDDGooFoEEooFoHH ooooDDLLBBBEJAAIoEJHHIMMooGFFCooGKKC oEDDGHoEoIGHAALIGFooLooFooKCooJJKCBB GoHEEoGJHoDoGJAADooooBFooIIBFoCCoooo IIIHJoooLHJoAALDMKGGoDMKFoEEMBFooCCB FoHBBBFoHEECAAoIJCoKKIJCoLLGGGooooDD LLooCoFFooCoBKAACoBKoJooDHoJIIDHEEGG oooooDLHHoEDLFAAEDoFJKGGCCJKoooIIBBB oIKKHHoIoEJJoAAEoDooBFFDooBGGoooBCCC KEEEoDKooJBDAAoJBoooooBoHILCCFHILGGF ooooKKoJJBEEAALBoooGLBDDoGHHCFIIooCF FFBoKKooBoEEAABooHLCCJJHLDDIoHoooIGG oEFFGooEHKGoAAHKooooJIIoooJBLLoCCBDD ooBoKKEEBoMoAABoMIGCDDLIGCoFLJHHHFoJ CGoKKJCGHHDJAABoDFIoBLLFIoBEoFoooEMM oEEEoKooFoHKAAFoHooCCIIoGDBJJLGDBooL ooCHHoKKCooFGoCAAFGDDIIFoooJLLBBoJEE EooDMMEBoDCoEBAACooBooHHFJJGGLFIIKKL EEHIooCoHIDDCoAAJKooooJKMMBBBFGGLLoF oKHHoDoKBEoDAABECoGGBoCFoooJLFIIoJLF oBoMMooBCJEoAACJEFKKoGGFLHHDDFLoooII ooKBBBDDKIGoAAoIGoEoJJooEHHFFFCCoLLo oHHoLLoMMoBCAAooBCJJKGGCoEKDFFoEoDII ooFEJJBoFEGIBAAoGICDooooCDLLLHCoKKoH GGIIIBDoLooBDoLAABEooCFFEooCKoHHJJKo oFLLoooFDDKCAAooKCoHoEECoHGBIIJJGBoo oKJJGGoKEFFBAAEoIBLoEDIoLooDHoLCCDHo KooCBFKMMCBFAAooBoEoGHHoEJGDDIoJoLLI MMJJCoEEEoCLGAAoCLGIooooDIFFBBDHHKKo LFFKKGLBooEGLBAAEGoBooDDCooJHHCIIJMM oooCCCEEooooAADIFoooDIFGBLLHKGBJJHKo KooICCKMMIBDAAooBDLLEEBooHGoJJoHGFFo MIGGCCMIJJoBMAAooBHHDDoBKooEFFKLLEoo IIoBBoooFKKoAAFDooooFDEoLCCGEoLHHGJJ MoIooGMoIFFGAAoHBoELoHBoELDDBJEKKCCJ JooBBoJDDKKoAACooHIICoFHGGMMFHoLLoEE KKKooJooCGGJAACDEIHHoDEILBBDFoLoooFo ooCLLoooCBBBAAooIFEJKKIFEJHHMDGGooMD FFoGHoILoGHoILAAHJCCEDDJMoEoBBMKKooo oEoDDooEKHooAAKHoLFFJCoLooJCoGoIIBBG JJHHCFGGooCFAAooCFEDDBooEoIBooEoIBKK EEKIGGoDKIoLoDAAoLoCCJJFHoooMFHBBBMo oMMoEEDDBBBFAAIKoFJJIKoCLoHHoCLoooGG ooGoDDEoGoLoEAAoLIEFFHHIooBCKKJJBCoo oEKJDDoEKJHIooAAHIooFFHGooMCoGLLMCBB CCGFFDIoGBBDIAAJoooooJEEMMHHHoKKoLLo MMHHLCoFFoLCoDJAACoDJIEEoooIBBoGGKKK FFGGJooIIDJoAAoDoHECCLLHEooBKKMMoBoo BBCHFoooCHFGAAIHoGJoIDDKJooEEKoooLLo ooGGDDEEooJFAAooJFCKKBBFCIIHLLMMMHoo EELoooooLFFoAAooKoDCGGKoDCIHJJMMIHBB oMHHHJoMKoLJAAKDLoGBBDooGoEDFFIIECCo BIIJJoBoHHDFBAAoDFKKGoDoooGECCLLoEoo IIFoooDDFoHCJLAAHCJLEEoCoGoBKKoGoBoo MFBBDDMFoLIIAAoLoooKKKoJEECCGJHHooGo FDDEELFCCCHLAAoBHoIIoBooJGoBooJGoKKK FFBoooooBCCCAAEKooJIEKGLJIDDGLHHoooo BBooJDMMooJDAAIoJFHGICCFHGoLooHKKLEE oooFFoJLLoIoJHAAIDEHBGGDEMBCoDoMBCKK JBBCooJEoCIooEAAIooEHHIDooFLLDGGFKKD BBEEIoDDDoIKAALooKGoLFFCGJJHoCoooHoo oEEEoDHHBGJDAABGJKooCIIKFoCoooFLLooo ooDHHIJoDoEIJoAAEBoFFGEBKLoGooKLCCCo LMMBBoLJJDEoAAFDEKooFGoKooFGCCoHHIIo GGGHLLCoMHIICoMAAFDJJoBFDoooBEDoKKoE',
+      expert: 'oEMMLLFEoDBBFAADoIooCGGIHoCJJoHoCKKK oHCCMIoHooMIAAoEBDLGGEBDLoFKBoooFKJJ GBJJEEGBooDIGAAoDIHHCoDIooCoFFoKKLLo oooDKKCGoDHBCGAAHBCIILLBooJFFoEEJooo oJKKIooJLMIoAALMBoCCEDBHooEDoHoFFGGH KKoDoJBBBDoJAAHooIFFHooIEoGGLLECCooo EEEBBoooLDDoAALHooCJJHooCoFFKoGGIIKo MIGGDDMIBoJJAABooCHHBEoCLFFEoCLKKooo JoKKIIJBBBoEAAMCoEooMCHHFoLLDoFGGGDo JJoDKKGooDooGAAHooECCHIIEoFBBLooFooL oooHKKLFoHMoLFAAMGLFJEEGIIJooCoDDBBC CCCBBHEEDDoHAAGooJLoGIIJLoFFKJooooKo LLCCEFBJIIEFBJGAAFKKGoooooGHMMDDDHoo JIILEoJoCLEFAACooFMMGGoFoBHHDDoBooKK BoDGHHBoDGLEBoAALEIIoooJFFCCCJMMKKoo DDDEEGKoooIGKAAoIBooCLLBooCHFFJJJHoo HHHKoFCooKoFCAAKoIooDLLIBBDoEoJJGGEo DDoCoJLooCGJLAAIGoBHHIGoBEKMMoBEKFFo ooELLLMMEoCGJAABCGJooBKKDDDBoFHHoIIF CCEooFLLEoGFoJAAGFHJoMKKHDDMoooIIBBB oJJGGoEEKKBIoAAoBIoCMMBIoCLDFFHHLDoo JoooFFJoBCCCAABEoooDGEHHoDGLLMKKIIoM LLEooHGoEDDHGAAooJFMMIoJFKoICCFKoBBB JBKKHHJBoooFJBAAoFEIICoFEooCDDooGGLL GMMBBBGoIJFFAAIJKCoLLoKCHHHooCoDDoEE oEBBKKoEGMMoAAGoHoFooLHDFJJLHDFIICCo LLoooCEEooBCJKAABCJKFMBoGKFMIIGHHDDo MCHHEGMCDoEGooDAAGoFFIJJKKKIooLLBBoo BBFFCooDDDCMAALoCMooLGJJIKKGooIEEHHo oIIMMJooDBoJAADBooLGFFHHLGooCKEEEoCK EEoooFDDBBBFAAooMCKoIIMCKoHJGGLLHJoo oooFJJooKFBoAAKLBCDooLECDHHHEoIIGGMM GHHHLFGoKDLFAAKDooooEDBBooEooJIICCoJ LLoBBHJFFIoHJAAIooGGKIoooCKooooCEEDD oIICCDGGJJKDAAoMKoHEEMooHoLBBBFFLooo EEEBBKooFDDKAAFoGKCHHoGoCoIIooooJJLL ICCGGJIEEEoJAAoBoMFHHBKMFLoBKooLoDDD LLGFFFBoGIoEBAAIoEBKCCoEoKJoooHHJDDo MMoIooJKoIGGJKAADHEEEoDHCooooLCBBFFL DIIKKKDooCFFAAoCooEGHHoBEGoooBJJLLoB EEoooJoDCCCJoDAAGIFFHMGILoHMBoLKKoBo KooCLLKFFCJoKAABJEGGHBJEooHDDEoooIIo IoGGHHIoLoooAALoEBMMFFEBoDKKKBoDJJCC GGCoLLFFCooIKoCAAIKDDMMIoooJEEBBoJHH DDMoooLCMEEoLCAAKoFFHGKoooHGIIoJJBBo MIGGDDMIJJoCAABooCHHBEECKoBLFFKooLoo BBCoFoooCoFGAAIHoGMoIHDDMEEHoJLLKKoJ LoMMIILoGGHHAABooECoBoDECFFFDKJJoooK oGGKoEoFHKoEoFHAAEIIJBooooJBLLoCCDDo LLoGBooooGBoAAooFCEJJoFCEoKHHHDDKIIo DDLCHIooLCHIoAAoHGooKFFGoEKoMMoEJJBB GEEDDJGoHMMJAAHKooLCoKIILCBBFoooooFo MGGIBLMFoIBLKFAABoKoHooDKoHJJDCCEEoo oGGKKDooFEEDAAFooDCJJBooCooBIICHHBoo FLLoGGFoCCDDAAEKooJJEKMHBBBKMHoooIIo oMoEFFCMKEoGCMKAAGDooLLoDBBBHJDIIoHJ BBBooCoEEoHCAAKoHCFoKJJoFIIGGGDDLLoo GooDLLGFFDHIAAJDHIooJKKCBBBooCoooEEE GGDBBKIIDCoKAADCoooooEooFHHEooFJJLLo oGBBDDoGooLoAAooLCJJEELCooKHIIFFKHoo JGGDooJoFDEEooFAACHHoooCKKBBBILLoooI DDoCIKJooCIKJoAAIHGGLooHMFLoooMFEEBB oHHHoGLLBKoGAABKoEIMMJJEIoDoCCooDoFF BDDHJJBMMHLKBIAALKoICCLKooGoooEEGFFo KGGDMJKoBDMJAABHoJCFFHooCIooEoCILLEo oBBoCMDDDoCMoAAoCLIIKFoLHoKFJJHoEEGG oEoCCJIEoKoJIAAKoGFFLoHGMoLBHoMDDBHo CCCJEKooDJEKAADooIBBHFFILoHoGGLooooo JJDDDCHHEooCLoEAACLKKGooLIoGoooIFFBB DDoEKoLGoEKJLGAAKJooHCIIMoHCooMFFBBo oooKooooCKDDAACooGFoCEEGFBBBLIHHJJLI EEooHKGCCCHKGDAABJoDIoBJooIFFooooooo KLLLDFKoGoDFAAGoIBJEMMIBJEoCooJEoCHH CCEDBIooEDBIoAAKBooGoKFFHGMMooHLLJJo GGHooKooHIIKAAFooCBBFELCMJJELoMooEDD MooIBoMGGIBHFDAABHFDoooKFoJEEKLLJoCC EDIIoJEDCCBJFDAABJFoooBoFoHKMMGGHKLL KHHHoJKoDooJAADIoooooIGGCCCIBoEEFFBo JJHMMoEoHDDGEoAAKGIIoCKBoooCFBLLLCFo oEEBBoooDCooAADCoFJJDHoFIKKHooIoLLGG KHHEGBKFoEGBoFCAABMMCIooooDILLooDJJo ooDKKKJJDoFHIAAoFHIooELLCCoEGoBBBEGo BBBooHoKKoJHAAGFJHCoGFLLCIIoMMEEDDDo LoFEEELoFKoDIAAKBDIoooBooJCCBGoJoHHG DDDEEGBBBHoGAACHooooCLLoKoFFIoKJJJIo oHBBEEoHDDDKAALGoKMoLGFFMoJJICooooIC JFFLLIJoEGGIAAEKooCooKDDCBBKMoooHHMo ooBFLLMoBFGHMAAoGHJJDDGCoKIIICoKEEEo DDooMJCCCoMJIAAoBGIHEEBGoHFLLoooFKKo LIoDGGLIoDoJCAAHEJCFFHEKCoBooKooBMMK CIFFGLCIooGLDAAEoHDKKEoHDoJBBBMMJooo GFBBLLGFoMIoGAAMIECCHoIEooHKKooJJDDo MJHHDDMJKKoCAABooCIIBEECooBFGGoLLFoo DKCBBMDKCGoMLAAGooLoJJJEFFHooEIIHooo ooDLLoKoDBBBKAAEJCFIIEJCFMoEoGoMHHHG FBCCIIFBooEoFBAAEoJLLDEoJooDGGHHKKoo GCKoFFGCKLLBGCAAoBIIHEoBooHEMMoDDJJo oGJJLLoGoDHHAACDoIEECooIFoCKKIFBBBoo oMCCBGoMoDBGoAADBLFFEKoLJoEKooJoIIHH DDDKKJMMEEEJAAFoooIoFoBBIHHoGCLLooGC EJJJGHEoFoGHAAFKooooCKBBDDCKoLoooIIL MMEIILDoEJFLDAAJFoDKBBBHCKoooHCooGGo EEEKGLBBBKGLAADooCJJDooCIoMMFFIooHHH KKBBoLDGGMoLDAAMooIIHMoooCHJJooCFFEE BCCCGLBoEEGLAADFKLooDFKooooIHHoooIJJ EoLLMMEoICDDAAICoFoJJCGFoBBBGKHHHooK DDDHHoooCKGGAACKooLFFEEoLJJoIoBBooIo HHJGGGCCJLoFBAALoFBIDDoFBIMoooKKMEEo oKMCCoLKMDooLAADoFLEEIBFoooIBJHHGGBJ ooHCDDEFHCLoEFAALoEGGIIMooBKKMJJBooM FooDHHFEEDIGAAKDIGLLKMMCBBBooCoooJJJ IIIBBoooHELLAAHEGMKKJJGMCooDDoCooFFo oCCKKKoooILLoAAIoooJHBBGoJHoEGDDFFEG JJJDoGIMMDoGIAADoLooEBBLFFEoHoKKCCHo DDoooCBoooECBAAoEHoFFFEHLLMGKKIIMGJJ oEEEoDGGBooDAABFIMLKKFIMLoCJJMHHCooo JJDoIoooDFICAAEFoCooEKKCHGGLooHBBLoo oKGGGEJKoCBEJAACBoFoLLBoFoIDDoMMIHHo JJoLDEMHoLDEMHAADBGGKooBIoKFFFICCCoo DCCHHoDoFBBBAAFoooLGGKooLooKIEJJJKIE ooFBBBKKFCIoHAACIoHooCGGEEJJoDooLLoD FFooGoIoCCGEIAAKGEHLDKJJHLDMMBoooooB LooJHHLEEJBoLGAABMoGIoBMKKIooDoCCFFD oooHLLooGHEEAAGDKBJooDKBJCCCoFoIIIoF KoGGIIKoJJLoAADFLoMMDFEEBBBFoCHHHooC oDDoHooCJoHBoCJAABGGMEEBooMKFFoIIKLL DGGJJFDMMoBFDoAABFEEKLBoooKLCCoHHIIo oCCCBBooHFFIAAHoLIEJJoLKEoGGoKDDDooK EEoGGooooBJJAAoBKoFIIBKoFoCLLLHHCDDo oFFFoEoIIoJEAABoJoGoBLLoGoDHCCKKDHoo FFFoBEIoMMBEIAAoBHooGLLHKoGCDDKJJCoo DoIIKKDCCCoGAAJooGooJLFBEEELFBoMMHHH CCCGGFoHHooFAAKooBEoKJJBEIILDooooLDo MoHIIIMoHLJJGAALooGEooBKGEFFBKCCDDBo IIIBBGHHHJJGAAFooMKKFoEMDCCoEoDoLLoo KoooooKoDBBBFoDAACFIIEJCoooEJGHHHEoG BIIDooBCoDMMBCLAAHEELoFHKKKoFGJJoooG ICMMGGICoJEoIAAJELKKDoELooDHHLoFFBBo CCCDDoBBBKooAAEKoHooELLHMoGGJIMFFFJI DoHHLLDCCCoFAAIKoFooIKJJoEEEoBoGGGoB oooFooooEFDDAAECKIHHoCKIGBBBMJGoLLMJ oooMKKBCoMLHBCAALHBFFIIHooJEEoDDJGGo DDoCoIFEoCLIFEAALMBHHJLMBoKJooBoKGGo FFFooGooBCCGAABooJIoBKKJIEEELoDDHHLo oEEELDHHBoLDAABooJooCIIJFoCGMMFKKGoo oLLLKKDDCCoJAAEooJGoEIIFGMMHoFBBBHoF oCCCGMEEoFGMAAoFLoBJJILoBoDIHHKKDooo BBBooJoIIoKJAAHGKJCoHGLLCMMEEEFFDDDo BBBKKLIIEEELJAAFooJooFMMooDCCHGGDooH LCCGGGLoIKMMAAIKoooHoBBJoHooEJDDFFEJ MILLGoMIEEGJAAFoGJCoFKKBCooHoBDDDHoo FGGBBLFJJCoLAADCooooDEHHooDEIIoKKMMo HHKKooIBBCDJIAACDJLLECoooFEooooFMMGG oLGGIoKLDDIoKAAFIoooEFHHJoEMMBJCCCoB EEELLDKKBBBDAAGIooJoGIHHJoFFMCooooMC LLJooGEoJDDGEoAAHMKKoCHMBBBCFoIIICFo ooCLLLooCoFFAACoDJHMGGDJHMBBBIKKEEoI CCCBBoJFFKEEJAAKoHooGIIHLLGooMDDDooM ooEEEoJooIBDJAAIBDHLMMBoHLKCCFGGKooF FMMMJKFoIoJKAAICooooDCBBEEDCoHoGGLLH IJJDBBIHHDooAAEFooooEFKKooECCLGGoooL EIILLMEoDCCMAADHoooooHGGBBBHJoFFKKJo FIIIJKFoMoJKAAMHLBoGGHLBoooDEECCoDoo GLDDFFGLMJBBAAMJoCHHMooCIooEECIKKKoo LLDoooKoDBBBKAAEJCIIoEJCFooEoGFHHHoG GLLIooGDoICEGDAACEBBHKoEooHKJJMMMFFo FIIIoJFooHoJAAoHKBGGLDKBooLDEEoMMCCo JGoDEEJGoDMHCAAFMHCLLFMICoBooIooBKKI ooLEEEKoLJMMKAAJBDGIHHBDGICCBFoooooF JLLLooJoDBBBGoDAACGKKFECoooFEHIIIFoH IMMMKFIBBBKFAAELoCJJELoCoooGHHoooGDD oEEEIIooDHHLAADooLBGGFFLBKKCJooooCJo'
+    };
+
+    // Vehicles are { r, c, len, h }. A state stores only the coordinate each vehicle can slide along:
+    // the column for horizontal vehicles, the row for vertical ones. Vehicle 0 is always the red car.
+    function cellsOf(v, p) {
+      const out = [];
+      for (let k = 0; k < v.len; k++) out.push(v.h ? v.r * N + p + k : (p + k) * N + v.c);
+      return out;
+    }
+
+    function occupancy(vs, pos) {
+      const occ = new Int8Array(N * N).fill(-1);
+      for (let i = 0; i < vs.length; i++) for (const cell of cellsOf(vs[i], pos[i])) occ[cell] = i;
+      return occ;
+    }
+
+    // 3 bits per vehicle; up to 13 vehicles = 39 bits, still exact in a double.
+    function encode(pos) {
+      let k = 0;
+      for (let i = 0; i < pos.length; i++) k = k * 8 + pos[i];
+      return k;
+    }
+
+    // How far vehicle i can slide towards lower (back) and higher (fwd) coordinates.
+    function slideRange(vs, pos, occ, i) {
+      const v = vs[i], p = pos[i];
+      let back = 0, fwd = 0;
+      if (v.h) {
+        while (p - back - 1 >= 0 && occ[v.r * N + p - back - 1] === -1) back++;
+        while (p + v.len + fwd < N && occ[v.r * N + p + v.len + fwd] === -1) fwd++;
+      } else {
+        while (p - back - 1 >= 0 && occ[(p - back - 1) * N + v.c] === -1) back++;
+        while (p + v.len + fwd < N && occ[(p + v.len + fwd) * N + v.c] === -1) fwd++;
+      }
+      return { back, fwd };
+    }
+
+    // Every position reachable in one move (sliding one vehicle any distance).
+    function neighbors(vs, pos) {
+      const occ = occupancy(vs, pos);
+      const out = [];
+      for (let i = 0; i < vs.length; i++) {
+        const { back, fwd } = slideRange(vs, pos, occ, i);
+        for (let d = -back; d <= fwd; d++) {
+          if (d === 0) continue;
+          const np = Int8Array.from(pos);
+          np[i] += d;
+          out.push({ i, d, pos: np });
+        }
+      }
+      return out;
+    }
+
+    function isSolved(vs, pos) { return pos[0] === N - vs[0].len; }
+
+    // Explore the whole connected component, then run a multi-source BFS from every solved state,
+    // which gives the exact minimum number of moves from any position in the component.
+    // Hot path: flat buffers and numeric keys, no per-state allocations.
+    function analyze(vs, startPos, cap = STATE_CAP) {
+      const nV = vs.length;
+      const W = new Float64Array(nV);
+      for (let i = nV - 1, w = 1; i >= 0; i--, w *= 8) W[i] = w;
+      const base = new Int8Array(nV), stride = new Int8Array(nV), len = new Int8Array(nV);
+      for (let i = 0; i < nV; i++) {
+        base[i] = vs[i].h ? vs[i].r * N : vs[i].c;
+        stride[i] = vs[i].h ? 1 : N;
+        len[i] = vs[i].len;
+      }
+      const solvedAt = N - vs[0].len;
+
+      let buf = new Int8Array(4096 * nV);
+      const keys = [];
+      const index = new Map();
+      const adj = [];
+      const adjOff = [0];
+      const occ = new Int8Array(N * N);
+
+      buf.set(startPos, 0);
+      keys.push(encode(startPos));
+      index.set(keys[0], 0);
+      let count = 1;
+
+      for (let head = 0; head < count; head++) {
+        if (count > cap) return null;
+        const o = head * nV;
+        occ.fill(-1);
+        for (let i = 0; i < nV; i++) {
+          const p = buf[o + i];
+          for (let k = 0; k < len[i]; k++) occ[base[i] + (p + k) * stride[i]] = i;
+        }
+        const curKey = keys[head];
+        for (let i = 0; i < nV; i++) {
+          const p = buf[o + i], b = base[i], s = stride[i], L = len[i];
+          let back = 0, fwd = 0;
+          while (p - back - 1 >= 0 && occ[b + (p - back - 1) * s] === -1) back++;
+          while (p + L + fwd < N && occ[b + (p + L + fwd) * s] === -1) fwd++;
+          for (let d = -back; d <= fwd; d++) {
+            if (d === 0) continue;
+            const nk = curKey + d * W[i];
+            let id = index.get(nk);
+            if (id === undefined) {
+              id = count++;
+              if (id * nV + nV > buf.length) { const nb = new Int8Array(buf.length * 2); nb.set(buf); buf = nb; }
+              buf.copyWithin(id * nV, o, o + nV);
+              buf[id * nV + i] = p + d;
+              keys.push(nk);
+              index.set(nk, id);
+            }
+            adj.push(id);
+          }
+        }
+        adjOff.push(adj.length);
+      }
+
+      const dist = new Int16Array(count).fill(-1);
+      const q = new Int32Array(count);
+      let qt = 0;
+      for (let id = 0; id < count; id++) if (buf[id * nV] === solvedAt) { dist[id] = 0; q[qt++] = id; }
+      if (!qt) return null;
+      for (let h = 0; h < qt; h++) {
+        const u = q[h];
+        for (let e = adjOff[u]; e < adjOff[u + 1]; e++) {
+          const v = adj[e];
+          if (dist[v] === -1) { dist[v] = dist[u] + 1; q[qt++] = v; }
+        }
+      }
+      const states = { length: count, get: (id) => buf.subarray(id * nV, id * nV + nV) };
+      return { keys, states, dist };
+    }
+
+    function randomConfig(rng) {
+      const vs = [];
+      const pos = [];
+      const occ = new Int8Array(N * N).fill(-1);
+      const place = (v, p) => {
+        const cells = cellsOf(v, p);
+        if (cells.some(c => occ[c] !== -1)) return false;
+        cells.forEach(c => { occ[c] = vs.length; });
+        vs.push(v); pos.push(p);
+        return true;
+      };
+      place({ r: EXIT_ROW, c: 0, len: 2, h: true }, Math.floor(rng() * 3));
+      const want = 9 + Math.floor(rng() * 5); // 9..13 vehicles in total
+      for (let tries = 0; tries < 200 && vs.length < want; tries++) {
+        const len = rng() < 0.28 ? 3 : 2;
+        const h = rng() < 0.5;
+        const r = Math.floor(rng() * (h ? N : N - len + 1));
+        const c = Math.floor(rng() * (h ? N - len + 1 : N));
+        if (h && r === EXIT_ROW) continue; // a second car in the exit row would block it for good
+        place({ r, c, len, h }, h ? c : r);
+      }
+      return { vs, pos: Int8Array.from(pos) };
+    }
+
+    function decodeBoard(str) {
+      const cells = {};
+      for (let i = 0; i < N * N; i++) if (str[i] !== 'o') (cells[str[i]] = cells[str[i]] || []).push(i);
+      return Object.keys(cells).sort().map(ch => {
+        const cs = cells[ch];
+        const h = cs[1] - cs[0] === 1;
+        return { r: (cs[0] / N) | 0, c: cs[0] % N, len: cs.length, h };
+      });
+    }
+
+    function bankList(tier) { return BANK[tier].split(' '); }
+
+    // Finished puzzle: vehicles at their start, exact par, distance table for hints, and a colour order.
+    function finish(vehicles, an, rng, seed, source) {
+      const distByKey = new Map();
+      for (let i = 0; i < an.keys.length; i++) distByKey.set(an.keys[i], an.dist[i]);
+      const par = distByKey.get(encode(posOf(vehicles)));
+      const colors = Array.from({ length: vehicles.length - 1 }, (_, i) => i);
+      for (let i = colors.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const t = colors[i]; colors[i] = colors[j]; colors[j] = t;
+      }
+      return { vehicles, par, distByKey, states: an.keys.length, seed, colors, source };
+    }
+
+    function generatePuzzle(difficulty = 'medium', seed = null) {
+      const rng = seed !== null ? mulberry32(seed) : Math.random;
+
+      // Deep puzzles are too rare to find by random sampling on a phone, so they come from the offline bank.
+      if (difficulty === 'hard' || difficulty === 'expert') {
+        const list = bankList(difficulty);
+        const idx = Math.floor(rng() * list.length);
+        const vehicles = decodeBoard(list[idx]);
+        const an = analyze(vehicles, posOf(vehicles));
+        if (an) return finish(vehicles, an, rng, seed, `${difficulty}-${idx}`);
+      }
+
+      const tgt = TARGETS[difficulty] || TARGETS.medium;
+      let best = null;
+
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const { vs, pos } = randomConfig(rng);
+        const an = analyze(vs, pos, 12000); // huge clusters are slow and rarely deep
+        if (!an) continue;
+
+        let maxD = 0;
+        for (let i = 0; i < an.dist.length; i++) if (an.dist[i] > maxD) maxD = an.dist[i];
+        if (maxD < 3) continue;
+
+        const want = Math.min(maxD, tgt.hi);
+        const pool = [];
+        for (let i = 0; i < an.dist.length; i++) {
+          // Prefer positions where the red car starts at the far left: it reads better and makes the goal obvious.
+          if (an.dist[i] === want) pool.push(i);
+        }
+        let leftMost = N;
+        for (const i of pool) leftMost = Math.min(leftMost, an.states.get(i)[0]);
+        const lefts = pool.filter(i => an.states.get(i)[0] === leftMost);
+        const pick = lefts[Math.floor(rng() * lefts.length)];
+
+        const inRange = want >= tgt.lo && want <= tgt.hi;
+        const score = inRange ? 1000 + want + vs.length * 0.1 : want - Math.abs(want - tgt.lo) * 2;
+        if (!best || score > best.score) best = { score, vs, an, startId: pick, par: want, inRange };
+        if (inRange) break;
+      }
+
+      const { vs, an, startId } = best;
+      const start = Int8Array.from(an.states.get(startId));
+      const vehicles = vs.map((v, i) => (v.h ? { r: v.r, c: start[i], len: v.len, h: true } : { r: start[i], c: v.c, len: v.len, h: false }));
+      return finish(vehicles, an, rng, seed, 'generated');
+    }
+
+    // Position array (sliding coordinate per vehicle) for a list of placed vehicles.
+    function posOf(vehicles) { return Int8Array.from(vehicles.map(v => (v.h ? v.c : v.r))); }
+
+    // One optimal move from the given vehicles' positions: { i, d, dist } or null when solved / unknown.
+    function bestMove(vehicles, distByKey) {
+      const pos = posOf(vehicles);
+      const cur = distByKey.get(encode(pos));
+      if (cur == null || cur === 0) return null;
+      const nbs = neighbors(vehicles, pos);
+      let best = null;
+      for (const nb of nbs) {
+        const d = distByKey.get(encode(nb.pos));
+        if (d === cur - 1 && (!best || Math.abs(nb.d) > Math.abs(best.d))) best = { i: nb.i, d: nb.d, dist: cur };
+      }
+      return best;
+    }
+
+    return { N, EXIT_ROW, TARGETS, BANK_SIZES: { hard: bankList('hard').length, expert: bankList('expert').length }, cellsOf, occupancy, encode, slideRange, neighbors, analyze, generatePuzzle, decodeBoard, posOf, bestMove, isSolved };
+  })();
+
+  /* =========================================================
+     7b. RUSH CONTROLLER
+     ========================================================= */
+  // Up to 12 non-red vehicles; names are used in hints ("slide the teal truck down 2").
+  const RUSH_COLORS = [
+    { name: 'Blue',   hex: '#5B9BF0' },
+    { name: 'Orange', hex: '#FF9F43' },
+    { name: 'Green',  hex: '#4CB782' },
+    { name: 'Purple', hex: '#9B7BE0' },
+    { name: 'Yellow', hex: '#F5C842' },
+    { name: 'Teal',   hex: '#3FB6BE' },
+    { name: 'Pink',   hex: '#EE8CB8' },
+    { name: 'Tan',    hex: '#C2A77C' },
+    { name: 'Slate',  hex: '#7C8BA1' },
+    { name: 'Lime',   hex: '#9DCB4B' },
+    { name: 'Brown',  hex: '#A47250' },
+    { name: 'Navy',   hex: '#3F5BB5' }
+  ];
+  const RUSH_RED = '#D11124';
+  const RUSH_ARROW = '<svg class="rh-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>';
+
+  const R = {
+    mode: 'practice',
+    practiceDiff: 'medium',
+    N: 6,
+    activeDiff: 'medium',
+    seed: null,
+    isChallenge: false,
+    vehicles: [],
+    start: null,
+    par: 0,
+    distByKey: null,
+    colors: [],
+    hist: [],
+    log: [],          // every slide as { i, d }
+    won: false,
+    paused: false,
+    loading: false,
+    started: false,   // the clock starts on the first move
+    elapsed: 0,
+    hintsUsed: 0,
+    requestId: 0,
+    activeHint: null,
+    sel: -1,
+    drag: null,
+    cars: [],
+    cellPx: 0,
+
+    colorOf(i) { return i === 0 ? { name: 'Red', hex: RUSH_RED } : RUSH_COLORS[this.colors[i - 1] % RUSH_COLORS.length]; },
+    nameOf(i) { return i === 0 ? 'red car' : `${this.colorOf(i).name.toLowerCase()} ${this.vehicles[i].len === 3 ? 'truck' : 'car'}`; },
+    swatch(i) { return `<span class="swatch-pill"><span class="swatch-dot" style="background:${this.colorOf(i).hex}"></span>${this.nameOf(i)}</span>`; },
+    pos() { return RushEngine.posOf(this.vehicles); },
+    setPos(pos) {
+      for (let i = 0; i < this.vehicles.length; i++) {
+        if (this.vehicles[i].h) this.vehicles[i].c = pos[i];
+        else this.vehicles[i].r = pos[i];
+      }
+    },
+    isGoal() { return this.vehicles[0].c === this.N - this.vehicles[0].len; },
+
+    // Moves are counted the classic way: sliding the same vehicle again straight away is still one move,
+    // and a vehicle that ends up back where it started does not count. That is the metric par is computed in.
+    movesMade() {
+      let count = 0, runI = -1, runD = 0;
+      for (const m of this.log) {
+        if (m.i === runI) { runD += m.d; continue; }
+        if (runI !== -1 && runD !== 0) count++;
+        runI = m.i;
+        runD = m.d;
+      }
+      if (runI !== -1 && runD !== 0) count++;
+      return count;
+    },
+
+    snapshot() {
+      this.hist.push({ pos: this.pos(), log: this.log.slice() });
+      if (this.hist.length > 400) this.hist.shift();
+    },
+
+    undo() {
+      if (this.won || this.paused || this.loading || !this.hist.length) return;
+      const h = this.hist.pop();
+      this.clearHint();
+      this.setPos(h.pos);
+      this.log = h.log;
+      sfx.erase();
+      this.render();
+    },
+
+    reset() {
+      if (this.won || this.paused || this.loading || !this.log.length) return;
+      this.clearHint();
+      this.snapshot();
+      this.setPos(this.start);
+      this.log = [];
+      sfx.erase();
+      this.render();
+    },
+
+    sizeCell() {
+      const w = $('rBoard').getBoundingClientRect().width;
+      if (w > 0) {
+        this.cellPx = w / this.N;
+        $('rBoard').style.setProperty('--cell', `${this.cellPx}px`);
+      }
+    },
+
+    placeCar(i) {
+      const v = this.vehicles[i], el = this.cars[i], u = 100 / this.N;
+      const left = `${v.c * u}%`, top = `${v.r * u}%`;
+      if (el.style.left !== left) el.style.left = left;
+      if (el.style.top !== top) el.style.top = top;
+    },
+
+    buildBoard() {
+      const board = $('rBoard');
+      board.querySelectorAll('.rh-car').forEach(el => el.remove());
+      board.classList.add('no-anim');
+      const u = 100 / this.N;
+      this.cars = this.vehicles.map((v, i) => {
+        const el = document.createElement('div');
+        el.className = `rh-car ${v.h ? 'rh-h' : 'rh-v'}${v.len === 3 ? ' rh-truck' : ''}${i === 0 ? ' rh-target' : ''}`;
+        el.dataset.i = String(i);
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', `${capFirst(this.nameOf(i))}, slides ${v.h ? 'left and right' : 'up and down'}`);
+        el.style.width = `${(v.h ? v.len : 1) * u}%`;
+        el.style.height = `${(v.h ? 1 : v.len) * u}%`;
+        el.style.setProperty('--car', this.colorOf(i).hex);
+        el.innerHTML = `<div class="rh-body">${i === 0 ? RUSH_ARROW : ''}</div>`;
+        board.appendChild(el);
+        return el;
+      });
+      this.sizeCell();
+      this.render();
+      void board.offsetWidth;
+      board.classList.remove('no-anim');
+    },
+
+    render() {
+      if (!this.cars.length) return;
+      const hint = this.activeHint;
+      for (let i = 0; i < this.vehicles.length; i++) {
+        this.placeCar(i);
+        this.cars[i].classList.toggle('selected', i === this.sel && !this.won);
+        this.cars[i].classList.toggle('hinted', !!hint && hint.i === i);
+      }
+
+      const ghost = $('rGhost');
+      if (hint) {
+        const v = this.vehicles[hint.i], u = 100 / this.N;
+        const r = v.h ? v.r : v.r + hint.d, c = v.h ? v.c + hint.d : v.c;
+        ghost.style.left = `${c * u}%`;
+        ghost.style.top = `${r * u}%`;
+        ghost.style.width = `${(v.h ? v.len : 1) * u}%`;
+        ghost.style.height = `${(v.h ? 1 : v.len) * u}%`;
+        ghost.classList.add('show');
+      } else {
+        ghost.classList.remove('show');
+      }
+
+      const moves = this.movesMade();
+      $('rMovesText').textContent = String(moves);
+      $('rMovesText').classList.toggle('over', moves > this.par);
+      $('rParText').textContent = String(this.par);
+      $('rTip').classList.toggle('hidden', this.started);
+      $('rUndoBtn').disabled = this.hist.length === 0 || this.won;
+      $('rResetBtn').disabled = this.log.length === 0 || this.won;
+    },
+
+    select(i) {
+      if (this.won || this.paused || this.loading) return;
+      this.sel = i;
+      this.render();
+    },
+
+    // Slide vehicle i by d cells. fromPx is where a drag left it, so the snap animates from the finger.
+    commitMove(i, d, fromPx = null) {
+      this.clearHint();
+      this.snapshot();
+      const v = this.vehicles[i];
+      if (v.h) v.c += d; else v.r += d;
+      this.log.push({ i, d });
+      this.started = true;
+      this.sel = i;
+
+      const el = this.cars[i];
+      if (fromPx !== null) {
+        const rest = fromPx - d * this.cellPx;
+        el.style.transition = 'none';
+        this.placeCar(i);
+        el.style.transform = v.h ? `translate(${rest}px,0)` : `translate(0,${rest}px)`;
+        void el.offsetWidth;
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+      sfx.slide();
+      this.render();
+      if (i === 0 && this.isGoal()) this.handleWin();
+    },
+
+    // Keyboard: arrow along the selected vehicle's lane moves it one cell.
+    nudge(dr, dc) {
+      if (this.won || this.paused || this.loading) return;
+      if (this.sel < 0) { this.select(0); return; }
+      const i = this.sel, v = this.vehicles[i];
+      const d = v.h ? dc : dr;
+      if (d === 0) { sfx.bump(); return; }
+      const pos = this.pos();
+      const rg = RushEngine.slideRange(this.vehicles, pos, RushEngine.occupancy(this.vehicles, pos), i);
+      if ((d < 0 && rg.back < 1) || (d > 0 && rg.fwd < 1)) { sfx.bump(); return; }
+      this.commitMove(i, d);
+    },
+
+    // Click/tap an empty square in the selected vehicle's lane to drive it there (as far as it can go).
+    tapEmpty(clientX, clientY) {
+      if (this.sel < 0) return;
+      const rect = $('rBoard').getBoundingClientRect();
+      const c = Math.floor(((clientX - rect.left) / rect.width) * this.N);
+      const r = Math.floor(((clientY - rect.top) / rect.height) * this.N);
+      if (r < 0 || r >= this.N || c < 0 || c >= this.N) return;
+      const i = this.sel, v = this.vehicles[i];
+      let target;
+      if (v.h && r === v.r) target = c;
+      else if (!v.h && c === v.c) target = r;
+      else { this.sel = -1; this.render(); return; }
+      const p = v.h ? v.c : v.r;
+      let np = p;
+      if (target < p) np = target;
+      else if (target >= p + v.len) np = target - v.len + 1;
+      const pos = this.pos();
+      const rg = RushEngine.slideRange(this.vehicles, pos, RushEngine.occupancy(this.vehicles, pos), i);
+      np = Math.max(p - rg.back, Math.min(p + rg.fwd, np));
+      if (np === p) { sfx.bump(); return; }
+      this.commitMove(i, np - p);
+    },
+
+    clearHint() {
+      this.activeHint = null;
+      $('rHintCard').classList.remove('show');
+    },
+
+    showHint() {
+      if (this.won || this.paused || this.loading || !this.distByKey) return;
+      const pos = this.pos();
+      const cur = this.distByKey.get(RushEngine.encode(pos));
+      if (cur == null || cur === 0) return;
+      // Among the optimal next slides, prefer continuing the vehicle you just moved (it costs no extra move).
+      const last = this.log.length ? this.log[this.log.length - 1].i : -1;
+      let pick = null;
+      for (const nb of RushEngine.neighbors(this.vehicles, pos)) {
+        if (this.distByKey.get(RushEngine.encode(nb.pos)) !== cur - 1) continue;
+        const better = !pick
+          || (nb.i === last && pick.i !== last)
+          || ((nb.i === last) === (pick.i === last) && Math.abs(nb.d) > Math.abs(pick.d));
+        if (better) pick = nb;
+      }
+      if (!pick) return;
+
+      this.hintsUsed++;
+      this.activeHint = { i: pick.i, d: pick.d };
+      const v = this.vehicles[pick.i];
+      const dir = v.h ? (pick.d > 0 ? 'right' : 'left') : (pick.d > 0 ? 'down' : 'up');
+      const n = Math.abs(pick.d);
+      $('rHintTitle').textContent = pick.i === 0 && cur === 1 ? 'Drive it out!' : 'Next best move';
+      $('rHintRich').innerHTML =
+        `<p>Slide the ${this.swatch(pick.i)} <strong>${dir} ${n} square${n > 1 ? 's' : ''}</strong>.</p>` +
+        `<p>From this position the red car is <strong>${cur} move${cur > 1 ? 's' : ''}</strong> from the exit at best. Par for the whole puzzle is ${this.par}.</p>`;
+      $('rHintApply').textContent = 'Apply Step';
+      this.sel = pick.i;
+      $('rHintCard').classList.add('show');
+      this.render();
+    },
+
+    applyHint() {
+      const h = this.activeHint;
+      if (!h || this.won || this.paused || this.loading) return;
+      this.commitMove(h.i, h.d);
+    },
+
+    setPaused(state) {
+      if (this.won) return;
+      this.paused = state;
+      if (state) this.cancelDrag();
+      $('rBoard').classList.toggle('blurred', state);
+      $('rPauseOverlay').classList.toggle('show', state);
+      $('rPauseIcon').innerHTML = state
+        ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
+        : '<rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect>';
+    },
+
+    cancelDrag() {
+      const d = this.drag;
+      if (!d) return;
+      this.drag = null;
+      const el = this.cars[d.i];
+      if (el) {
+        el.classList.remove('dragging');
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+    },
+
+    handleWin() {
+      this.won = true;
+      this.clearHint();
+      this.sel = -1;
+      const moves = this.movesMade();
+      this.render();
+      const car = this.cars[0];
+      setTimeout(() => car.classList.add('exiting'), 140);
+      setTimeout(() => { sfx.win(); launchConfetti(); }, 420);
+
+      rStats.solved++;
+      const bestKey = this.mode === 'daily' ? 'daily' : this.activeDiff;
+      if (rStats.bestTimes[bestKey] == null || this.elapsed < rStats.bestTimes[bestKey]) rStats.bestTimes[bestKey] = this.elapsed;
+      if (this.mode === 'daily') {
+        const today = getTodayKey();
+        if (rStats.lastDailyDate !== today) {
+          rStats.dailyStreak = rStats.lastDailyDate === getYesterdayKey() ? rStats.dailyStreak + 1 : 1;
+          rStats.bestStreak = Math.max(rStats.bestStreak || 0, rStats.dailyStreak);
+          rStats.lastDailyDate = today;
+          rStats.lastDailyTime = this.elapsed;
+        }
+      }
+      saveJson(STORAGE_KEYS.rStats, rStats);
+      updateDailyBadges();
+
+      const perfect = moves === this.par;
+      const hintTxt = this.hintsUsed === 0 ? 'No hints' : `${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}`;
+      const label = this.mode === 'daily' ? `Rush Daily (${getTodayKey()})` : `Rush ${capFirst(this.activeDiff)}`;
+      lastShareText = `${label} | ${formatTime(this.elapsed)} 🚗\n${moves} moves (par ${this.par})${perfect ? ' · Perfect' : ''} · ${hintTxt}`;
+      lastVictoryGame = 'rush';
+
+      setTimeout(() => {
+        showVictoryModal({
+          game: 'rush',
+          daily: this.mode === 'daily',
+          title: perfect ? (this.hintsUsed === 0 ? 'Perfect escape!' : 'Escaped at par!') : 'You escaped!',
+          sub: perfect
+            ? `${moves} moves, the fewest possible`
+            : `${moves} moves · par is ${this.par}`,
+          badge: `${this.mode === 'daily' ? 'Daily' : capFirst(this.activeDiff)} · ${moves} moves · Par ${this.par} · ${hintTxt}`,
+          time: formatTime(this.elapsed),
+          best: formatTime(rStats.bestTimes[bestKey]),
+          streak: String(rStats.dailyStreak || 0)
+        });
+      }, 1050);
+    },
+
+    startNewGame(forcedSeed = null, isChallenge = false) {
+      const reqId = ++this.requestId;
+      this.loading = true;
+      this.cancelDrag();
+      this.setPaused(false);
+      this.clearHint();
+      closeAllModals();
+
+      let seed;
+      if (this.mode === 'daily') {
+        this.activeDiff = 'hard';
+        seed = hashString(`li-rush-daily-${getTodayKey()}`);
+        this.isChallenge = false;
+        $('rModeSubtitle').textContent = 'Daily 6×6';
+        $('rSeedTag').style.display = 'none';
+      } else {
+        this.activeDiff = this.practiceDiff;
+        seed = forcedSeed !== null ? forcedSeed : Math.floor(100000 + Math.random() * 900000);
+        this.isChallenge = Boolean(isChallenge);
+        $('rModeSubtitle').textContent = 'Practice 6×6';
+        $('rSeedTag').textContent = `#${seed}`;
+        $('rSeedTag').style.display = 'inline';
+      }
+      this.seed = seed;
+      $('rChallengeBadge').classList.toggle('show', this.isChallenge);
+      $('rLoadingText').textContent = `Parking a ${capFirst(this.activeDiff)} lot...`;
+      $('rLoadingOverlay').classList.add('show');
+
+      setTimeout(() => {
+        if (reqId !== this.requestId) return;
+        const res = RushEngine.generatePuzzle(this.activeDiff, seed);
+        this.vehicles = res.vehicles.map(v => ({ ...v }));
+        this.start = RushEngine.posOf(this.vehicles);
+        this.par = res.par;
+        this.distByKey = res.distByKey;
+        this.colors = res.colors;
+        this.hist = [];
+        this.log = [];
+        this.sel = -1;
+        this.won = false;
+        this.started = false;
+        this.hintsUsed = 0;
+        this.elapsed = 0;
+        this.loading = false;
+        $('rTimerText').textContent = '0:00';
+
+        rStats.played++;
+        saveJson(STORAGE_KEYS.rStats, rStats);
+
+        $('rRatingDot').className = `rating-dot ${this.activeDiff}`;
+        $('rRatingText').textContent = `${capFirst(this.activeDiff)} · Par ${this.par} moves`;
+
+        this.buildBoard();
+        $('rLoadingOverlay').classList.remove('show');
+      }, 20);
+    }
+  };
+
+  /* =========================================================
      8. SHAREABLE CHALLENGE LINKS
      ========================================================= */
-  function ctrlFor(game) { return game === 'zip' ? Z : game === 'sudoku' ? S : Q; }
-
   function buildChallengeUrl(game = activeGame) {
     const ctrl = ctrlFor(game);
     const seed = ctrl.seed != null ? ctrl.seed : Math.floor(100000 + Math.random() * 900000);
@@ -5261,13 +6498,14 @@
       const parts = raw.split('/');
       if (parts.length !== 4) return null;
       const [game, sizeStr, diff, seedStr] = parts;
-      if (game !== 'queens' && game !== 'zip' && game !== 'sudoku') return null;
+      if (!GAME_INFO[game]) return null;
       const size = parseInt(sizeStr, 10);
       const seed = parseInt(seedStr, 10);
       if (!['easy', 'medium', 'hard', 'expert'].includes(diff) || !Number.isFinite(seed)) return null;
       if (game === 'queens' && (size < 6 || size > 10)) return null;
       if (game === 'zip' && (size < 5 || size > 8)) return null;
       if (game === 'sudoku' && size !== 6 && size !== 9) return null;
+      if (game === 'rush' && size !== 6) return null;
       return { game, size, diff, seed };
     } catch (_) {
       return null;
@@ -5278,46 +6516,21 @@
     const parsed = parseChallengeHash();
     if (!parsed) return false;
     const { game, size, diff, seed } = parsed;
+    const p = GAME_INFO[game].prefix;
+    const ctrl = ctrlFor(game);
 
-    if (game === 'queens') {
-      Q.mode = 'practice';
-      Q.practiceSize = size;
-      Q.practiceDiff = diff;
-      $('qPracticeTab').classList.add('active');
-      $('qDailyTab').classList.remove('active');
-      $('qDiffGroup').style.display = 'flex';
-      $('qPracticeRow').classList.remove('hidden');
-      document.querySelectorAll('[data-qdiff]').forEach(b => b.classList.toggle('active', b.dataset.qdiff === diff));
-      document.querySelectorAll('[data-qsize]').forEach(b => b.classList.toggle('active', +b.dataset.qsize === size));
-      if (activeGame !== 'queens') switchGame('queens');
-      Q.startNewGame(seed, true);
-    } else if (game === 'sudoku') {
-      S.mode = 'practice';
-      S.practiceSize = size;
-      S.practiceDiff = diff;
-      $('sPracticeTab').classList.add('active');
-      $('sDailyTab').classList.remove('active');
-      $('sDiffGroup').style.display = 'flex';
-      $('sPracticeRow').classList.remove('hidden');
-      document.querySelectorAll('[data-sdiff]').forEach(b => b.classList.toggle('active', b.dataset.sdiff === diff));
-      document.querySelectorAll('[data-ssize]').forEach(b => b.classList.toggle('active', +b.dataset.ssize === size));
-      sudokuInitialized = true;
-      if (activeGame !== 'sudoku') switchGame('sudoku');
-      S.startNewGame(seed, true);
-    } else {
-      Z.mode = 'practice';
-      Z.practiceSize = size;
-      Z.practiceDiff = diff;
-      $('zPracticeTab').classList.add('active');
-      $('zDailyTab').classList.remove('active');
-      $('zDiffGroup').style.display = 'flex';
-      $('zPracticeRow').classList.remove('hidden');
-      document.querySelectorAll('[data-zdiff]').forEach(b => b.classList.toggle('active', b.dataset.zdiff === diff));
-      document.querySelectorAll('[data-zsize]').forEach(b => b.classList.toggle('active', +b.dataset.zsize === size));
-      zipInitialized = true;
-      if (activeGame !== 'zip') switchGame('zip');
-      Z.startNewGame(seed, true);
+    setModeUI(game, 'practice');
+    ctrl.practiceDiff = diff;
+    document.querySelectorAll(`[data-${p}diff]`).forEach(b => b.classList.toggle('active', b.dataset[`${p}diff`] === diff));
+    if (game !== 'rush') {
+      ctrl.practiceSize = size;
+      document.querySelectorAll(`[data-${p}size]`).forEach(b => b.classList.toggle('active', +b.dataset[`${p}size`] === size));
     }
+    markInitialized(game); // the challenge board is generated below, not by showView
+    showView(game);
+    ctrl.startNewGame(seed, true);
+    // Swap the challenge URL for the plain game URL so Back / refresh don't regenerate the board.
+    try { history.replaceState(null, '', `#${game}`); } catch (_) {}
     return true;
   }
 
@@ -5329,7 +6542,7 @@
     const btn = $('runSelfTestBtn');
     btn.disabled = true;
     btn.textContent = 'Running...';
-    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Zip &amp; Sudoku invariant checks...</div>';
+    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Zip, Sudoku &amp; Rush invariant checks...</div>';
 
     setTimeout(() => {
       const rows = [];
@@ -5403,9 +6616,47 @@
         addRow('Sudoku Engine (6×6 & 9×9)', false, err.message, 0);
       }
 
-      // 3. Gameplay Invariants
+      // 2c. Rush Engine
       try {
         const t0 = performance.now();
+        for (const [diff, seed] of [['easy', 401], ['medium', 402], ['hard', 403], ['expert', 404]]) {
+          const p = RushEngine.generatePuzzle(diff, seed);
+          const tgt = RushEngine.TARGETS[diff];
+          if (p.par < tgt.lo || p.par > tgt.hi) throw new Error(`Par ${p.par} outside ${diff} range`);
+          const red = p.vehicles[0];
+          if (!red.h || red.r !== RushEngine.EXIT_ROW || red.len !== 2) throw new Error('Red car not in the exit row');
+          const occ = new Int8Array(36).fill(-1);
+          p.vehicles.forEach((v, i) => RushEngine.cellsOf(v, v.h ? v.c : v.r).forEach(c => {
+            if (c < 0 || c > 35 || occ[c] !== -1) throw new Error('Overlapping vehicles');
+            occ[c] = i;
+          }));
+          // Following the hint engine must reach the exit in exactly par legal moves.
+          const veh = p.vehicles.map(v => ({ ...v }));
+          let moves = 0;
+          for (let m = RushEngine.bestMove(veh, p.distByKey); m; m = RushEngine.bestMove(veh, p.distByKey)) {
+            const pos = RushEngine.posOf(veh);
+            const rg = RushEngine.slideRange(veh, pos, RushEngine.occupancy(veh, pos), m.i);
+            if (m.d < -rg.back || m.d > rg.fwd) throw new Error('Hint suggested an illegal slide');
+            if (veh[m.i].h) veh[m.i].c += m.d; else veh[m.i].r += m.d;
+            if (++moves > 99) throw new Error('Hint chain does not terminate');
+          }
+          if (moves !== p.par || !RushEngine.isSolved(veh, RushEngine.posOf(veh))) throw new Error(`Hint chain took ${moves} moves, par is ${p.par}`);
+        }
+        addRow('Rush Engine (Easy–Expert)', true, 'No overlaps, BFS-optimal par in range & hint chain solves in exactly par', Math.round(performance.now() - t0));
+      } catch (err) {
+        addRow('Rush Engine (Easy–Expert)', false, err.message, 0);
+      }
+
+      // 3. Gameplay Invariants
+      const savedQ = { N: Q.N, reg: Q.reg };
+      try {
+        const t0 = performance.now();
+        if (Q.reg.length !== Q.N) {
+          // Queens hasn't been opened yet: borrow a small board for the check.
+          const p = QueensEngine.generatePuzzle(6, 'easy', 7);
+          Q.N = 6;
+          Q.reg = p.reg;
+        }
         const fakeQueens = Array.from({ length: Q.N }, () => new Array(Q.N).fill(false));
         fakeQueens[0][0] = true;
         const axWithQ = Q.computeAutoX(fakeQueens);
@@ -5413,9 +6664,14 @@
         const axWithoutQ = Q.computeAutoX(fakeQueens);
         if (settings.autoX && !axWithQ[0][1]) throw new Error('Auto-X neighbor check failed');
         if (axWithoutQ[0][1]) throw new Error('Auto-X cleanup failed');
-        addRow('Gameplay Invariants', true, 'Queens Auto-X & Zip drag/backtrack invariants verified', Math.round(performance.now() - t0));
+        const tmp = { log: [{ i: 1, d: 1 }, { i: 1, d: 1 }, { i: 2, d: -1 }, { i: 3, d: 1 }, { i: 3, d: -1 }] };
+        if (R.movesMade.call(tmp) !== 2) throw new Error('Rush move counting failed');
+        addRow('Gameplay Invariants', true, 'Queens Auto-X & Rush move-merging invariants verified', Math.round(performance.now() - t0));
       } catch (err) {
         addRow('Gameplay Invariants', false, err.message, 0);
+      } finally {
+        Q.N = savedQ.N;
+        Q.reg = savedQ.reg;
       }
 
       out.innerHTML = rows.join('');
@@ -5430,11 +6686,22 @@
   function openModal(id) { closeAllModals(); $(id).classList.add('show'); }
   function closeAllModals() { document.querySelectorAll('.modal-backdrop.show').forEach(el => el.classList.remove('show')); }
 
-  function showVictoryModal({ game, title, sub, badge, time, best, streak }) {
+  function showVictoryModal({ game, daily = false, title, sub, badge, time, best, streak }) {
     const circle = $('victoryIconCircle');
     circle.classList.toggle('zip-circle', game === 'zip');
     circle.classList.toggle('sudoku-circle', game === 'sudoku');
-    circle.innerHTML = game === 'sudoku'
+    circle.classList.toggle('rush-circle', game === 'rush');
+    lastVictoryDaily = daily;
+    // After a daily, offer the next unsolved daily so you can run through today's set without hunting for it.
+    const order = GAME_IDS.slice(GAME_IDS.indexOf(game) + 1).concat(GAME_IDS.slice(0, GAME_IDS.indexOf(game)));
+    const nextDaily = daily ? order.find(g => !dailyDone(g)) : null;
+    const nextBtn = $('nextDailyBtn');
+    nextBtn.hidden = !nextDaily;
+    nextBtn.dataset.game = nextDaily || '';
+    nextBtn.textContent = nextDaily ? `Next: ${GAME_INFO[nextDaily].name} daily →` : '';
+    $('nextPuzzleBtn').className = nextDaily ? 'action-btn full-row' : 'primary-pill-btn full-row';
+    $('nextPuzzleBtn').textContent = daily ? `Practice ${GAME_INFO[game].name}` : 'Next Puzzle';
+    circle.innerHTML = game === 'rush' ? GAME_ICONS.rush : game === 'sudoku'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>`
       : game === 'zip'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v6H5v6h14" stroke="#0A66C2"></path><circle cx="5" cy="6" r="2.7" fill="#191919"></circle><circle cx="19" cy="18" r="2.7" fill="#191919"></circle></svg>`
@@ -5454,7 +6721,8 @@
     $('statsTabQueens').classList.toggle('active', statsTab === 'queens');
     $('statsTabZip').classList.toggle('active', statsTab === 'zip');
     $('statsTabSudoku').classList.toggle('active', statsTab === 'sudoku');
-    const st = statsTab === 'queens' ? qStats : statsTab === 'sudoku' ? sStats : zStats;
+    $('statsTabRush').classList.toggle('active', statsTab === 'rush');
+    const st = statsFor(statsTab);
     $('statPlayed').textContent = String(st.played || 0);
     $('statSolved').textContent = String(st.solved || 0);
     $('statStreak').textContent = String(st.dailyStreak || 0);
@@ -5465,17 +6733,34 @@
     const sizes = statsTab === 'queens'
       ? ['daily', '6x6', '7x7', '8x8', '9x9', '10x10']
       : statsTab === 'sudoku' ? ['daily', '6x6', '9x9']
+      : statsTab === 'rush' ? ['daily', 'easy', 'medium', 'hard', 'expert']
       : ['daily', '5x5', '6x6', '7x7', '8x8'];
 
     $('bestTimesList').innerHTML = sizes.map(k => {
-      const label = k === 'daily' ? 'Daily Challenge' : k.replace('x', '×');
+      const label = k === 'daily' ? 'Daily Challenge' : /^\d+x\d+$/.test(k) ? k.replace('x', '×') : capFirst(k);
       const val = st.bestTimes[k];
       return `<div class="best-row"><span>${label}</span><span>${val != null ? formatTime(val) : '—'}</span></div>`;
     }).join('');
   }
 
   function openHelpModal() {
-    if (activeGame === 'queens') {
+    if (activeGame === 'home' || !GAME_INFO[activeGame]) {
+      $('helpTitle').textContent = 'How it works';
+      $('helpBody').innerHTML = `
+        <div class="rule-item"><span class="rule-num">1</span><div>Every game has <strong>one Daily puzzle</strong>, the same for everyone today. Solve it to keep your <strong>streak</strong>; the green check shows it's done.</div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div><strong>Practice</strong> gives unlimited puzzles in Easy, Medium, Hard and Expert. Share any board with <strong>Challenge</strong> to race a friend on the exact same puzzle.</div></div>
+        <div class="rule-item"><span class="rule-num">3</span><div>Switch games with the tabs (at the bottom on phones). Your progress in each game is kept while you switch, and the clock only runs on the game you're looking at. Back returns to the previous screen.</div></div>
+        <div class="rule-item"><span class="rule-num">4</span><div>Inside a game, the <strong>?</strong> button explains its rules.</div></div>
+      `;
+    } else if (activeGame === 'rush') {
+      $('helpTitle').textContent = 'How to play Rush';
+      $('helpBody').innerHTML = `
+        <div class="rule-item"><span class="rule-num">1</span><div>Get the <strong style="color:#D11124">red car</strong> out through the <strong>exit</strong> on the right side of its row.</div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div>Cars and trucks only slide <strong>along their own lane</strong>: horizontal ones left and right, vertical ones up and down. Nothing can turn or jump.</div></div>
+        <div class="rule-item"><span class="rule-num">3</span><div><strong>Drag</strong> a vehicle to slide it, or tap it and then tap an empty square in its lane. Keyboard: <strong>Tab</strong> or click to select, <strong>arrows</strong> to slide, <strong>Z</strong> undo, <strong>R</strong> reset, <strong>H</strong> hint.</div></div>
+        <div class="rule-item"><span class="rule-num">4</span><div>Each slide is one move (sliding the same vehicle again right away still counts as one). <strong>Par</strong> is the fewest moves possible, so hit par for a perfect solve. <strong>Hint</strong> always shows an optimal next move.</div></div>
+      `;
+    } else if (activeGame === 'queens') {
       $('helpTitle').textContent = 'How to play Queens';
       $('helpBody').innerHTML = `
         <div class="rule-item"><span class="rule-num">1</span><div>Place <strong>exactly one crown</strong> in every <strong>row</strong>, <strong>column</strong>, and <strong>color region</strong>.</div></div>
@@ -5514,6 +6799,7 @@
     $('qTimerPill').classList.toggle('hidden', !settings.showClock);
     $('zTimerPill').classList.toggle('hidden', !settings.showClock);
     $('sTimerPill').classList.toggle('hidden', !settings.showClock);
+    $('rTimerPill').classList.toggle('hidden', !settings.showClock);
     $('optSudokuAutoNotes').checked = settings.sudokuAutoNotes;
     $('optSudokuHighlight').checked = settings.sudokuHighlight;
     $('globalSoundIcon').style.opacity = settings.sound ? '1' : '0.4';
@@ -5524,15 +6810,18 @@
   /* =========================================================
      11. EVENT WIRING
      ========================================================= */
-  $('navQueens').addEventListener('click', () => switchGame('queens'));
-  $('navZip').addEventListener('click', () => switchGame('zip'));
-  $('navSudoku').addEventListener('click', () => switchGame('sudoku'));
+  document.querySelectorAll('.hub-tab[data-nav]').forEach(t => t.addEventListener('click', () => navigate(t.dataset.nav)));
+  $('brandHome').addEventListener('click', (e) => { e.preventDefault(); navigate('home'); });
+  $('homeGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-open]');
+    if (b) openGame(b.dataset.open, b.dataset.mode);
+  });
 
   $('globalInstallBtn').addEventListener('click', triggerInstallFlow);
   $('settingsInstallBtn').addEventListener('click', triggerInstallFlow);
   $('globalChallengeBtn').addEventListener('click', () => shareChallengeLink(activeGame));
   $('challengeFriendBtn').addEventListener('click', () => shareChallengeLink(lastVictoryGame));
-  window.addEventListener('hashchange', applyChallengeFromHash);
+  window.addEventListener('hashchange', route);
 
   $('qPauseBtn').addEventListener('click', () => Q.setPaused(!Q.paused));
   $('qStartBtn').addEventListener('click', () => Q.beginGame());
@@ -5541,6 +6830,8 @@
   $('zResumeBtn').addEventListener('click', () => Z.setPaused(false));
   $('sPauseBtn').addEventListener('click', () => S.setPaused(!S.paused));
   $('sResumeBtn').addEventListener('click', () => S.setPaused(false));
+  $('rPauseBtn').addEventListener('click', () => R.setPaused(!R.paused));
+  $('rResumeBtn').addEventListener('click', () => R.setPaused(false));
 
   $('globalSoundBtn').addEventListener('click', () => {
     settings.sound = !settings.sound;
@@ -5548,10 +6839,11 @@
     applySettingsUI();
   });
 
-  $('globalStatsBtn').addEventListener('click', () => { statsTab = activeGame; renderStatsModal(); openModal('statsModal'); });
+  $('globalStatsBtn').addEventListener('click', () => { statsTab = GAME_INFO[activeGame] ? activeGame : lastGame; renderStatsModal(); openModal('statsModal'); });
   $('statsTabQueens').addEventListener('click', () => { statsTab = 'queens'; renderStatsModal(); });
   $('statsTabZip').addEventListener('click', () => { statsTab = 'zip'; renderStatsModal(); });
   $('statsTabSudoku').addEventListener('click', () => { statsTab = 'sudoku'; renderStatsModal(); });
+  $('statsTabRush').addEventListener('click', () => { statsTab = 'rush'; renderStatsModal(); });
 
   $('globalHelpBtn').addEventListener('click', openHelpModal);
   $('globalSettingsBtn').addEventListener('click', () => { applySettingsUI(); openModal('settingsModal'); });
@@ -5580,7 +6872,9 @@
     qStats = defaultStats();
     zStats = defaultStats();
     sStats = defaultStats();
+    rStats = defaultStats();
     saveJson(STORAGE_KEYS.sStats, sStats);
+    saveJson(STORAGE_KEYS.rStats, rStats);
     saveJson(STORAGE_KEYS.qStats, qStats);
     saveJson(STORAGE_KEYS.zStats, zStats);
     updateDailyBadges();
@@ -5590,21 +6884,14 @@
 
   $('runSelfTestBtn').addEventListener('click', runEngineSelfTest);
 
+  // Daily / Practice tabs (all games)
+  for (const g of GAME_IDS) {
+    const p = GAME_INFO[g].prefix;
+    $(`${p}DailyTab`).addEventListener('click', () => changeMode(g, 'daily'));
+    $(`${p}PracticeTab`).addEventListener('click', () => changeMode(g, 'practice'));
+  }
+
   // Queens Controls & Proof Stepper
-  $('qDailyTab').addEventListener('click', () => {
-    if (Q.mode === 'daily') return;
-    Q.mode = 'daily';
-    $('qDailyTab').classList.add('active'); $('qPracticeTab').classList.remove('active');
-    $('qDiffGroup').style.display = 'none'; $('qPracticeRow').classList.add('hidden');
-    Q.startNewGame();
-  });
-  $('qPracticeTab').addEventListener('click', () => {
-    if (Q.mode === 'practice') return;
-    Q.mode = 'practice';
-    $('qPracticeTab').classList.add('active'); $('qDailyTab').classList.remove('active');
-    $('qDiffGroup').style.display = 'flex'; $('qPracticeRow').classList.remove('hidden');
-    Q.startNewGame();
-  });
   document.querySelectorAll('[data-qdiff]').forEach(btn => {
     btn.addEventListener('click', () => {
       Q.practiceDiff = btn.dataset.qdiff;
@@ -5698,24 +6985,14 @@
     }
   });
   window.addEventListener('pointercancel', () => { Q.drag = null; });
-  window.addEventListener('blur', () => { Q.drag = null; Z.dragging = false; Z.targetLeadX = 0; Z.targetLeadY = 0; });
-  window.addEventListener('resize', () => { if (zipInitialized) Z.cacheRect(); if (sudokuInitialized && activeGame === 'sudoku') S.sizeFonts(); });
+  window.addEventListener('blur', () => { Q.drag = null; Z.dragging = false; Z.targetLeadX = 0; Z.targetLeadY = 0; R.cancelDrag(); });
+  window.addEventListener('resize', () => {
+    if (zipInitialized) Z.cacheRect();
+    if (sudokuInitialized && activeGame === 'sudoku') S.sizeFonts();
+    if (rushInitialized && activeGame === 'rush') R.sizeCell();
+  });
 
   // Sudoku Controls
-  $('sDailyTab').addEventListener('click', () => {
-    if (S.mode === 'daily') return;
-    S.mode = 'daily';
-    $('sDailyTab').classList.add('active'); $('sPracticeTab').classList.remove('active');
-    $('sDiffGroup').style.display = 'none'; $('sPracticeRow').classList.add('hidden');
-    S.startNewGame();
-  });
-  $('sPracticeTab').addEventListener('click', () => {
-    if (S.mode === 'practice') return;
-    S.mode = 'practice';
-    $('sPracticeTab').classList.add('active'); $('sDailyTab').classList.remove('active');
-    $('sDiffGroup').style.display = 'flex'; $('sPracticeRow').classList.remove('hidden');
-    S.startNewGame();
-  });
   document.querySelectorAll('[data-sdiff]').forEach(btn => {
     btn.addEventListener('click', () => {
       S.practiceDiff = btn.dataset.sdiff;
@@ -5749,20 +7026,6 @@
   });
 
   // Zip Controls
-  $('zDailyTab').addEventListener('click', () => {
-    if (Z.mode === 'daily') return;
-    Z.mode = 'daily';
-    $('zDailyTab').classList.add('active'); $('zPracticeTab').classList.remove('active');
-    $('zDiffGroup').style.display = 'none'; $('zPracticeRow').classList.add('hidden');
-    Z.startNewGame();
-  });
-  $('zPracticeTab').addEventListener('click', () => {
-    if (Z.mode === 'practice') return;
-    Z.mode = 'practice';
-    $('zPracticeTab').classList.add('active'); $('zDailyTab').classList.remove('active');
-    $('zDiffGroup').style.display = 'flex'; $('zPracticeRow').classList.remove('hidden');
-    Z.startNewGame();
-  });
   document.querySelectorAll('[data-zdiff]').forEach(btn => {
     btn.addEventListener('click', () => {
       Z.practiceDiff = btn.dataset.zdiff;
@@ -5845,16 +7108,112 @@
   $('zSvg').addEventListener('pointerup', endZipDrag);
   $('zSvg').addEventListener('pointercancel', endZipDrag);
 
+  // Rush Controls
+  // Chrome can swallow the click of a tap that lands just after a fast flick (fling tap-suppression),
+  // and flicking a car then tapping Undo/Hint is exactly what Rush players do. So these buttons act on
+  // the touch pointerup itself, and the click that may follow is ignored.
+  function onTap(el, fn) {
+    let downOnEl = false, lastTouchFire = 0;
+    el.addEventListener('pointerdown', (e) => { downOnEl = e.pointerType === 'touch' && e.isPrimary; });
+    el.addEventListener('pointercancel', () => { downOnEl = false; });
+    el.addEventListener('pointerup', (e) => {
+      if (!downOnEl || e.pointerType !== 'touch') return;
+      downOnEl = false;
+      if (el.disabled) return;
+      lastTouchFire = Date.now();
+      fn();
+    });
+    el.addEventListener('click', () => {
+      if (Date.now() - lastTouchFire < 700) return;
+      fn();
+    });
+  }
+
+  document.querySelectorAll('[data-rdiff]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      R.practiceDiff = btn.dataset.rdiff;
+      document.querySelectorAll('[data-rdiff]').forEach(b => b.classList.toggle('active', b === btn));
+      R.startNewGame();
+    });
+  });
+  $('rNewBtn').addEventListener('click', () => R.startNewGame());
+  onTap($('rUndoBtn'), () => R.undo());
+  onTap($('rResetBtn'), () => R.reset());
+  onTap($('rHintBtn'), () => R.showHint());
+  onTap($('rHintApply'), () => R.applyHint());
+  onTap($('rHintClose'), () => { R.clearHint(); R.render(); });
+
+  // Rush pointer events: drag a vehicle along its lane; tap selects; tap an empty lane square to drive there.
+  $('rBoard').addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || R.won || R.paused || R.loading || R.drag || !R.cars.length) return;
+    R.sizeCell();
+    const carEl = e.target.closest('.rh-car');
+    if (!carEl) { R.tapEmpty(e.clientX, e.clientY); return; }
+    const i = +carEl.dataset.i;
+    const pos = R.pos();
+    const rg = RushEngine.slideRange(R.vehicles, pos, RushEngine.occupancy(R.vehicles, pos), i);
+    R.drag = { i, x0: e.clientX, y0: e.clientY, back: rg.back, fwd: rg.fwd, off: 0, moved: false, id: e.pointerId };
+    try { $('rBoard').setPointerCapture(e.pointerId); } catch (_) {}
+    carEl.style.transition = 'none';
+    carEl.classList.add('dragging');
+    e.preventDefault();
+  });
+
+  $('rBoard').addEventListener('pointermove', (e) => {
+    const d = R.drag;
+    if (!d || e.pointerId !== d.id || !R.cellPx) return;
+    const v = R.vehicles[d.i];
+    const raw = (v.h ? e.clientX - d.x0 : e.clientY - d.y0) / R.cellPx;
+    if (Math.abs(raw) > 0.15) d.moved = true;
+    const before = Math.round(d.off);
+    // Follow the finger inside the free space, with a little rubber-band give at the ends.
+    let off = raw;
+    if (off > d.fwd) off = d.fwd + Math.min(0.12, (off - d.fwd) * 0.15);
+    if (off < -d.back) off = -d.back - Math.min(0.12, (-d.back - off) * 0.15);
+    d.off = off;
+    const px = off * R.cellPx;
+    R.cars[d.i].style.transform = v.h ? `translate(${px}px,0)` : `translate(0,${px}px)`;
+    if (Math.max(-d.back, Math.min(d.fwd, Math.round(off))) !== Math.max(-d.back, Math.min(d.fwd, before))) sfx.tick();
+  });
+
+  function endRushDrag(e) {
+    const d = R.drag;
+    if (!d || (e && e.pointerId !== d.id)) return;
+    R.drag = null;
+    try { $('rBoard').releasePointerCapture(d.id); } catch (_) {}
+    const el = R.cars[d.i];
+    el.classList.remove('dragging');
+    const steps = Math.max(-d.back, Math.min(d.fwd, Math.round(d.off)));
+    if (d.moved && steps !== 0 && e && e.type === 'pointerup') {
+      R.commitMove(d.i, steps, d.off * R.cellPx);
+      return;
+    }
+    el.style.transition = '';
+    el.style.transform = '';
+    if (!d.moved && e && e.type === 'pointerup') R.select(d.i);
+  }
+  $('rBoard').addEventListener('pointerup', endRushDrag);
+  $('rBoard').addEventListener('pointercancel', endRushDrag);
+  $('rBoard').addEventListener('focusin', (e) => {
+    const carEl = e.target.closest('.rh-car');
+    if (carEl && !R.drag && +carEl.dataset.i !== R.sel) R.select(+carEl.dataset.i);
+  });
+
   // Keyboard Support
   window.addEventListener('keydown', (e) => {
-    if (document.querySelector('.modal-backdrop.show')) return;
+    if (document.querySelector('.modal-backdrop.show')) {
+      if (e.key === 'Escape') closeAllModals();
+      return;
+    }
     const k = e.key.toLowerCase();
 
     if ((e.ctrlKey || e.metaKey) && k === 'z') {
+      if (!GAME_INFO[activeGame] || !isInitialized(activeGame)) return;
       e.preventDefault();
-      if (activeGame === 'queens') Q.undo(); else if (activeGame === 'sudoku') S.undo(); else Z.undo();
+      ctrlFor(activeGame).undo();
       return;
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (activeGame === 'queens' && !Q.won && !Q.paused && !Q.awaitingStart) {
       const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
@@ -5892,7 +7251,20 @@
       } else if (k === 'escape') {
         S.sel = -1; S.render();
       }
-    } else if (activeGame === 'zip' && !Z.won && !Z.paused) {
+    } else if (activeGame === 'rush' && rushInitialized && !R.won && !R.paused && !R.loading) {
+      const dir = { arrowup: [-1, 0], w: [-1, 0], arrowdown: [1, 0], s: [1, 0], arrowleft: [0, -1], a: [0, -1], arrowright: [0, 1], d: [0, 1] }[k];
+      if (dir) {
+        e.preventDefault(); R.nudge(dir[0], dir[1]);
+      } else if (k === 'z' || k === 'backspace') {
+        e.preventDefault(); R.undo();
+      } else if (k === 'r') {
+        e.preventDefault(); R.reset();
+      } else if (k === 'h') {
+        e.preventDefault(); R.showHint();
+      } else if (k === 'escape') {
+        R.sel = -1; R.render();
+      }
+    } else if (activeGame === 'zip' && zipInitialized && !Z.won && !Z.paused) {
       const dirs = { arrowup: [-1, 0], w: [-1, 0], arrowdown: [1, 0], s: [1, 0], arrowleft: [0, -1], a: [0, -1], arrowright: [0, 1], d: [0, 1] };
       if (dirs[k]) {
         e.preventDefault();
@@ -5919,29 +7291,18 @@
   });
 
   $('nextPuzzleBtn').addEventListener('click', () => {
-    if (lastVictoryGame === 'queens') {
-      if (Q.mode === 'daily') {
-        Q.mode = 'practice';
-        $('qPracticeTab').classList.add('active'); $('qDailyTab').classList.remove('active');
-        $('qDiffGroup').style.display = 'flex'; $('qPracticeRow').classList.remove('hidden');
-      }
-      Q.startNewGame();
-    } else if (lastVictoryGame === 'sudoku') {
-      if (S.mode === 'daily') {
-        S.mode = 'practice';
-        $('sPracticeTab').classList.add('active'); $('sDailyTab').classList.remove('active');
-        $('sDiffGroup').style.display = 'flex'; $('sPracticeRow').classList.remove('hidden');
-      }
-      S.startNewGame();
-    } else {
-      if (Z.mode === 'daily') {
-        Z.mode = 'practice';
-        $('zPracticeTab').classList.add('active'); $('zDailyTab').classList.remove('active');
-        $('zDiffGroup').style.display = 'flex'; $('zPracticeRow').classList.remove('hidden');
-      }
-      Z.startNewGame();
-    }
+    const g = lastVictoryGame;
+    closeAllModals();
+    if (activeGame !== g) navigate(g);
+    if (ctrlFor(g).mode === 'daily') changeMode(g, 'practice'); // switching mode loads a fresh practice puzzle
+    else ctrlFor(g).startNewGame();
   });
+  $('nextDailyBtn').addEventListener('click', () => {
+    const g = $('nextDailyBtn').dataset.game;
+    closeAllModals();
+    if (GAME_INFO[g]) openGame(g, 'daily');
+  });
+  $('victoryHomeBtn').addEventListener('click', () => { closeAllModals(); navigate('home'); });
 
   /* =========================================================
      12. BOOT
@@ -5949,9 +7310,7 @@
   applySettingsUI();
   updateInstallUI();
   updateDailyBadges();
-  if (!applyChallengeFromHash()) {
-    Q.startNewGame();
-  }
+  route(); // challenge link, a game's own URL (#queens, #zip, #sudoku, #rush) or Home
 })();
 </script>
 </body>

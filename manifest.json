@@ -1,7 +1,7 @@
 {
-  "name": "LinkedIn Games Hub — Queens, Zip & Sudoku",
+  "name": "LinkedIn Games Hub — Queens, Zip, Sudoku & Rush",
   "short_name": "LI Games",
-  "description": "Daily and practice Queens, Zip and Sudoku logic puzzles.",
+  "description": "Daily and practice Queens, Zip, Sudoku and Rush puzzles.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
