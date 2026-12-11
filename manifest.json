@@ -1,7 +1,7 @@
 {
-  "name": "LinkedIn Games Hub — Queens, Zip, Sudoku & Rush",
+  "name": "LinkedIn Games Hub — Queens, Zip, Sudoku, Rush & Drop",
   "short_name": "LI Games",
-  "description": "Daily and practice Queens, Zip, Sudoku and Rush puzzles.",
+  "description": "Daily and practice Queens, Zip, Sudoku and Rush puzzles, plus the Drop arcade game. Light and dark themes.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
