@@ -1,5 +1,5 @@
 // Offline-capable service worker: network-first for the page (always fresh when online), cache fallback offline.
-const CACHE = 'li-games-v9';
+const CACHE = 'li-games-v10';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
