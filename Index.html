@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches &amp; Drop</title>
+<title>LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack</title>
 
 <!-- PWA & Mobile App Meta -->
 <link rel="manifest" href="./manifest.json">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-title" content="LinkedIn Games">
 
 <!-- Open Graph & Social Preview -->
-<meta property="og:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches &amp; Drop">
-<meta property="og:description" content="Play daily and practice Queens, Zip, Sudoku, Rush and Patches puzzles plus the Drop arcade game with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
+<meta property="og:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack">
+<meta property="og:description" content="Play daily and practice Queens, Zip, Sudoku, Rush and Patches puzzles plus the Drop and Stack arcade games with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches &amp; Drop">
-<meta name="twitter:description" content="Daily &amp; Practice Queens, Zip, Sudoku, Rush and Patches puzzles plus the Drop arcade game. Race friends on identical seeded boards.">
+<meta name="twitter:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack">
+<meta name="twitter:description" content="Daily &amp; Practice Queens, Zip, Sudoku, Rush and Patches puzzles plus the Drop and Stack arcade games. Race friends on identical seeded boards.">
 
 <script>
   // Apply the saved theme before first paint so dark mode never flashes white.
@@ -1533,6 +1533,33 @@
   .home-chip.arcade { background: #FFF6E5; color: var(--li-amber); }
 
   /* =========================================================
+     STACK (ARCADE: TAP TO STACK)
+     ========================================================= */
+  .stack-badge { background: #F3EEFF; border: 1px solid #D5C7F3; }
+  .victory-circle.stack-circle { background: #F3EEFF; border: 2px solid #7A5CC7; }
+  .sk-wrap {
+    position: relative;
+    width: min(100%, 420px, calc(60vh * 0.75));
+    aspect-ratio: 3 / 4;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .sk-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .sk-canvas.blurred { filter: blur(8px); }
+  /* Stats: the per-game tabs scroll sideways inside the modal on phones instead of widening it. */
+  .stats-tab-strip .segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .stats-tab-strip .segmented::-webkit-scrollbar { display: none; }
+  .stats-tab-strip .seg-btn { flex-shrink: 0; }
+  .sk-wrap #kEndOverlay { background: rgba(255, 255, 255, 0.55); backdrop-filter: none; -webkit-backdrop-filter: none; } /* keep the finished tower visible */
+
+  /* =========================================================
      PATCHES (SHIKAKU-STYLE RECTANGLES)
      ========================================================= */
   .patches-badge { background: #EEF6FF; border: 1px solid #BFD8F5; }
@@ -1927,6 +1954,11 @@
   :root[data-theme="dark"] .rh-lane { background: rgba(255, 90, 95, 0.08); }
   :root[data-theme="dark"] .rh-chevrons { color: rgba(255, 90, 95, 0.4); }
 
+  /* Stack */
+  :root[data-theme="dark"] .stack-badge,
+  :root[data-theme="dark"] .victory-circle.stack-circle { background: var(--li-purple-soft); border-color: #4E3F7A; }
+  :root[data-theme="dark"] .sk-wrap #kEndOverlay { background: rgba(27, 31, 35, 0.55); }
+
   /* Drop */
   :root[data-theme="dark"] .dp-wrap { background: #20252A; border-color: #5A6066; }
 
@@ -2015,6 +2047,16 @@
         </svg></span>
         <span>Drop</span>
         <svg class="hub-tab-check" id="navDropCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+
+      <button class="hub-tab" id="navStack" role="tab" aria-selected="false" data-nav="stack">
+        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="16" width="16" height="5" rx="1.4" fill="#96BEFF"></rect>
+          <rect x="6" y="10.2" width="14" height="5" rx="1.4" fill="#BBA3E2"></rect>
+          <rect x="4.5" y="4.4" width="12" height="5" rx="1.4" fill="#E85D9A"></rect>
+        </svg></span>
+        <span>Stack</span>
+        <svg class="hub-tab-check" id="navStackCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
     </div>
 
@@ -2743,6 +2785,78 @@
 </main>
 
 <!-- =========================================================
+     PANEL 7: STACK (ARCADE: TAP TO STACK)
+     ========================================================= -->
+<main class="game-card game-panel hidden" id="stackPanel">
+  <header class="header">
+    <div class="brand">
+      <div class="logo-badge stack-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="16" width="16" height="5" rx="1.4" fill="#96BEFF" stroke="#1D2226" stroke-width="1.1"></rect><rect x="6" y="10.2" width="14" height="5" rx="1.4" fill="#BBA3E2" stroke="#1D2226" stroke-width="1.1"></rect><rect x="4.5" y="4.4" width="12" height="5" rx="1.4" fill="#E85D9A" stroke="#1D2226" stroke-width="1.1"></rect></svg></div>
+      <div class="title-group">
+        <h1 class="title">Stack</h1>
+        <div class="mode-sub-row">
+          <span class="mode-pill" id="kModeSubtitle">Endless</span>
+          <span class="seed-tag" id="kSeedTag">#000000</span>
+          <span class="challenge-badge" id="kChallengeBadge">Challenge</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" id="kPauseBtn" title="Pause Stack" aria-label="Pause Stack">
+        <svg id="kPauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="controls-stack">
+    <div class="mode-bar">
+      <div class="segmented" role="tablist" aria-label="Stack mode">
+        <button class="seg-btn" id="kDailyTab" role="tab" aria-selected="false">
+          Daily
+          <svg class="daily-check" id="kDailyCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+        <button class="seg-btn active" id="kPracticeTab" role="tab" aria-selected="true">Endless</button>
+      </div>
+      <div class="pill-group" id="kDiffGroup" aria-hidden="true"></div>
+    </div>
+
+    <div class="practice-row" id="kPracticeRow">
+      <span class="practice-note">Tap to drop · overhangs get sliced off</span>
+      <button class="new-btn" id="kNewBtn">New run</button>
+    </div>
+  </div>
+
+  <div class="conflict-slot" aria-live="off">
+    <div class="dp-hud">
+      <span class="rh-stat"><span>Score</span><span class="rh-stat-val" id="kScore">0</span></span>
+      <span class="rh-stat-sep" aria-hidden="true"></span>
+      <span class="rh-stat"><span>Best</span><span class="rh-stat-val" id="kBest">0</span></span>
+      <span class="rh-stat-sep" aria-hidden="true"></span>
+      <span class="rh-stat" style="padding-right:6px"><span>Perfect</span><span class="rh-stat-val" id="kCombo">—</span></span>
+    </div>
+  </div>
+
+  <div class="sk-wrap" id="kWrap">
+    <canvas class="sk-canvas" id="kCanvas" role="application" aria-label="Stack tower. Tap, click, or press Space to drop the moving block."></canvas>
+
+    <div class="board-overlay" id="kPauseOverlay">
+      <h2 class="overlay-title">Game paused</h2>
+      <p class="overlay-sub">The block is frozen mid-air.</p>
+      <button class="primary-pill-btn" id="kResumeBtn">Resume</button>
+    </div>
+
+    <div class="board-overlay" id="kEndOverlay">
+      <h2 class="overlay-title" id="kEndTitle">Missed!</h2>
+      <div class="dp-end-score" id="kEndScore">0</div>
+      <p class="overlay-sub" id="kEndSub"></p>
+      <button class="primary-pill-btn" id="kEndBtn">Play again</button>
+    </div>
+  </div>
+
+  <p class="rh-tip" id="kTip">Tap anywhere on the tower to drop the block. Land it exactly on the one below for a Perfect.</p>
+</main>
+
+<!-- =========================================================
      SETTINGS MODAL (WITH BUILT-IN ENGINE SELF-TEST)
      ========================================================= -->
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -2859,7 +2973,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div>
           <div class="setting-label">Engine Self-Test</div>
-          <div class="setting-desc">Verifies Queens, Zip, Sudoku, Rush, Patches, Drop physics &amp; gameplay invariants</div>
+          <div class="setting-desc">Verifies Queens, Zip, Sudoku, Rush, Patches, Drop physics, Stack &amp; gameplay invariants</div>
         </div>
         <button class="new-btn" id="runSelfTestBtn">Run Engine Self-Test</button>
       </div>
@@ -2878,7 +2992,7 @@
       <button class="close-btn" data-close-modal>&times;</button>
     </div>
 
-    <div style="display:flex;justify-content:center;margin-bottom:12px;">
+    <div class="stats-tab-strip" style="display:flex;justify-content:center;margin-bottom:12px;">
       <div class="segmented">
         <button class="seg-btn active" id="statsTabQueens">Queens</button>
         <button class="seg-btn" id="statsTabZip">Zip</button>
@@ -2886,6 +3000,7 @@
         <button class="seg-btn" id="statsTabRush">Rush</button>
         <button class="seg-btn" id="statsTabPatches">Patches</button>
         <button class="seg-btn" id="statsTabDrop">Drop</button>
+        <button class="seg-btn" id="statsTabStack">Stack</button>
       </div>
     </div>
 
@@ -3008,7 +3123,8 @@
     sStats:   'li_hub_sudoku_stats_v1',
     rStats:   'li_hub_rush_stats_v1',
     dStats:   'li_hub_drop_stats_v1',
-    pStats:   'li_hub_patches_stats_v1'
+    pStats:   'li_hub_patches_stats_v1',
+    kStats:   'li_hub_stack_stats_v1'
   };
 
   function defaultStats() {
@@ -3047,6 +3163,8 @@
   let rStats = loadJson(STORAGE_KEYS.rStats, defaultStats());
   let pStats = loadJson(STORAGE_KEYS.pStats, defaultStats());
   let dStats = loadJson(STORAGE_KEYS.dStats, { ...defaultStats(), bestScore: 0, bestDailyScore: 0, lastDailyScore: 0, bestTier: 0 });
+  const defaultStackStats = () => ({ ...defaultStats(), bestScore: 0, bestDailyScore: 0, lastDailyScore: 0, bestHeight: 0, bestCombo: 0 });
+  let kStats = loadJson(STORAGE_KEYS.kStats, defaultStackStats());
 
   function getTodayKey() {
     const d = new Date();
@@ -4223,24 +4341,27 @@
   /* =========================================================
      5. HUB NAVIGATION (HOME + HASH ROUTER) & MASTER CLOCK
      ========================================================= */
-  const GAME_IDS = ['queens', 'zip', 'sudoku', 'rush', 'patches', 'drop'];
+  const GAME_IDS = ['queens', 'zip', 'sudoku', 'rush', 'patches', 'drop', 'stack'];
   const GAME_INFO = {
     queens: { name: 'Queens', prefix: 'q', panel: 'queensPanel', badge: 'queens-badge', desc: 'One crown in every row, column and colour region.' },
     zip:    { name: 'Zip',    prefix: 'z', panel: 'zipPanel',    badge: 'zip-badge',    desc: 'Draw one path through every cell, in number order.' },
     sudoku: { name: 'Sudoku', prefix: 's', panel: 'sudokuPanel', badge: 'sudoku-badge', desc: 'Every digit once per row, column and box.' },
     rush:   { name: 'Rush',   prefix: 'r', panel: 'rushPanel',   badge: 'rush-badge',   desc: 'Slide the cars aside and drive the red one out.' },
     patches: { name: 'Patches', prefix: 'p', panel: 'patchesPanel', badge: 'patches-badge', desc: 'Split the grid into rectangles, one clue in each.' },
-    drop:   { name: 'Drop',   prefix: 'd', panel: 'dropPanel',   badge: 'drop-badge',   desc: 'Arcade: drop numbers into the jar, merge equal ones and chase 2048 before it overflows.' }
+    drop:   { name: 'Drop',   prefix: 'd', panel: 'dropPanel',   badge: 'drop-badge',   arcade: true, desc: 'Drop numbers into the jar, merge equal ones and chase 2048 before it overflows.' },
+    stack:  { name: 'Stack',  prefix: 'k', panel: 'stackPanel',  badge: 'stack-badge',  arcade: true, desc: 'Tap to drop each block on the tower. Overhangs get sliced off; land it perfectly to keep it whole.' }
   };
+  const isArcade = (g) => !!(GAME_INFO[g] && GAME_INFO[g].arcade);
   const GAME_ICONS = {
     queens: '<svg viewBox="0 0 24 24" fill="#191919"><path d="M3 18h18v2.2a.8.8 0 0 1-.8.8H3.8a.8.8 0 0 1-.8-.8V18zm0-2L1.8 6.8a.7.7 0 0 1 1.1-.68L7.4 9.6l4.02-5.45a.72.72 0 0 1 1.16 0L16.6 9.6l4.5-3.48a.7.7 0 0 1 1.1.68L21 16H3z"/></svg>',
     zip: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v6H5v6h14" stroke="#0A66C2"></path><circle cx="5" cy="6" r="2.7" fill="#191919"></circle><circle cx="19" cy="18" r="2.7" fill="#191919"></circle></svg>',
     sudoku: '<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>',
     patches: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="10" height="7" rx="1.6" fill="#96BEFF" stroke="#1D2226" stroke-width="1.2"></rect><rect x="14.5" y="3" width="6.5" height="11" rx="1.6" fill="#FFC992" stroke="#1D2226" stroke-width="1.2"></rect><rect x="3" y="11.5" width="10" height="9.5" rx="1.6" fill="#B3DFA0" stroke="#1D2226" stroke-width="1.2"></rect><rect x="14.5" y="15.5" width="6.5" height="5.5" rx="1.6" fill="#BBA3E2" stroke="#1D2226" stroke-width="1.2"></rect></svg>',
     drop: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 6v12.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V6" stroke="#191919" stroke-width="2" stroke-linecap="round"></path><circle cx="9" cy="16.5" r="3" fill="#FFA552"></circle><circle cx="15.2" cy="16" r="3.5" fill="#E85D9A"></circle><circle cx="12" cy="9.5" r="2.6" fill="#9EC5FE"></circle><path d="M12 2.5v2.4" stroke="#191919" stroke-width="2" stroke-linecap="round"></path></svg>',
+    stack: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="16" width="16" height="5" rx="1.4" fill="#96BEFF" stroke="#1D2226" stroke-width="1.1"></rect><rect x="6" y="10.2" width="14" height="5" rx="1.4" fill="#BBA3E2" stroke="#1D2226" stroke-width="1.1"></rect><rect x="4.5" y="4.4" width="12" height="5" rx="1.4" fill="#E85D9A" stroke="#1D2226" stroke-width="1.1"></rect></svg>',
     rush: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="15" height="10" rx="3" fill="#D11124"></rect><rect x="11.3" y="8.8" width="3" height="6.4" rx="1" fill="#FFFFFF" opacity="0.75"></rect><path d="M19.2 9.2 22 12l-2.8 2.8" stroke="#191919" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
   };
-  const HOME_TITLE = 'LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches & Drop';
+  const HOME_TITLE = 'LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop & Stack';
 
   let activeGame = null;           // 'home' or a game id once the router has run
   let lastGame = 'queens';         // most recent game screen (Stats opened from Home starts there)
@@ -4250,19 +4371,20 @@
   let rushInitialized = false;
   let dropInitialized = false;
   let patchesInitialized = false;
+  let stackInitialized = false;
   let lastVictoryGame = 'queens';
   let lastVictoryDaily = false;
   let lastShareText = '';
 
   function ctrlFor(game) {
-    return game === 'zip' ? Z : game === 'sudoku' ? S : game === 'rush' ? R : game === 'drop' ? D : game === 'patches' ? PT : Q;
+    return game === 'zip' ? Z : game === 'sudoku' ? S : game === 'rush' ? R : game === 'drop' ? D : game === 'patches' ? PT : game === 'stack' ? K : Q;
   }
   function statsFor(game) {
-    return game === 'zip' ? zStats : game === 'sudoku' ? sStats : game === 'rush' ? rStats : game === 'drop' ? dStats : game === 'patches' ? pStats : qStats;
+    return game === 'zip' ? zStats : game === 'sudoku' ? sStats : game === 'rush' ? rStats : game === 'drop' ? dStats : game === 'patches' ? pStats : game === 'stack' ? kStats : qStats;
   }
   function isInitialized(game) {
     return game === 'zip' ? zipInitialized : game === 'sudoku' ? sudokuInitialized : game === 'rush' ? rushInitialized
-      : game === 'drop' ? dropInitialized : game === 'patches' ? patchesInitialized : queensInitialized;
+      : game === 'drop' ? dropInitialized : game === 'patches' ? patchesInitialized : game === 'stack' ? stackInitialized : queensInitialized;
   }
   function markInitialized(game) {
     if (game === 'zip') zipInitialized = true;
@@ -4270,6 +4392,7 @@
     else if (game === 'rush') rushInitialized = true;
     else if (game === 'drop') dropInitialized = true;
     else if (game === 'patches') patchesInitialized = true;
+    else if (game === 'stack') stackInitialized = true;
     else queensInitialized = true;
   }
   function dailyDone(game) { return statsFor(game).lastDailyDate === getTodayKey(); }
@@ -4307,14 +4430,15 @@
     const today = getTodayKey();
     const yesterday = getYesterdayKey();
     let solved = 0;
-    $('homeGrid').innerHTML = GAME_IDS.map(g => {
+    $('homeGrid').innerHTML = GAME_IDS.map((g, i) => {
       const info = GAME_INFO[g];
       const st = statsFor(g);
       const ctrl = ctrlFor(g);
       const done = st.lastDailyDate === today;
       if (done) solved++;
-      const inDaily = isInitialized(g) && ctrl.mode === 'daily' && !ctrl.won && (g === 'drop' ? ctrl.started : ctrl.elapsed > 0);
-      const doneTxt = g === 'drop'
+      const arcade = isArcade(g);
+      const inDaily = isInitialized(g) && ctrl.mode === 'daily' && !ctrl.won && (arcade ? ctrl.started : ctrl.elapsed > 0);
+      const doneTxt = arcade
         ? `${(st.lastDailyScore || 0).toLocaleString()} pts`
         : st.lastDailyTime != null ? formatTime(st.lastDailyTime) : 'Solved';
       const chip = done
@@ -4323,8 +4447,8 @@
         : '<span class="home-chip todo">New today</span>';
       const streakAlive = st.dailyStreak > 0 && (done || st.lastDailyDate === yesterday);
       const streak = streakAlive ? `🔥 ${st.dailyStreak}-day streak${done ? '' : ' · play to keep it'}` : '';
-      const arcade = g === 'drop';
-      return `<article class="home-card${arcade ? ' wide' : ''}" aria-label="${info.name}">
+      const wide = i === GAME_IDS.length - 1 && GAME_IDS.length % 2 === 1; // an odd last card spans the row
+      return `<article class="home-card${wide ? ' wide' : ''}" aria-label="${info.name}">
           <div class="home-card-top"><span class="logo-badge ${info.badge}" aria-hidden="true">${GAME_ICONS[g]}</span><span>${arcade ? '<span class="home-chip arcade">Arcade</span> ' : ''}${chip}</span></div>
           <div class="home-card-name">${info.name}</div>
           <div class="home-card-desc">${info.desc}</div>
@@ -4373,6 +4497,8 @@
         D.resize();
       } else if (view === 'patches') {
         PT.sizeCell();
+      } else if (view === 'stack') {
+        K.resize();
       }
     }
     document.body.classList.toggle('on-home', view === 'home');
@@ -4415,7 +4541,7 @@
     const c = ctrlFor(g);
     if (c.paused || c.won || c.loading) return;
     if (g === 'queens' && c.awaitingStart) return;
-    if ((g === 'rush' || g === 'drop' || g === 'patches') && !c.started) return; // these clocks start with your first move
+    if ((g === 'rush' || g === 'drop' || g === 'patches' || g === 'stack') && !c.started) return; // these clocks start with your first move
     c.elapsed++;
     const timerEl = $(`${GAME_INFO[g].prefix}TimerText`);
     if (timerEl) timerEl.textContent = formatTime(c.elapsed);
@@ -7589,6 +7715,438 @@
   };
 
   /* =========================================================
+     7e. STACK ENGINE (ARCADE: TAP TO STACK, OVERHANG IS TRIMMED)
+     ========================================================= */
+  const StackEngine = (() => {
+    const W = 360;           // logical canvas size (3:4, like Drop's jar)
+    const VIEW_H = 480;
+    const BASE = 100;        // footprint of the pedestal and the first slab
+    const H = 12;            // slab height
+    const PEDESTAL = 4;      // the pedestal is this many slabs tall
+    const RANGE = 132;       // a moving slab sweeps ±RANGE around the tower's centre line
+    const PERFECT = 3;       // landing within this of the slab below snaps into place
+    const GROW = 6;          // from the 3rd perfect in a row, the slab grows back by this much
+    const MIN_OVERLAP = 1;   // thinner than this counts as a miss
+    const STEP = 1 / 120;
+    const GRAVITY = 1400;
+
+    function speedFor(level) { return Math.min(340, 150 + level * 3.2); }
+    function hueAt(run, level) { return (run.hue + level * 5) % 360; }
+
+    function spawn(run) {
+      const top = run.tower[run.tower.length - 1];
+      const axis = run.level % 2 === 0 ? 'x' : 'z';
+      const side = run.rng() < 0.5 ? -1 : 1; // drawn every slab, so the sequence never depends on how you play
+      const b = {
+        x: top.x, z: top.z, w: top.w, d: top.d,
+        y: top.y + top.h, h: H,
+        hue: hueAt(run, run.level + 1),
+        axis, origin: top[axis], dir: -side
+      };
+      b[axis] = top[axis] + side * RANGE;
+      run.cur = b;
+    }
+
+    function createRun(seed) {
+      const rng = mulberry32(seed);
+      const run = { rng, hue: Math.floor(rng() * 360), tower: [], debris: [], cur: null, level: 0, score: 0, perfects: 0, combo: 0, bestCombo: 0, over: false, time: 0 };
+      run.tower.push({ x: 0, z: 0, w: BASE, d: BASE, y: -H * PEDESTAL, h: H * PEDESTAL, hue: run.hue, pedestal: true });
+      spawn(run);
+      return run;
+    }
+
+    function step(run) {
+      run.time += STEP;
+      const c = run.cur;
+      if (c && !run.over) {
+        c[c.axis] += c.dir * speedFor(run.level) * STEP;
+        const off = c[c.axis] - c.origin;
+        if (off > RANGE) { c[c.axis] = c.origin + 2 * RANGE - off; c.dir = -1; }
+        else if (off < -RANGE) { c[c.axis] = c.origin - 2 * RANGE - off; c.dir = 1; }
+      }
+      for (const p of run.debris) {
+        p.vy -= GRAVITY * STEP;
+        p.y += p.vy * STEP;
+        p[p.axis] += p.vs * STEP;
+        p.age += STEP;
+      }
+      if (run.debris.length && run.debris[0].age > 2.5) run.debris = run.debris.filter(p => p.age <= 2.5);
+    }
+
+    // Drop the moving slab. Returns what happened, for sound, effects and tests.
+    function place(run) {
+      const c = run.cur;
+      if (!c || run.over) return null;
+      const top = run.tower[run.tower.length - 1];
+      const ax = c.axis, sz = ax === 'x' ? 'w' : 'd';
+      const delta = c[ax] - top[ax];
+      const ad = Math.abs(delta);
+      const before = c[sz];
+      const overlap = c[sz] - ad;
+      run.cur = null;
+
+      if (overlap < MIN_OVERLAP) {
+        run.debris.push({ ...c, vy: 0, vs: Math.sign(delta || 1) * 40, age: 0, front: delta > 0 });
+        run.over = true;
+        run.combo = 0;
+        return { type: 'miss', delta, before };
+      }
+
+      let ev;
+      if (ad <= PERFECT) {
+        c[ax] = top[ax];
+        run.combo++;
+        run.perfects++;
+        run.bestCombo = Math.max(run.bestCombo, run.combo);
+        let grew = 0;
+        if (run.combo >= 3 && c[sz] < BASE) { grew = Math.min(GROW, BASE - c[sz]); c[sz] += grew; }
+        run.score += 2;
+        ev = { type: 'perfect', combo: run.combo, grew, delta, before, kept: c[sz], cut: 0 };
+      } else {
+        const centre = top[ax] + delta / 2;
+        c[sz] = overlap;
+        c[ax] = centre;
+        const piece = { ...c, vy: 0, vs: Math.sign(delta) * 40, age: 0, front: delta > 0 };
+        piece[sz] = ad;
+        piece[ax] = centre + Math.sign(delta) * (overlap + ad) / 2;
+        run.debris.push(piece);
+        run.combo = 0;
+        run.score += 1;
+        ev = { type: 'cut', delta, before, kept: overlap, cut: ad, piece };
+      }
+      delete c.origin; delete c.dir;
+      run.tower.push(c);
+      run.level++;
+      spawn(run);
+      return ev;
+    }
+
+    return { W, VIEW_H, BASE, H, PEDESTAL, RANGE, PERFECT, GROW, STEP, speedFor, createRun, step, place };
+  })();
+
+  /* =========================================================
+     7f. STACK CONTROLLER (ARCADE)
+     ========================================================= */
+  const STACK_BASE_Y = 292;   // screen row of the tower's top face while playing
+  const STACK_NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+
+  const K = {
+    mode: 'practice',
+    practiceDiff: 'medium',
+    activeDiff: 'medium',
+    N: 1,
+    seed: null,
+    isChallenge: false,
+    run: null,
+    won: false,          // the run is over (named like the other games so shared code can read it)
+    paused: false,
+    loading: false,
+    started: false,
+    dailyLocked: false,
+    elapsed: 0,
+    hintsUsed: 0,
+    requestId: 0,
+    acc: 0,
+    lastTs: 0,
+    fx: [],
+    view: { k: 0.9, camY: 0 },
+    scale: 1,
+    dpr: 1,
+    ctx: null,
+
+    undo() {},           // arcade: nothing to undo
+
+    bestFor(mode) { return mode === 'daily' ? (kStats.bestDailyScore || 0) : (kStats.bestScore || 0); },
+
+    resize() {
+      const cv = $('kCanvas');
+      const rect = cv.getBoundingClientRect();
+      if (!rect.width) return;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const w = Math.round(rect.width * this.dpr), h = Math.round(rect.height * this.dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      this.scale = w / StackEngine.W;
+      this.ctx = cv.getContext('2d');
+      this.render();
+    },
+
+    canPlay() { return !this.won && !this.paused && !this.loading && !this.dailyLocked && !!this.run && !!this.run.cur; },
+
+    tap() {
+      if (!this.canPlay()) return;
+      if (!this.started) {
+        this.started = true;
+        kStats.played++;
+        saveJson(STORAGE_KEYS.kStats, kStats);
+        $('kTip').classList.add('hidden');
+      }
+      const run = this.run;
+      const ev = StackEngine.place(run);
+      if (!ev) return;
+      if (ev.type === 'miss') {
+        this.finish();
+        return;
+      }
+      const top = run.tower[run.tower.length - 1];
+      if (ev.type === 'perfect') {
+        this.fx.push({ kind: 'ring', x: top.x, z: top.z, w: top.w, d: top.d, y: top.y + top.h, t: 0 });
+        this.fx.push({ kind: 'text', text: ev.combo > 1 ? `Perfect ×${ev.combo}` : 'Perfect!', y: top.y + top.h, t: 0 });
+        playTone(STACK_NOTES[Math.min(ev.combo - 1, STACK_NOTES.length - 1)], 0.12, 'sine', 0.05);
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (_) {}
+      } else {
+        playTone(260 + Math.min(run.level, 60) * 4, 0.05, 'triangle', 0.04);
+      }
+      this.updateHud();
+    },
+
+    updateHud() {
+      const run = this.run;
+      $('kScore').textContent = (run ? run.score : 0).toLocaleString();
+      $('kBest').textContent = Math.max(this.bestFor(this.mode), run ? run.score : 0).toLocaleString();
+      $('kCombo').textContent = run && run.combo ? `×${run.combo}` : '—';
+      $('kCombo').classList.toggle('over', !!(run && run.combo >= 3));
+    },
+
+    tick(dt) {
+      const run = this.run;
+      if (!run) return;
+      if (!this.paused) {
+        this.acc += dt;
+        while (this.acc >= StackEngine.STEP) { StackEngine.step(run); this.acc -= StackEngine.STEP; }
+        for (const f of this.fx) f.t += dt;
+        this.fx = this.fx.filter(f => f.t < 0.9);
+      }
+      // Camera: follow the top while playing; zoom out to show the whole tower when the run ends.
+      const top = run.tower[run.tower.length - 1];
+      const topY = top.y + top.h;
+      let k = 0.9, camY = topY, rate = 7;
+      if (run.over || this.dailyLocked) {
+        const bottom = -StackEngine.H * StackEngine.PEDESTAL;
+        k = Math.min(0.9, 330 / (topY - bottom + 110));
+        camY = (topY + bottom) / 2 - (STACK_BASE_Y - 250) / k;
+        rate = 2.6;
+      }
+      const a = 1 - Math.exp(-dt * rate);
+      this.view.k += (k - this.view.k) * a;
+      this.view.camY += (camY - this.view.camY) * a;
+    },
+
+    render() {
+      const ctx = this.ctx, run = this.run;
+      if (!ctx || !run) return;
+      const W = StackEngine.W, VH = StackEngine.VIEW_H;
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+
+      const top = run.tower[run.tower.length - 1];
+      const hue = (run.cur || top).hue;
+      const bg = ctx.createLinearGradient(0, 0, 0, VH);
+      bg.addColorStop(0, dark ? `hsl(${hue},26%,17%)` : `hsl(${hue},72%,95%)`);
+      bg.addColorStop(1, dark ? `hsl(${(hue + 40) % 360},28%,9%)` : `hsl(${(hue + 40) % 360},58%,84%)`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, VH);
+
+      const v = this.view;
+      const kx = 0.866 * v.k, kz = 0.5 * v.k;
+      const P = (x, y, z) => [W / 2 + (x - z) * kx, STACK_BASE_Y + (x + z) * kz - (y - v.camY) * v.k];
+      const poly = (pts, fill) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      const box = (b, alpha = 1) => {
+        const x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, z0 = b.z - b.d / 2, z1 = b.z + b.d / 2, y0 = b.y, y1 = b.y + b.h;
+        const t00 = P(x0, y1, z0), t10 = P(x1, y1, z0), t11 = P(x1, y1, z1), t01 = P(x0, y1, z1);
+        if (t00[1] > VH + 4 || P(x1, y0, z1)[1] < -4) return; // off screen
+        const b10 = P(x1, y0, z0), b11 = P(x1, y0, z1), b01 = P(x0, y0, z1);
+        const sat = b.pedestal ? 18 : 62;
+        const light = b.pedestal ? (dark ? 38 : 70) : 66;
+        ctx.globalAlpha = alpha;
+        poly([t01, t11, b11, b01], `hsl(${b.hue},${sat - 4}%,${light - 10}%)`); // +z face (lower left)
+        poly([t10, t11, b11, b10], `hsl(${b.hue},${sat - 8}%,${light - 19}%)`); // +x face (lower right)
+        poly([t00, t10, t11, t01], `hsl(${b.hue},${sat}%,${light}%)`);          // top
+        ctx.globalAlpha = 1;
+      };
+
+      for (const p of run.debris) if (!p.front) box(p, Math.max(0, 1 - p.age / 2.5));
+      for (const b of run.tower) box(b);
+      if (run.cur && !run.over) box(run.cur);
+      for (const p of run.debris) if (p.front) box(p, Math.max(0, 1 - p.age / 2.5));
+
+      // Perfect: the top face flashes an outline that grows outwards.
+      for (const f of this.fx) {
+        if (f.kind === 'ring') {
+          const e = 3 + f.t * 46, a = Math.max(0, 1 - f.t / 0.55);
+          if (a <= 0) continue;
+          const x0 = f.x - f.w / 2 - e, x1 = f.x + f.w / 2 + e, z0 = f.z - f.d / 2 - e, z1 = f.z + f.d / 2 + e;
+          const pts = [P(x0, f.y, z0), P(x1, f.y, z0), P(x1, f.y, z1), P(x0, f.y, z1)];
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (f.kind === 'text') {
+          const a = Math.max(0, 1 - f.t / 0.9);
+          const [, sy] = P(0, f.y, 0);
+          ctx.globalAlpha = a;
+          ctx.font = '800 17px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = dark ? '#FFFFFF' : '#191919';
+          ctx.fillText(f.text, W / 2, sy - 64 - f.t * 30);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Big score, like the classic.
+      ctx.textAlign = 'center';
+      ctx.font = '800 46px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.88)' : 'rgba(25,25,25,0.78)';
+      ctx.fillText(String(run.score), W / 2, 66);
+      if (!this.started && !this.dailyLocked && !this.won) {
+        ctx.font = '600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(25,25,25,0.6)';
+        ctx.fillText('Tap to drop the block', W / 2, 94);
+      }
+    },
+
+    showEnd(title, score, sub, btn) {
+      $('kEndTitle').textContent = title;
+      $('kEndScore').textContent = score;
+      $('kEndSub').textContent = sub;
+      $('kEndBtn').textContent = btn;
+      $('kEndOverlay').classList.add('show');
+    },
+
+    finish() {
+      const run = this.run;
+      this.won = true;
+      const daily = this.mode === 'daily';
+      const prevBest = this.bestFor(this.mode);
+      const height = run.level;
+
+      kStats.solved++;
+      if (daily) {
+        const today = getTodayKey();
+        if (kStats.lastDailyDate !== today) {
+          kStats.dailyStreak = kStats.lastDailyDate === getYesterdayKey() ? kStats.dailyStreak + 1 : 1;
+          kStats.bestStreak = Math.max(kStats.bestStreak || 0, kStats.dailyStreak);
+          kStats.lastDailyDate = today;
+          kStats.lastDailyScore = run.score;
+        }
+        kStats.bestDailyScore = Math.max(kStats.bestDailyScore || 0, run.score);
+      } else {
+        kStats.bestScore = Math.max(kStats.bestScore || 0, run.score);
+      }
+      kStats.bestHeight = Math.max(kStats.bestHeight || 0, height);
+      kStats.bestCombo = Math.max(kStats.bestCombo || 0, run.bestCombo);
+      saveJson(STORAGE_KEYS.kStats, kStats);
+      updateDailyBadges();
+      this.updateHud();
+      sfx.bump();
+      try { if (navigator.vibrate) navigator.vibrate([20, 40, 20]); } catch (_) {}
+
+      const record = run.score > prevBest && run.score > 0;
+      const detail = `Tower ${height} high · ${run.perfects} perfect${run.perfects === 1 ? '' : 's'}`;
+      const label = daily ? `Stack Daily (${getTodayKey()})` : 'Stack Endless';
+      lastShareText = `${label} | ${run.score.toLocaleString()} points 🧱\n${detail} · best streak ×${run.bestCombo}`;
+      const id = this.requestId;
+      // Let the slab fall and the camera pull back to show the whole tower before the result appears.
+      setTimeout(() => {
+        if (id !== this.requestId) return;
+        this.showEnd(record ? 'New best!' : 'Missed!', run.score.toLocaleString(), detail, daily ? 'Play endless' : 'Play again');
+        if (activeGame !== 'stack') return;
+        lastVictoryGame = 'stack';
+        if (record) launchConfetti();
+        showVictoryModal({
+          game: 'stack',
+          daily,
+          title: record ? 'New best score!' : 'Tower complete',
+          sub: daily ? "Today's daily run is in the books" : 'Endless run over',
+          badge: detail,
+          time: run.score.toLocaleString(),
+          best: Math.max(prevBest, run.score).toLocaleString(),
+          streak: String(kStats.dailyStreak || 0),
+          labels: ['Score', daily ? 'Best daily' : 'Best']
+        });
+      }, 1500);
+    },
+
+    setPaused(state) {
+      if (this.won || this.dailyLocked) return;
+      this.paused = state;
+      $('kCanvas').classList.toggle('blurred', state);
+      $('kPauseOverlay').classList.toggle('show', state);
+      $('kPauseIcon').innerHTML = state
+        ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
+        : '<rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect>';
+    },
+
+    startNewGame(forcedSeed = null, isChallenge = false) {
+      this.requestId++;
+      this.setPaused(false);
+      closeAllModals();
+      $('kEndOverlay').classList.remove('show');
+
+      let seed;
+      if (this.mode === 'daily') {
+        seed = hashString(`li-stack-daily-${getTodayKey()}`);
+        this.isChallenge = false;
+        $('kModeSubtitle').textContent = 'Daily run';
+        $('kSeedTag').style.display = 'none';
+      } else {
+        seed = forcedSeed !== null ? forcedSeed : Math.floor(100000 + Math.random() * 900000);
+        this.isChallenge = Boolean(isChallenge);
+        $('kModeSubtitle').textContent = 'Endless';
+        $('kSeedTag').textContent = `#${seed}`;
+        $('kSeedTag').style.display = 'inline';
+      }
+      this.seed = seed;
+      $('kChallengeBadge').classList.toggle('show', this.isChallenge);
+
+      // Same seed: same colours and the same side for every slab, so daily scores and challenges are fair.
+      this.run = StackEngine.createRun(seed);
+      this.fx = [];
+      this.acc = 0;
+      this.won = false;
+      this.started = false;
+      this.elapsed = 0;
+      this.loading = false;
+      this.view = { k: 0.9, camY: 0 };
+
+      this.dailyLocked = this.mode === 'daily' && dailyDone('stack');
+      if (this.dailyLocked) {
+        this.run.cur = null;
+        this.showEnd("Today's run is done", (kStats.lastDailyScore || 0).toLocaleString(),
+          'A new daily tower arrives tomorrow. Endless mode is always open.', 'Play endless');
+      }
+      $('kTip').classList.toggle('hidden', this.dailyLocked);
+      this.updateHud();
+      this.resize();
+      if (!this.loopRunning) {
+        this.loopRunning = true;
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    },
+
+    loop(ts) {
+      const dt = this.lastTs ? Math.min(0.05, (ts - this.lastTs) / 1000) : 0;
+      this.lastTs = ts;
+      if (activeGame === 'stack' && this.run) {
+        this.tick(dt);
+        this.render();
+      }
+      requestAnimationFrame((t) => this.loop(t));
+    }
+  };
+
+  /* =========================================================
      PATCHES ENGINE (SHIKAKU-STYLE RECTANGLES, UNIQUE SOLUTIONS)
      ========================================================= */
   const PatchesEngine = (() => {
@@ -8191,7 +8749,7 @@
   function shareChallengeLink(game = activeGame) {
     const ctrl = ctrlFor(game);
     const url = buildChallengeUrl(game);
-    const label = game === 'drop' ? 'Drop (same piece order)' : `${capFirst(game)} ${ctrl.N}×${ctrl.N} (${capFirst(ctrl.activeDiff)})`;
+    const label = game === 'drop' ? 'Drop (same piece order)' : game === 'stack' ? 'Stack (same tower)' : `${capFirst(game)} ${ctrl.N}×${ctrl.N} (${capFirst(ctrl.activeDiff)})`;
     copyTextSafe(url);
     showToast(`Challenge link copied for ${label}!`);
 
@@ -8199,7 +8757,7 @@
       if (navigator.maxTouchPoints > 0 && navigator.share) {
         navigator.share({
           title: `LinkedIn Games Challenge — ${label}`,
-          text: game === 'drop' ? 'Can you beat my score with the exact same pieces?' : `Can you beat my time on this exact ${label} board?`,
+          text: isArcade(game) ? 'Can you beat my score with the exact same pieces?' : `Can you beat my time on this exact ${label} board?`,
           url
         }).catch(() => {});
       }
@@ -8221,7 +8779,7 @@
       if (game === 'zip' && (size < 5 || size > 8)) return null;
       if (game === 'sudoku' && size !== 6 && size !== 9) return null;
       if (game === 'rush' && size !== 6) return null;
-      if (game === 'drop' && size !== 1) return null;
+      if (isArcade(game) && size !== 1) return null;
       if (game === 'patches' && (size < 6 || size > 8)) return null;
       return { game, size, diff, seed };
     } catch (_) {
@@ -8239,7 +8797,7 @@
     setModeUI(game, 'practice');
     ctrl.practiceDiff = diff;
     document.querySelectorAll(`[data-${p}diff]`).forEach(b => b.classList.toggle('active', b.dataset[`${p}diff`] === diff));
-    if (game !== 'rush' && game !== 'drop') {
+    if (game !== 'rush' && !isArcade(game)) {
       ctrl.practiceSize = size;
       document.querySelectorAll(`[data-${p}size]`).forEach(b => b.classList.toggle('active', +b.dataset[`${p}size`] === size));
     }
@@ -8259,7 +8817,7 @@
     const btn = $('runSelfTestBtn');
     btn.disabled = true;
     btn.textContent = 'Running...';
-    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Zip, Sudoku, Rush, Patches &amp; Drop invariant checks...</div>';
+    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack invariant checks...</div>';
 
     setTimeout(() => {
       const rows = [];
@@ -8426,6 +8984,46 @@
         addRow('Drop Physics', false, err.message, 0);
       }
 
+      // 2e. Stack Engine
+      try {
+        const t0 = performance.now();
+        const SE = StackEngine;
+        // A bot that waits a random time, then drops when the block is roughly lined up (sometimes sloppily).
+        const play = (seed, botSeed, maxDrops) => {
+          const run = SE.createRun(seed), bot = mulberry32(botSeed);
+          const evs = [];
+          while (!run.over && evs.length < maxDrops) {
+            const tol = bot() < 0.3 ? 2 : 4 + bot() * 14;
+            let guard = 0;
+            for (let w = Math.floor(bot() * 60); w > 0; w--) SE.step(run);
+            while (Math.abs(run.cur[run.cur.axis] - run.tower[run.tower.length - 1][run.cur.axis]) > tol && guard++ < 4000) SE.step(run);
+            const top = run.tower[run.tower.length - 1], c = run.cur, sz = c.axis === 'x' ? 'w' : 'd';
+            const ev = SE.place(run);
+            evs.push(ev);
+            if (ev.type === 'cut') {
+              if (Math.abs(ev.kept + ev.cut - ev.before) > 1e-6) throw new Error('Slice lost or gained width');
+              const placed = run.tower[run.tower.length - 1];
+              const lo = Math.max(placed[c.axis] - placed[sz] / 2, top[c.axis] - top[sz] / 2), hi = Math.min(placed[c.axis] + placed[sz] / 2, top[c.axis] + top[sz] / 2);
+              if (Math.abs((hi - lo) - placed[sz]) > 1e-6) throw new Error('Kept part is not exactly the overlap');
+            }
+            if (ev.type === 'perfect' && run.tower[run.tower.length - 1][c.axis] !== top[c.axis]) throw new Error('Perfect did not snap into place');
+            for (const b of run.tower) if (!(b.w > 0 && b.d > 0 && b.w <= SE.BASE + 1e-9 && b.d <= SE.BASE + 1e-9)) throw new Error('Block size out of range');
+          }
+          return { run, evs };
+        };
+        const a = play(4242, 7, 160), b = play(4242, 7, 160);
+        if (a.run.score !== b.run.score || a.run.level !== b.run.level || a.run.hue !== b.run.hue) throw new Error('Same seed and timing gave a different tower');
+        if (!a.evs.some(e => e.type === 'perfect') || !a.evs.some(e => e.type === 'cut')) throw new Error('Bot never hit both a perfect and a cut');
+        // Dropping far off the tower is a miss and ends the run.
+        const m = SE.createRun(99);
+        while (Math.abs(m.cur[m.cur.axis]) < SE.BASE + 5) SE.step(m);
+        if (SE.place(m).type !== 'miss' || !m.over || SE.place(m) !== null) throw new Error('A full miss did not end the run');
+        if (!(SE.speedFor(500) <= 340 && SE.speedFor(10) > SE.speedFor(0))) throw new Error('Speed ramp out of range');
+        addRow('Stack Engine', true, `Slices conserve width, perfects snap, misses end the run, deterministic (${a.run.level} blocks, ${a.run.perfects} perfect)`, Math.round(performance.now() - t0));
+      } catch (err) {
+        addRow('Stack Engine', false, err.message, 0);
+      }
+
       // 3. Gameplay Invariants
       const savedQ = { N: Q.N, reg: Q.reg };
       try {
@@ -8474,6 +9072,7 @@
     circle.classList.toggle('rush-circle', game === 'rush');
     circle.classList.toggle('drop-circle', game === 'drop');
     circle.classList.toggle('patches-circle', game === 'patches');
+    circle.classList.toggle('stack-circle', game === 'stack');
     lastVictoryDaily = daily;
     // After a daily, offer the next unsolved daily so you can run through today's set without hunting for it.
     const order = GAME_IDS.slice(GAME_IDS.indexOf(game) + 1).concat(GAME_IDS.slice(0, GAME_IDS.indexOf(game)));
@@ -8481,12 +9080,12 @@
     const nextBtn = $('nextDailyBtn');
     nextBtn.hidden = !nextDaily;
     nextBtn.dataset.game = nextDaily || '';
-    nextBtn.textContent = nextDaily ? `Next: ${GAME_INFO[nextDaily].name} daily${nextDaily === 'drop' ? ' run' : ''} →` : '';
+    nextBtn.textContent = nextDaily ? `Next: ${GAME_INFO[nextDaily].name} daily${isArcade(nextDaily) ? ' run' : ''} →` : '';
     $('nextPuzzleBtn').className = nextDaily ? 'action-btn full-row' : 'primary-pill-btn full-row';
-    $('nextPuzzleBtn').textContent = game === 'drop'
+    $('nextPuzzleBtn').textContent = isArcade(game)
       ? (daily ? 'Play endless' : 'Play again')
       : daily ? `Practice ${GAME_INFO[game].name}` : 'Next Puzzle';
-    circle.innerHTML = game === 'rush' ? GAME_ICONS.rush : game === 'drop' ? GAME_ICONS.drop : game === 'patches' ? GAME_ICONS.patches : game === 'sudoku'
+    circle.innerHTML = game === 'rush' ? GAME_ICONS.rush : game === 'drop' ? GAME_ICONS.drop : game === 'stack' ? GAME_ICONS.stack : game === 'patches' ? GAME_ICONS.patches : game === 'sudoku'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>`
       : game === 'zip'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v6H5v6h14" stroke="#0A66C2"></path><circle cx="5" cy="6" r="2.7" fill="#191919"></circle><circle cx="19" cy="18" r="2.7" fill="#191919"></circle></svg>`
@@ -8509,8 +9108,18 @@
     $('statsTabRush').classList.toggle('active', statsTab === 'rush');
     $('statsTabDrop').classList.toggle('active', statsTab === 'drop');
     $('statsTabPatches').classList.toggle('active', statsTab === 'patches');
+    $('statsTabStack').classList.toggle('active', statsTab === 'stack');
+    // The game tabs scroll sideways on phones: keep the selected one in view (after the modal is laid out).
+    requestAnimationFrame(() => {
+      const tabEl = document.querySelector('#statsModal .seg-btn.active');
+      const strip = tabEl && tabEl.parentElement;
+      if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+      // offset-based, so the modal's open animation (a transform) doesn't skew the maths
+      const l = (tabEl.offsetParent === strip ? 0 : -strip.offsetLeft) + tabEl.offsetLeft;
+      strip.scrollLeft = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, l - (strip.clientWidth - tabEl.offsetWidth) / 2));
+    });
     const st = statsFor(statsTab);
-    const arcade = statsTab === 'drop';
+    const arcade = isArcade(statsTab);
     $('statSolvedLbl').textContent = arcade ? 'Runs' : 'Solved';
     $('statDailyLbl').textContent = arcade ? "Today's daily run" : "Today's Daily";
     $('statBestHead').textContent = arcade ? 'Best Scores' : 'Best Times';
@@ -8534,8 +9143,12 @@
       const rows = [
         ['Best daily run', (st.bestDailyScore || 0) ? st.bestDailyScore.toLocaleString() : '—'],
         ['Best endless run', (st.bestScore || 0) ? st.bestScore.toLocaleString() : '—'],
+      ].concat(statsTab === 'stack' ? [
+        ['Tallest tower', st.bestHeight ? String(st.bestHeight) : '—'],
+        ['Longest perfect streak', st.bestCombo ? `×${st.bestCombo}` : '—']
+      ] : [
         ['Biggest piece', st.solved ? String(DropEngine.TIERS[st.bestTier || 0].value) : '—']
-      ];
+      ]);
       $('bestTimesList').innerHTML = rows.map(([a, b]) => `<div class="best-row"><span>${a}</span><span>${b}</span></div>`).join('');
       return;
     }
@@ -8550,7 +9163,7 @@
     if (activeGame === 'home' || !GAME_INFO[activeGame]) {
       $('helpTitle').textContent = 'How it works';
       $('helpBody').innerHTML = `
-        <div class="rule-item"><span class="rule-num">1</span><div>Every game has <strong>one Daily</strong>, the same for everyone today. Finish it to keep your <strong>streak</strong>; the green check shows it's done. Drop's daily is one scored run.</div></div>
+        <div class="rule-item"><span class="rule-num">1</span><div>Every game has <strong>one Daily</strong>, the same for everyone today. Finish it to keep your <strong>streak</strong>; the green check shows it's done. Drop's and Stack's dailies are one scored run each.</div></div>
         <div class="rule-item"><span class="rule-num">2</span><div><strong>Practice</strong> gives unlimited puzzles in Easy, Medium, Hard and Expert. Share any board with <strong>Challenge</strong> to race a friend on the exact same puzzle.</div></div>
         <div class="rule-item"><span class="rule-num">3</span><div>Switch games with the tabs (at the bottom on phones). Your progress in each game is kept while you switch, and the clock only runs on the game you're looking at. Back returns to the previous screen.</div></div>
         <div class="rule-item"><span class="rule-num">4</span><div>Inside a game, the <strong>?</strong> button explains its rules.</div></div>
@@ -8562,6 +9175,14 @@
         <div class="rule-item"><span class="rule-num">2</span><div>A clue's <strong>number</strong> is its patch's area in cells. Its <strong>outline</strong> is the patch's shape: <strong>square</strong>, <strong>wide</strong> (wider than tall), <strong>tall</strong> (taller than wide), or a dashed circle for <strong>any</strong> rectangle. A clue with no number can be any size of that shape.</div></div>
         <div class="rule-item"><span class="rule-num">3</span><div><strong>Drag</strong> across cells to draw a patch (it replaces any patches it overlaps); <strong>tap</strong> a patch to remove it. Patches that break a rule are striped red. Keyboard: arrows move, <strong>Enter</strong> marks the first and second corner, <strong>Delete</strong> removes, <strong>Z</strong> undo, <strong>H</strong> hint.</div></div>
         <div class="rule-item"><span class="rule-num">4</span><div>Every puzzle has exactly one solution. The Daily gets harder through the week, from an easy 6×6 on Monday to an expert 8×8 on Sunday.</div></div>
+      `;
+    } else if (activeGame === 'stack') {
+      $('helpTitle').textContent = 'How to play Stack';
+      $('helpBody').innerHTML = `
+        <div class="rule-item"><span class="rule-num">1</span><div>A block slides back and forth above the tower. <strong>Tap</strong> (or press <strong>Space</strong>) to drop it.</div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div>Whatever hangs over the edge is <strong>sliced off</strong> and falls, so the next block is smaller. Miss the tower completely and the run ends.</div></div>
+        <div class="rule-item"><span class="rule-num">3</span><div>Land it right on top for a <strong>Perfect</strong>: nothing is cut and it scores double. From the <strong>3rd Perfect in a row</strong>, the block grows back a little each time.</div></div>
+        <div class="rule-item"><span class="rule-num">4</span><div>The blocks speed up as the tower grows. The <strong>Daily run</strong> is the same tower for everyone, one try per day; <strong>Endless</strong> is unlimited, and Challenge sends a friend your exact tower.</div></div>
       `;
     } else if (activeGame === 'drop') {
       $('helpTitle').textContent = 'How to play Drop';
@@ -8620,6 +9241,7 @@
       b.setAttribute('aria-checked', String(on));
     });
     if (dropInitialized) D.render(); // the canvas draws its guide lines in theme colours
+    if (stackInitialized) K.render();
   }
 
   function applySettingsUI() {
@@ -8671,6 +9293,8 @@
   $('pPauseBtn').addEventListener('click', () => PT.setPaused(!PT.paused));
   $('pResumeBtn').addEventListener('click', () => PT.setPaused(false));
   $('dResumeBtn').addEventListener('click', () => D.setPaused(false));
+  $('kPauseBtn').addEventListener('click', () => K.setPaused(!K.paused));
+  $('kResumeBtn').addEventListener('click', () => K.setPaused(false));
   $('rResumeBtn').addEventListener('click', () => R.setPaused(false));
 
   $('globalSoundBtn').addEventListener('click', () => {
@@ -8686,6 +9310,7 @@
   $('statsTabRush').addEventListener('click', () => { statsTab = 'rush'; renderStatsModal(); });
   $('statsTabDrop').addEventListener('click', () => { statsTab = 'drop'; renderStatsModal(); });
   $('statsTabPatches').addEventListener('click', () => { statsTab = 'patches'; renderStatsModal(); });
+  $('statsTabStack').addEventListener('click', () => { statsTab = 'stack'; renderStatsModal(); });
 
   $('globalHelpBtn').addEventListener('click', openHelpModal);
   $('globalSettingsBtn').addEventListener('click', () => { applySettingsUI(); openModal('settingsModal'); });
@@ -8729,6 +9354,8 @@
     saveJson(STORAGE_KEYS.pStats, pStats);
     dStats = { ...defaultStats(), bestScore: 0, bestDailyScore: 0, lastDailyScore: 0, bestTier: 0 };
     saveJson(STORAGE_KEYS.dStats, dStats);
+    kStats = defaultStackStats();
+    saveJson(STORAGE_KEYS.kStats, kStats);
     saveJson(STORAGE_KEYS.sStats, sStats);
     saveJson(STORAGE_KEYS.rStats, rStats);
     saveJson(STORAGE_KEYS.qStats, qStats);
@@ -8848,6 +9475,7 @@
     if (rushInitialized && activeGame === 'rush') R.sizeCell();
     if (dropInitialized && activeGame === 'drop') D.resize();
     if (patchesInitialized && activeGame === 'patches') PT.sizeCell();
+    if (stackInitialized && activeGame === 'stack') K.resize();
   });
 
   // Sudoku Controls
@@ -9144,6 +9772,18 @@
   });
   $('dCanvas').addEventListener('pointercancel', () => { D.aiming = false; });
 
+  // Stack Controls: tap / click anywhere on the tower to drop the block.
+  $('kNewBtn').addEventListener('click', () => K.startNewGame());
+  $('kEndBtn').addEventListener('click', () => {
+    if (K.mode === 'daily') changeMode('stack', 'practice');
+    else K.startNewGame();
+  });
+  $('kCanvas').addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    K.tap();
+  });
+
   // Keyboard Support
   window.addEventListener('keydown', (e) => {
     if (document.querySelector('.modal-backdrop.show')) {
@@ -9231,6 +9871,13 @@
         e.preventDefault(); D.drop();
       } else if (k === 'p') {
         e.preventDefault(); D.setPaused(true);
+      }
+    } else if (activeGame === 'stack' && stackInitialized && K.canPlay()) {
+      if (k === ' ' || k === 'enter' || k === 'arrowdown' || k === 's') {
+        if (e.repeat) return;
+        e.preventDefault(); K.tap();
+      } else if (k === 'p') {
+        e.preventDefault(); K.setPaused(true);
       }
     } else if (activeGame === 'rush' && rushInitialized && !R.won && !R.paused && !R.loading) {
       const dir = { arrowup: [-1, 0], w: [-1, 0], arrowdown: [1, 0], s: [1, 0], arrowleft: [0, -1], a: [0, -1], arrowright: [0, 1], d: [0, 1] }[k];
