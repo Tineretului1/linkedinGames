@@ -7,6 +7,7 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 | Game | Goal | Boards |
 |------|------|--------|
 | **Queens** | One crown in every row, column and colour region; crowns never touch. | 6×6 – 10×10 |
+| **Nonogram** | Fill cells from the row and column number clues to reveal a hidden pixel-art picture. | 5×5 – 15×15 |
 | **Zip** | Draw one path through every cell, visiting the numbers in order. | 5×5 – 8×8 |
 | **Sudoku** | Every digit once per row, column and box. | 6×6 Mini, 9×9 Classic |
 | **Rush** | Slide the cars and trucks along their lanes and drive the red car out of the exit. | 6×6 |
@@ -15,6 +16,13 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 | **Stack** (arcade) | Tap to drop a sliding block onto the tower; whatever overhangs is sliced off. Land it perfectly to keep it whole. | — |
 
 Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
+
+## Nonogram
+
+- Each number is a block of filled cells in that row or column, in order, with at least one empty cell between blocks. Pick **Fill** or **Cross**, then tap or drag along a row or column (the drag locks to the first direction you move). Right-click crosses on desktop. A clue fades when its line is right; with auto-check on, wrong cells turn red.
+- Easy is 5×5, Medium 10×10 with a hidden picture, Hard 10×10 mystery sprites, Expert 15×15. The daily goes from Easy on Monday to Expert at the weekend.
+- Pictures are hand-drawn pixel art (29 of them, in colour); sprites are random mirrored shapes smoothed into blobs. Every board is kept only if line logic alone solves it, which also proves it has exactly one answer. Solving reveals the picture in colour.
+- **Hint** first flags a wrong cell, then shows the line where the clue forces the most cells and which ones.
 
 ## Patches
 
@@ -48,8 +56,8 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 
 ## Navigation
 
-- **Home** shows today's five puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
-- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the five puzzles, and **Arcade**, a hub for Drop and Stack (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
+- **Home** shows today's six puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
+- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the six puzzles, and **Arcade**, a hub for Drop and Stack (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
 - Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
