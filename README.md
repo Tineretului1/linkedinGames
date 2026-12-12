@@ -7,6 +7,7 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 | Game | Goal | Boards |
 |------|------|--------|
 | **Queens** | One crown in every row, column and colour region; crowns never touch. | 6×6 – 10×10 |
+| **Stars** | Star Battle: two stars in every row, column and colour region; stars never touch. | 8×8 – 10×10 |
 | **Zip** | Draw one path through every cell, visiting the numbers in order. | 5×5 – 8×8 |
 | **Sudoku** | Every digit once per row, column and box. | 6×6 Mini, 9×9 Classic |
 | **Rush** | Slide the cars and trucks along their lanes and drive the red car out of the exit. | 6×6 |
@@ -15,6 +16,13 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 | **Stack** (arcade) | Tap to drop a sliding block onto the tower; whatever overhangs is sliced off. Land it perfectly to keep it whole. | — |
 
 Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
+
+## Stars
+
+- Star Battle with **two stars** per row, column and colour region; stars never touch, not even diagonally. Same controls as Queens: tap cycles empty → × → ★, drag paints ×, and Auto-X (Settings) crosses out cells next to a star or in a full unit.
+- Difficulty sets the board: Easy 8×8, Medium 9×9, Hard and Expert 10×10. The daily goes from Easy on Monday to Expert at the weekend.
+- Every puzzle has exactly one solution and can be finished by logic. The generator places a valid star layout, grows one region around each pair of stars, then reshapes regions until no other solution exists, and grades the board by the hardest step a logical solver needs: Basics, Pair squeeze, Blocking, Pigeonhole, Contradiction.
+- **Hint** shows that next step with highlighted cells; contradictions come with a step-by-step proof, and wrong stars or crosses are flagged first.
 
 ## Patches
 
@@ -48,8 +56,8 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 
 ## Navigation
 
-- **Home** shows today's five puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
-- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the five puzzles, and **Arcade**, a hub for Drop and Stack (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
+- **Home** shows today's six puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
+- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the six puzzles, and **Arcade**, a hub for Drop and Stack (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
 - Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
