@@ -48,8 +48,8 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 
 ## Navigation
 
-- **Home** shows today's seven dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
-- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens). Each game keeps its progress while you switch, and only the visible game's clock runs.
+- **Home** shows today's five puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
+- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the five puzzles, and **Arcade**, a hub for Drop and Stack (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
 - Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
