@@ -6807,8 +6807,10 @@
     const G = 1500;              // gravity, px/s²
     const STEP = 1 / 240;        // fixed physics step
     const ITER = 4;              // constraint passes per step
-    const MAX_DISP = 14;         // per-step speed cap, keeps merges and big drops from exploding
-    const GROW = 7;              // a merged piece grows to full size in ~1/7 s
+    const MAX_DISP = 6;          // per-step speed cap (~1440 px/s), more than a fall from the top ever needs
+    const MAX_UP = 1.6;          // per-step cap on upward speed (~380 px/s): nothing in a jar should ever fly up
+    const KEEP_BOUNCE = 0.08;    // share of a push-apart that may survive as bounce (contacts are nearly inelastic)
+    const GROW = 5;              // a merged piece grows to full size in ~1/5 s, nudging neighbours gently
     const MAX_TIER = 10;         // 2048
 
     const TIERS = [
@@ -6857,6 +6859,8 @@
       world.time += STEP;
 
       // Integrate (Verlet): velocity is implied by the last displacement.
+      if (!world.sx || world.sx.length < n) { world.sx = new Float64Array(n * 2 + 16); world.sy = new Float64Array(n * 2 + 16); }
+      const sx = world.sx, sy = world.sy;
       for (let i = 0; i < n; i++) {
         const p = ps[i];
         let vx = (p.x - p.px) * 0.999;
@@ -6867,6 +6871,7 @@
         p.x += vx;
         p.y += vy + G * STEP * STEP;
         if (p.r < p.R) p.r = Math.min(p.R, p.r + p.R * GROW * STEP);
+        sx[i] = p.x; sy[i] = p.y;
       }
 
       const merges = [];
@@ -6902,10 +6907,31 @@
           if (p.y > H - p.r) p.y = H - p.r;
         }
       }
-      // Floor friction, once per step: pieces resting on the bottom slow their sliding.
+      // Contacts are (almost) inelastic. Separating overlapping pieces moves them, and in plain Verlet that
+      // move becomes velocity: a piece squeezed by a merge or a heavy drop gets launched. So the part of each
+      // piece's correction that would leave it moving outward is removed; corrections can stop motion and
+      // reposition pieces, but never throw them.
       for (let i = 0; i < n; i++) {
         const p = ps[i];
-        if (!p.dead && p.y >= H - p.r - 0.01) p.px = p.x - (p.x - p.px) * 0.92;
+        if (p.dead) continue;
+        const cx = p.x - sx[i], cy = p.y - sy[i];
+        const c2 = cx * cx + cy * cy;
+        if (c2 < 1e-12) continue;
+        const cl = Math.sqrt(c2), nx = cx / cl, ny = cy / cl;
+        const vn = (p.x - p.px) * nx + (p.y - p.py) * ny; // velocity along the push direction
+        if (vn > 0) {
+          const drop = vn - Math.min(vn * KEEP_BOUNCE, 0.25);
+          p.px += nx * drop;
+          p.py += ny * drop;
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        const p = ps[i];
+        if (p.dead) continue;
+        // Floor friction: pieces resting on the bottom slow their sliding.
+        if (p.y >= H - p.r - 0.01) p.px = p.x - (p.x - p.px) * 0.92;
+        // Safety net: never let anything rise fast.
+        if (p.py - p.y > MAX_UP) p.py = p.y + MAX_UP;
       }
 
       if (!merges.length) return merges;
@@ -6918,19 +6944,24 @@
         }
         const t = a.tier + 1;
         const p = addPiece(world, t, clampX(t, mx), Math.min(my, H - TIERS[t].r), true);
-        // keep half of the pair's momentum so merges feel lively but never violent
-        p.px = p.x - ((a.x - a.px) + (b.x - b.px)) / 4;
-        p.py = p.y - ((a.y - a.py) + (b.y - b.py)) / 4;
+        // a merged piece starts at rest: inheriting momentum is what made merges fling things
+        p.px = p.x;
+        p.py = p.y;
         events.push({ tier: t, x: p.x, y: p.y, points: TIERS[t].value });
       }
       world.pieces = ps.filter(p => !p.dead);
       return events;
     }
 
-    // Highest point (smallest y) reached by a piece older than minAge seconds, or Infinity.
+    // Highest point (smallest y) of a piece that is older than minAge seconds and nearly still, or Infinity.
+    // Pieces still falling or rolling over the line don't count, so only a genuinely full jar ends the run.
     function settledTop(world, minAge) {
       let top = Infinity;
-      for (const p of world.pieces) if (world.time - p.born >= minAge) top = Math.min(top, p.y - p.r);
+      for (const p of world.pieces) {
+        if (world.time - p.born < minAge) continue;
+        if (Math.abs(p.x - p.px) + Math.abs(p.y - p.py) > 1) continue; // moving faster than ~240 px/s
+        top = Math.min(top, p.y - p.r);
+      }
       return top;
     }
 
@@ -7492,12 +7523,14 @@
           for (let st = 0; st < 120; st++) {
             for (const e of DropEngine.step(w)) { merges++; points += e.points; }
             for (const p of w.pieces) {
+              const up = (p.py - p.y) / DropEngine.STEP;
+              if (w.time - p.born > 0.4 && up > 400) throw new Error(`A settled piece was launched upward at ${Math.round(up)} px/s`);
               if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) throw new Error('NaN position');
               if (p.x < p.r - 0.5 || p.x > DropEngine.W - p.r + 0.5 || p.y > DropEngine.H - p.r + 0.5) throw new Error('Piece left the jar');
             }
           }
         }
-        for (let st = 0; st < 960; st++) DropEngine.step(w); // let it settle
+        for (let st = 0; st < 2400; st++) DropEngine.step(w); // let it settle (wedged pieces can take a few seconds to slip into place)
         let jitter = 0, overlap = 0;
         for (const p of w.pieces) jitter = Math.max(jitter, Math.hypot(p.x - p.px, p.y - p.py));
         for (let i = 0; i < w.pieces.length; i++) for (let j = i + 1; j < w.pieces.length; j++) {
@@ -7508,7 +7541,7 @@
         if (!merges || !points) throw new Error('No merges happened');
         if (jitter > 0.05) throw new Error(`Pile never settles (${jitter.toFixed(3)} px/step)`);
         if (overlap > 2) throw new Error(`Pieces overlap by ${overlap.toFixed(1)} px`);
-        addRow('Drop Physics', true, `Bounds, no NaN, ${merges} merges, settles still (max overlap ${overlap.toFixed(2)} px)`, Math.round(performance.now() - t0));
+        addRow('Drop Physics', true, `No launches, bounds, no NaN, ${merges} merges, settles still (max overlap ${overlap.toFixed(2)} px)`, Math.round(performance.now() - t0));
       } catch (err) {
         addRow('Drop Physics', false, err.message, 0);
       }
