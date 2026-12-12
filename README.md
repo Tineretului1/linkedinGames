@@ -10,9 +10,18 @@ LinkedIn-style daily puzzles plus an arcade game in a single offline-capable web
 | **Zip** | Draw one path through every cell, visiting the numbers in order. | 5×5 – 8×8 |
 | **Sudoku** | Every digit once per row, column and box. | 6×6 Mini, 9×9 Classic |
 | **Rush** | Slide the cars and trucks along their lanes and drive the red car out of the exit. | 6×6 |
+| **Patches** | Split the grid into rectangles, each containing exactly one clue. A clue gives the area and the shape (square, wide, tall or any). | 6×6 – 8×8 |
 | **Drop** (arcade) | Drop numbered balls into a jar; two equal numbers merge into the next one up. Chase 2048 before the jar overflows. | — |
 
 Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
+
+## Patches
+
+- Shikaku-style rectangles, like LinkedIn's Patches. A clue's number is the patch's area; its outline is the shape: square, wide, tall, or a dashed circle for any rectangle. A clue with no number can be any size of its shape.
+- Every puzzle has exactly one solution (checked by a full backtracking solver). Harder levels turn more clues into "any shape" and hide some sizes.
+- The Daily climbs through the week: easy 6×6 on Monday up to expert 8×8 on Sunday.
+- Hint first flags a patch that can't stay (and says why), otherwise shows the clue with the fewest possible rectangles.
+- Controls: drag to draw (it replaces overlapped patches), tap a patch to remove it. Keyboard: arrows, `Enter` for each corner, `Delete`, `Z` undo, `H` hint.
 
 ## Drop
 
@@ -31,9 +40,9 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 
 ## Navigation
 
-- **Home** shows today's five dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
+- **Home** shows today's six dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
 - Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens). Each game keeps its progress while you switch, and only the visible game's clock runs.
-- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#drop`), so the browser and phone Back buttons work and screens can be bookmarked.
+- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
 ## Themes
