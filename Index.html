@@ -76,7 +76,15 @@
     padding-bottom: 40px;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;   /* no iOS long-press callout on boards and pieces */
+    -webkit-tap-highlight-color: transparent;
   }
+
+  /* iPhone/iPad: two quick taps (keypad, Undo, Hint, cells…) must not zoom the page.
+     'manipulation' keeps pinch-zoom and scrolling but turns off double-tap-to-zoom (and the tap delay).
+     Specificity is zero, so boards that set touch-action: none for dragging keep it. */
+  :where(html, body, *) { touch-action: manipulation; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   #confettiCanvas {
     position: fixed;
