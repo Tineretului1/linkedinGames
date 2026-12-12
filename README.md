@@ -1,6 +1,6 @@
 # linkedinGames
 
-LinkedIn-style daily puzzles plus an arcade game in a single offline-capable web app (PWA), deployed to GitHub Pages. Light and dark themes.
+LinkedIn-style daily puzzles plus two arcade games in a single offline-capable web app (PWA), deployed to GitHub Pages. Light and dark themes.
 
 ## Games
 
@@ -12,6 +12,7 @@ LinkedIn-style daily puzzles plus an arcade game in a single offline-capable web
 | **Rush** | Slide the cars and trucks along their lanes and drive the red car out of the exit. | 6×6 |
 | **Patches** | Split the grid into rectangles, each containing exactly one clue. A clue gives the area and the shape (square, wide, tall or any). | 6×6 – 8×8 |
 | **Drop** (arcade) | Drop numbered balls into a jar; two equal numbers merge into the next one up. Chase 2048 before the jar overflows. | — |
+| **Stack** (arcade) | Tap to drop a sliding block onto the tower; whatever overhangs is sliced off. Land it perfectly to keep it whole. | — |
 
 Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
 
@@ -30,6 +31,13 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 - **Daily run**: the same piece order for everyone, one run per day, so daily scores are comparable. **Endless**: unlimited runs; Challenge shares your exact piece order.
 - Controls: move/drag to aim, release or tap to drop (a tap during the short cooldown is queued, not lost). Keyboard: `←` `→` aim (Shift = bigger steps), `Space` drop, `P` pause.
 
+## Stack
+
+- Isometric tower: a block sweeps back and forth above the top, alternating between the two axes. Tap (or `Space`) to drop it; the overhang is cut off and falls, so the next block is the size of the overlap. Missing the tower entirely ends the run.
+- **Perfect**: landing within 3 units of the block below snaps it into place and scores 2 instead of 1. From the 3rd perfect in a row the block grows back a little each time.
+- The blocks speed up as the tower grows. The seed fixes the colours and the side every block starts from, so the **Daily run** (one per day) and Challenge links give everyone the same tower.
+- When a run ends the camera pulls back to show the whole tower.
+
 ## Rush
 
 - **Par** is the exact minimum number of moves, computed with a breadth-first search over every reachable position.
@@ -40,9 +48,9 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 
 ## Navigation
 
-- **Home** shows today's six dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
+- **Home** shows today's seven dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
 - Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens). Each game keeps its progress while you switch, and only the visible game's clock runs.
-- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`), so the browser and phone Back buttons work and screens can be bookmarked.
+- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
 ## Themes
