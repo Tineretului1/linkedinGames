@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LinkedIn Games Hub — Queens, Stars, Zip, Sudoku, Rush, Patches, Drop &amp; Stack</title>
+<title>LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack</title>
 
 <!-- PWA & Mobile App Meta -->
 <link rel="manifest" href="./manifest.json">
@@ -16,11 +16,11 @@
 <meta name="apple-mobile-web-app-title" content="LinkedIn Games">
 
 <!-- Open Graph & Social Preview -->
-<meta property="og:title" content="LinkedIn Games Hub — Queens, Stars, Zip, Sudoku, Rush, Patches, Drop &amp; Stack">
+<meta property="og:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack">
 <meta property="og:description" content="Play daily and practice Queens, Zip, Sudoku, Rush and Patches puzzles plus the Drop and Stack arcade games with 60fps liquid ribbons, causal explanations, and shareable challenge links.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LinkedIn Games Hub — Queens, Stars, Zip, Sudoku, Rush, Patches, Drop &amp; Stack">
+<meta name="twitter:title" content="LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack">
 <meta name="twitter:description" content="Daily &amp; Practice Queens, Zip, Sudoku, Rush and Patches puzzles plus the Drop and Stack arcade games. Race friends on identical seeded boards.">
 
 <script>
@@ -1534,15 +1534,6 @@
   .home-chip.arcade { background: #FFF6E5; color: var(--li-amber); }
 
   /* =========================================================
-     STARS (STAR BATTLE)
-     ========================================================= */
-  .stars-badge { background: #FFF6D6; border: 1px solid #F1D98A; }
-  .victory-circle.stars-circle { background: #FFF6D6; border: 2px solid #D9A400; }
-  .q-cell .b-star { width: 70%; height: 70%; }
-  .q-cell.q-bad-crown .b-star path { fill: #D11124; }
-  .stars-legend { font-size: 12.5px; color: var(--muted); }
-
-  /* =========================================================
      STACK (ARCADE: TAP TO STACK)
      ========================================================= */
   .stack-badge { background: #F3EEFF; border: 1px solid #D5C7F3; }
@@ -1840,12 +1831,6 @@
     }
     .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   }
-  /* 8 tabs on the narrowest phones: tighter labels so nothing is clipped */
-  @media (max-width: 374px) {
-    .hub-switcher { padding-left: 2px; padding-right: 2px; gap: 0; }
-    .hub-tab { font-size: 9.5px; letter-spacing: -0.2px; padding-left: 0; padding-right: 0; min-width: 0; }
-    .hub-tab .tab-ico-pill { width: 36px; }
-  }
   @media (min-width: 1001px) {
     .hub-tab .tab-ico-pill { display: inline-flex; }
     .hub-tab-arcade { margin-left: 9px; }
@@ -1997,10 +1982,6 @@
   :root[data-theme="dark"] .rh-lane { background: rgba(255, 90, 95, 0.08); }
   :root[data-theme="dark"] .rh-chevrons { color: rgba(255, 90, 95, 0.4); }
 
-  /* Stars */
-  :root[data-theme="dark"] .stars-badge,
-  :root[data-theme="dark"] .victory-circle.stars-circle { background: #3A3216; border-color: #6B5A1E; }
-
   /* Stack */
   :root[data-theme="dark"] .stack-badge,
   :root[data-theme="dark"] .victory-circle.stack-circle { background: var(--li-purple-soft); border-color: #4E3F7A; }
@@ -2041,12 +2022,6 @@
         </svg></span>
         <span>Queens</span>
         <svg class="hub-tab-check" id="navQueensCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-      </button>
-
-      <button class="hub-tab" id="navStars" role="tab" aria-selected="false" data-nav="stars">
-        <span class="tab-ico-pill"><svg class="tab-ico" viewBox="0 0 24 24"><path d="M8 3.2l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11.4l-3.2 1.7.6-3.6L2.8 7l3.6-.5z" fill="#F5B301" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 10.4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L16 18.6l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#F5B301" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
-        <span>Stars</span>
-        <svg class="hub-tab-check" id="navStarsCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
 
       <button class="hub-tab" id="navZip" role="tab" aria-selected="false" data-nav="zip">
@@ -2294,126 +2269,6 @@
     <div class="hint-actions">
       <button class="hint-btn-dismiss" id="qHintClose">Dismiss</button>
       <button class="hint-btn-apply" id="qHintApply">Apply Step</button>
-    </div>
-  </div>
-</main>
-
-<!-- =========================================================
-     PANEL 1b: STARS (STAR BATTLE, 8x8 to 10x10, TWO STARS)
-     ========================================================= -->
-<main class="game-card game-panel hidden" id="starsPanel">
-  <header class="header">
-    <div class="brand">
-      <div class="logo-badge stars-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3.2l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11.4l-3.2 1.7.6-3.6L2.8 7l3.6-.5z" fill="#F5B301" stroke="#191919" stroke-width="1.1" stroke-linejoin="round"/><path d="M16 10.4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L16 18.6l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#F5B301" stroke="#191919" stroke-width="1.1" stroke-linejoin="round"/></svg></div>
-      <div class="title-group">
-        <h1 class="title">Stars</h1>
-        <div class="mode-sub-row">
-          <span class="mode-pill" id="bModeSubtitle">Practice 9×9</span>
-          <span class="seed-tag" id="bSeedTag">#000000</span>
-          <span class="challenge-badge" id="bChallengeBadge">Challenge</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="header-right">
-      <button class="icon-btn" id="bPauseBtn" title="Pause Stars" aria-label="Pause Stars">
-        <svg id="bPauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg>
-      </button>
-      <div class="timer-pill" aria-label="Stars elapsed time">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
-        <span id="bTimerText">0:00</span>
-      </div>
-    </div>
-  </header>
-
-  <div class="controls-stack">
-    <div class="mode-bar">
-      <div class="segmented" role="tablist" aria-label="Stars mode">
-        <button class="seg-btn" id="bDailyTab" role="tab" aria-selected="false">
-          Daily
-          <svg class="daily-check" id="bDailyCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        </button>
-        <button class="seg-btn active" id="bPracticeTab" role="tab" aria-selected="true">Practice</button>
-      </div>
-
-      <div class="pill-group" id="bDiffGroup" aria-label="Stars difficulty">
-        <button class="diff-pill" data-bdiff="easy" data-diff="easy">Easy</button>
-        <button class="diff-pill active" data-bdiff="medium" data-diff="medium">Medium</button>
-        <button class="diff-pill" data-bdiff="hard" data-diff="hard">Hard</button>
-        <button class="diff-pill" data-bdiff="expert" data-diff="expert">Expert</button>
-      </div>
-    </div>
-
-    <div class="practice-row" id="bPracticeRow">
-      <span class="stars-legend">Easy 8×8 · Medium 9×9 · Hard &amp; Expert 10×10</span>
-      <button class="new-btn" id="bNewBtn">New</button>
-    </div>
-  </div>
-
-  <div class="rating-bar">
-    <div class="rating-pill">
-      <span class="rating-dot medium" id="bRatingDot"></span>
-      <span id="bRatingText">Medium</span>
-    </div>
-  </div>
-
-  <div class="conflict-slot" id="bConflictSlot" aria-live="polite"></div>
-
-  <div class="q-coord-shell">
-    <div class="q-col-headers" id="bColHeaders" aria-hidden="true"></div>
-    <div class="q-row-headers" id="bRowHeaders" aria-hidden="true"></div>
-    <div class="board-wrap">
-      <div class="q-board" id="bBoard" role="grid" aria-label="Stars puzzle board"></div>
-
-      <div class="board-overlay" id="bPauseOverlay">
-        <h2 class="overlay-title">Game paused</h2>
-        <p class="overlay-sub">Take a breather, your clock is stopped.</p>
-        <button class="primary-pill-btn" id="bResumeBtn">Resume</button>
-      </div>
-
-      <div class="board-overlay start-overlay" id="bStartOverlay">
-        <div class="start-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3.2l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11.4l-3.2 1.7.6-3.6L2.8 7l3.6-.5z" fill="#F5B301" stroke="#191919" stroke-width="1.1" stroke-linejoin="round"/><path d="M16 10.4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L16 18.6l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#F5B301" stroke="#191919" stroke-width="1.1" stroke-linejoin="round"/></svg></div>
-        <h2 class="overlay-title">Two stars each</h2>
-        <p class="overlay-sub">2 stars in every row, column and region. Stars never touch.</p>
-        <button class="primary-pill-btn" id="bStartBtn">Start game</button>
-      </div>
-
-      <div class="board-overlay" id="bLoadingOverlay">
-        <div class="spinner"></div>
-        <p class="overlay-sub" id="bLoadingText" style="margin:0;font-weight:600;">Crafting Stars puzzle...</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="action-bar">
-    <button class="action-btn" id="bUndoBtn" disabled>Undo</button>
-    <button class="action-btn" id="bClearBtn">Clear</button>
-    <button class="action-btn" id="bHintBtn">Hint</button>
-  </div>
-
-  <div class="hint-card" id="bHintCard" role="status" aria-live="polite">
-    <div class="hint-top">
-      <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>
-      <div class="hint-body-wrap">
-        <div class="hint-title" id="bHintTitle">Hint</div>
-        <div class="hint-rich" id="bHintRich"></div>
-        <div class="proof-stepper" id="bProofStepper">
-          <div class="proof-legend">
-            <span class="legend-chip"><span class="legend-dot" style="background:#6D28D9">?</span>Assume</span>
-            <span class="legend-chip"><span class="legend-dot" style="background:#D97706">1</span>Forced</span>
-            <span class="legend-chip"><span class="legend-dot" style="background:#DC2626">!</span>Dead end</span>
-          </div>
-          <div class="stepper-btns">
-            <button class="step-btn" id="bStepPrev">Prev</button>
-            <button class="step-btn" id="bStepNext">Next</button>
-            <button class="step-btn active" id="bStepAll">Show All</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="hint-actions">
-      <button class="hint-btn-dismiss" id="bHintClose">Dismiss</button>
-      <button class="hint-btn-apply" id="bHintApply">Apply Step</button>
     </div>
   </div>
 </main>
@@ -3086,11 +2941,11 @@
       <button class="new-btn" id="settingsInstallBtn">Install</button>
     </div>
 
-    <div class="setting-section">Queens &amp; Stars</div>
+    <div class="setting-section">Queens</div>
     <div class="setting-row">
       <div>
         <div class="setting-label">Auto-place &times;'s</div>
-        <div class="setting-desc">Automatically mark cells that can't hold a crown or star</div>
+        <div class="setting-desc">Automatically mark cells that can't hold a crown</div>
       </div>
       <label class="switch"><input type="checkbox" id="optAutoX"><span class="slider"></span></label>
     </div>
@@ -3159,7 +3014,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div>
           <div class="setting-label">Engine Self-Test</div>
-          <div class="setting-desc">Verifies Queens, Stars, Zip, Sudoku, Rush, Patches, Drop physics, Stack &amp; gameplay invariants</div>
+          <div class="setting-desc">Verifies Queens, Zip, Sudoku, Rush, Patches, Drop physics, Stack &amp; gameplay invariants</div>
         </div>
         <button class="new-btn" id="runSelfTestBtn">Run Engine Self-Test</button>
       </div>
@@ -3181,7 +3036,6 @@
     <div class="stats-tab-strip" style="display:flex;justify-content:center;margin-bottom:12px;">
       <div class="segmented">
         <button class="seg-btn active" id="statsTabQueens">Queens</button>
-        <button class="seg-btn" id="statsTabStars">Stars</button>
         <button class="seg-btn" id="statsTabZip">Zip</button>
         <button class="seg-btn" id="statsTabSudoku">Sudoku</button>
         <button class="seg-btn" id="statsTabRush">Rush</button>
@@ -3311,8 +3165,7 @@
     rStats:   'li_hub_rush_stats_v1',
     dStats:   'li_hub_drop_stats_v1',
     pStats:   'li_hub_patches_stats_v1',
-    kStats:   'li_hub_stack_stats_v1',
-    bStats:   'li_hub_stars_stats_v1'
+    kStats:   'li_hub_stack_stats_v1'
   };
 
   function defaultStats() {
@@ -3353,7 +3206,6 @@
   let dStats = loadJson(STORAGE_KEYS.dStats, { ...defaultStats(), bestScore: 0, bestDailyScore: 0, lastDailyScore: 0, bestTier: 0 });
   const defaultStackStats = () => ({ ...defaultStats(), bestScore: 0, bestDailyScore: 0, lastDailyScore: 0, bestHeight: 0, bestCombo: 0 });
   let kStats = loadJson(STORAGE_KEYS.kStats, defaultStackStats());
-  let bStats = loadJson(STORAGE_KEYS.bStats, defaultStats());
 
   function getTodayKey() {
     const d = new Date();
@@ -4530,10 +4382,9 @@
   /* =========================================================
      5. HUB NAVIGATION (HOME + HASH ROUTER) & MASTER CLOCK
      ========================================================= */
-  const GAME_IDS = ['queens', 'stars', 'zip', 'sudoku', 'rush', 'patches', 'drop', 'stack'];
+  const GAME_IDS = ['queens', 'zip', 'sudoku', 'rush', 'patches', 'drop', 'stack'];
   const GAME_INFO = {
     queens: { name: 'Queens', prefix: 'q', panel: 'queensPanel', badge: 'queens-badge', desc: 'One crown in every row, column and colour region.' },
-    stars:  { name: 'Stars',  prefix: 'b', panel: 'starsPanel',  badge: 'stars-badge',  desc: 'Queens with two: 2 stars in every row, column and region, none touching.' },
     zip:    { name: 'Zip',    prefix: 'z', panel: 'zipPanel',    badge: 'zip-badge',    desc: 'Draw one path through every cell, in number order.' },
     sudoku: { name: 'Sudoku', prefix: 's', panel: 'sudokuPanel', badge: 'sudoku-badge', desc: 'Every digit once per row, column and box.' },
     rush:   { name: 'Rush',   prefix: 'r', panel: 'rushPanel',   badge: 'rush-badge',   desc: 'Slide the cars aside and drive the red one out.' },
@@ -4551,11 +4402,10 @@
     sudoku: '<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>',
     patches: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="10" height="7" rx="1.6" fill="#96BEFF" stroke="#1D2226" stroke-width="1.2"></rect><rect x="14.5" y="3" width="6.5" height="11" rx="1.6" fill="#FFC992" stroke="#1D2226" stroke-width="1.2"></rect><rect x="3" y="11.5" width="10" height="9.5" rx="1.6" fill="#B3DFA0" stroke="#1D2226" stroke-width="1.2"></rect><rect x="14.5" y="15.5" width="6.5" height="5.5" rx="1.6" fill="#BBA3E2" stroke="#1D2226" stroke-width="1.2"></rect></svg>',
     drop: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 6v12.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V6" stroke="#191919" stroke-width="2" stroke-linecap="round"></path><circle cx="9" cy="16.5" r="3" fill="#FFA552"></circle><circle cx="15.2" cy="16" r="3.5" fill="#E85D9A"></circle><circle cx="12" cy="9.5" r="2.6" fill="#9EC5FE"></circle><path d="M12 2.5v2.4" stroke="#191919" stroke-width="2" stroke-linecap="round"></path></svg>',
-    stars: '<svg viewBox="0 0 24 24"><path d="M8 3.2l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11.4l-3.2 1.7.6-3.6L2.8 7l3.6-.5z" fill="#F5B301" stroke="#191919" stroke-width="1.1" stroke-linejoin="round"/><path d="M16 10.4l1.6 3.3 3.6.5-2.6 2.5.6 3.6L16 18.6l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#F5B301" stroke="#191919" stroke-width="1.1" stroke-linejoin="round"/></svg>',
     stack: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="16" width="16" height="5" rx="1.4" fill="#96BEFF" stroke="#1D2226" stroke-width="1.1"></rect><rect x="6" y="10.2" width="14" height="5" rx="1.4" fill="#BBA3E2" stroke="#1D2226" stroke-width="1.1"></rect><rect x="4.5" y="4.4" width="12" height="5" rx="1.4" fill="#E85D9A" stroke="#1D2226" stroke-width="1.1"></rect></svg>',
     rush: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="15" height="10" rx="3" fill="#D11124"></rect><rect x="11.3" y="8.8" width="3" height="6.4" rx="1" fill="#FFFFFF" opacity="0.75"></rect><path d="M19.2 9.2 22 12l-2.8 2.8" stroke="#191919" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
   };
-  const HOME_TITLE = 'LinkedIn Games Hub — Queens, Stars, Zip, Sudoku, Rush, Patches, Drop & Stack';
+  const HOME_TITLE = 'LinkedIn Games Hub — Queens, Zip, Sudoku, Rush, Patches, Drop & Stack';
 
   let activeGame = null;           // 'home' or a game id once the router has run
   let lastGame = 'queens';         // most recent game screen (Stats opened from Home starts there)
@@ -4566,20 +4416,19 @@
   let dropInitialized = false;
   let patchesInitialized = false;
   let stackInitialized = false;
-  let starsInitialized = false;
   let lastVictoryGame = 'queens';
   let lastVictoryDaily = false;
   let lastShareText = '';
 
   function ctrlFor(game) {
-    return game === 'zip' ? Z : game === 'sudoku' ? S : game === 'rush' ? R : game === 'drop' ? D : game === 'patches' ? PT : game === 'stack' ? K : game === 'stars' ? B : Q;
+    return game === 'zip' ? Z : game === 'sudoku' ? S : game === 'rush' ? R : game === 'drop' ? D : game === 'patches' ? PT : game === 'stack' ? K : Q;
   }
   function statsFor(game) {
-    return game === 'zip' ? zStats : game === 'sudoku' ? sStats : game === 'rush' ? rStats : game === 'drop' ? dStats : game === 'patches' ? pStats : game === 'stack' ? kStats : game === 'stars' ? bStats : qStats;
+    return game === 'zip' ? zStats : game === 'sudoku' ? sStats : game === 'rush' ? rStats : game === 'drop' ? dStats : game === 'patches' ? pStats : game === 'stack' ? kStats : qStats;
   }
   function isInitialized(game) {
     return game === 'zip' ? zipInitialized : game === 'sudoku' ? sudokuInitialized : game === 'rush' ? rushInitialized
-      : game === 'drop' ? dropInitialized : game === 'patches' ? patchesInitialized : game === 'stack' ? stackInitialized : game === 'stars' ? starsInitialized : queensInitialized;
+      : game === 'drop' ? dropInitialized : game === 'patches' ? patchesInitialized : game === 'stack' ? stackInitialized : queensInitialized;
   }
   function markInitialized(game) {
     if (game === 'zip') zipInitialized = true;
@@ -4588,7 +4437,6 @@
     else if (game === 'drop') dropInitialized = true;
     else if (game === 'patches') patchesInitialized = true;
     else if (game === 'stack') stackInitialized = true;
-    else if (game === 'stars') starsInitialized = true;
     else queensInitialized = true;
   }
   function dailyDone(game) { return statsFor(game).lastDailyDate === getTodayKey(); }
@@ -5297,951 +5145,6 @@
         $('qLoadingOverlay').classList.remove('show');
         this.setAwaitingStart(this.mode === 'daily');
       }, 20);
-    }
-  };
-
-  /* =========================================================
-     STARS ENGINE (STAR BATTLE: 2 STARS PER ROW, COLUMN AND REGION, NONE TOUCHING)
-     ========================================================= */
-  const StarsEngine = (() => {
-    const S = 2; // stars per row, column and region
-
-    const shuffleIn = (arr, rng) => {
-      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-      return arr;
-    };
-    const pairsFor = (N) => {
-      const out = [];
-      for (let a = 0; a < N; a++) for (let b = a + 2; b < N; b++) out.push([a, b]);
-      return out;
-    };
-    const touch = (r1, c1, r2, c2) => Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1;
-
-    // ---------- 1. A random valid star layout (row by row, two per row)
-    function randomSolution(N, rng) {
-      const pairs = pairsFor(N);
-      const col = new Uint8Array(N);
-      const rows = [];
-      let budget = 20000;
-      const dfs = (r) => {
-        if (r === N) return true;
-        if (--budget < 0) return false;
-        const left = N - 1 - r;
-        for (const [a, b] of shuffleIn(pairs.slice(), rng)) {
-          if (col[a] >= S || col[b] >= S) continue;
-          if (r > 0) { const [x, y] = rows[r - 1]; if (Math.abs(a - x) <= 1 || Math.abs(a - y) <= 1 || Math.abs(b - x) <= 1 || Math.abs(b - y) <= 1) continue; }
-          col[a]++; col[b]++;
-          let ok = true;
-          for (let c = 0; c < N && ok; c++) if (S - col[c] > Math.ceil(left / 2)) ok = false;
-          rows[r] = [a, b];
-          if (ok && dfs(r + 1)) return true;
-          col[a]--; col[b]--;
-        }
-        return false;
-      };
-      return dfs(0) ? rows : null;
-    }
-
-    // ---------- 2. Count solutions (row by row with column / region / touching pruning)
-    function countSolutions(N, reg, cap = 2) {
-      const pairs = pairsFor(N);
-      const below = []; // below[k][r] = cells of region k in rows > r
-      for (let k = 0; k < N; k++) below.push(new Int16Array(N + 1));
-      for (let r = N - 1; r >= 0; r--) {
-        for (let k = 0; k < N; k++) below[k][r] = below[k][r + 1];
-        if (r + 1 < N) for (let c = 0; c < N; c++) below[reg[r + 1][c]][r]++;
-      }
-      // shift so below[k][r] counts rows strictly after r
-      const col = new Uint8Array(N), rc = new Uint8Array(N);
-      let count = 0;
-      const prev = [-9, -9];
-      const dfs = (r) => {
-        if (r === N) { count++; return; }
-        const left = N - 1 - r;
-        const row = reg[r];
-        for (let i = 0; i < pairs.length && count < cap; i++) {
-          const a = pairs[i][0], b = pairs[i][1];
-          if (col[a] >= S || col[b] >= S) continue;
-          if (Math.abs(a - prev[0]) <= 1 || Math.abs(a - prev[1]) <= 1 || Math.abs(b - prev[0]) <= 1 || Math.abs(b - prev[1]) <= 1) continue;
-          const ka = row[a], kb = row[b];
-          if (ka === kb ? rc[ka] > 0 : (rc[ka] >= S || rc[kb] >= S)) continue;
-          col[a]++; col[b]++; rc[ka]++; rc[kb]++;
-          let ok = true;
-          for (let c = 0; c < N && ok; c++) if (S - col[c] > Math.ceil(left / 2)) ok = false;
-          for (let k = 0; k < N && ok; k++) if (S - rc[k] > below[k][r]) ok = false;
-          if (ok) {
-            const p0 = prev[0], p1 = prev[1];
-            prev[0] = a; prev[1] = b;
-            dfs(r + 1);
-            prev[0] = p0; prev[1] = p1;
-          }
-          col[a]--; col[b]--; rc[ka]--; rc[kb]--;
-        }
-      };
-      dfs(0);
-      return count;
-    }
-
-    // A solution other than `sol` (rows of [a, b]), or null if `sol` is the only one.
-    function findOther(N, reg, sol) {
-      const pairs = pairsFor(N);
-      const below = [];
-      for (let k = 0; k < N; k++) below.push(new Int16Array(N + 1));
-      for (let r = N - 1; r >= 0; r--) {
-        for (let k = 0; k < N; k++) below[k][r] = below[k][r + 1];
-        if (r + 1 < N) for (let c = 0; c < N; c++) below[reg[r + 1][c]][r]++;
-      }
-      const col = new Uint8Array(N), rc = new Uint8Array(N);
-      const rows = [];
-      let found = null, budget = 150000;
-      const dfs = (r, same) => {
-        if (found || --budget < 0) return;
-        if (r === N) { if (!same) found = rows.map(x => x.slice()); return; }
-        const left = N - 1 - r;
-        const row = reg[r];
-        const pv = r > 0 ? rows[r - 1] : [-9, -9];
-        for (let i = 0; i < pairs.length && !found; i++) {
-          const a = pairs[i][0], b = pairs[i][1];
-          if (col[a] >= S || col[b] >= S) continue;
-          if (Math.abs(a - pv[0]) <= 1 || Math.abs(a - pv[1]) <= 1 || Math.abs(b - pv[0]) <= 1 || Math.abs(b - pv[1]) <= 1) continue;
-          const ka = row[a], kb = row[b];
-          if (ka === kb ? rc[ka] > 0 : (rc[ka] >= S || rc[kb] >= S)) continue;
-          col[a]++; col[b]++; rc[ka]++; rc[kb]++;
-          let ok = true;
-          for (let c = 0; c < N && ok; c++) if (S - col[c] > Math.ceil(left / 2)) ok = false;
-          for (let k = 0; k < N && ok; k++) if (S - rc[k] > below[k][r]) ok = false;
-          if (ok) { rows[r] = [a, b]; dfs(r + 1, same && sol[r][0] === a && sol[r][1] === b); }
-          col[a]--; col[b]--; rc[ka]--; rc[kb]--;
-        }
-      };
-      dfs(0, true);
-      return budget < 0 ? 'timeout' : found;
-    }
-
-    // ---------- 3. Regions: grow one blob per star, then pair touching blobs (each region gets exactly 2 stars)
-    function buildRegions(N, sol, rng) {
-      const stars = [];
-      for (let r = 0; r < N; r++) for (const c of sol[r]) stars.push([r, c]);
-      const M = stars.length;
-      const lab = Array.from({ length: N }, () => new Array(N).fill(-1));
-      const frontier = [];
-      stars.forEach(([r, c], i) => { lab[r][c] = i; frontier.push([r, c]); });
-      const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-      while (frontier.length) {
-        const idx = Math.floor(rng() * frontier.length);
-        const [r, c] = frontier[idx];
-        const opts = D4.map(([dr, dc]) => [r + dr, c + dc]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && lab[a][b] < 0);
-        if (!opts.length) { frontier.splice(idx, 1); continue; }
-        const [a, b] = opts[Math.floor(rng() * opts.length)];
-        lab[a][b] = lab[r][c];
-        frontier.push([a, b]);
-      }
-      const adj = Array.from({ length: M }, () => new Set());
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if (r + 1 < N && lab[r + 1][c] !== lab[r][c]) { adj[lab[r][c]].add(lab[r + 1][c]); adj[lab[r + 1][c]].add(lab[r][c]); }
-        if (c + 1 < N && lab[r][c + 1] !== lab[r][c]) { adj[lab[r][c]].add(lab[r][c + 1]); adj[lab[r][c + 1]].add(lab[r][c]); }
-      }
-      // perfect matching by backtracking (fewest options first)
-      const mate = new Array(M).fill(-1);
-      let budget = 5000;
-      const match = () => {
-        if (--budget < 0) return false;
-        let pick = -1, best = 99;
-        for (let i = 0; i < M; i++) {
-          if (mate[i] >= 0) continue;
-          let n = 0; for (const j of adj[i]) if (mate[j] < 0) n++;
-          if (n < best) { best = n; pick = i; }
-        }
-        if (pick < 0) return true;
-        if (best === 0) return false;
-        for (const j of shuffleIn([...adj[pick]].filter(j => mate[j] < 0), rng)) {
-          mate[pick] = j; mate[j] = pick;
-          if (match()) return true;
-          mate[pick] = -1; mate[j] = -1;
-        }
-        return false;
-      };
-      if (!match()) return null;
-      const id = new Array(M).fill(-1);
-      let next = 0;
-      for (let i = 0; i < M; i++) if (id[i] < 0) { id[i] = id[mate[i]] = next++; }
-      return lab.map(row => row.map(v => id[v]));
-    }
-
-    function regionConnectedWithout(N, reg, k, skipR, skipC) {
-      let start = null, total = 0;
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (reg[r][c] === k && !(r === skipR && c === skipC)) { total++; if (!start) start = [r, c]; }
-      if (!start) return false;
-      const seen = new Set([start[0] * N + start[1]]);
-      const st = [start];
-      while (st.length) {
-        const [r, c] = st.pop();
-        for (const [a, b] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
-          if (a < 0 || b < 0 || a >= N || b >= N || reg[a][b] !== k || (a === skipR && b === skipC)) continue;
-          const id = a * N + b;
-          if (!seen.has(id)) { seen.add(id); st.push([a, b]); }
-        }
-      }
-      return seen.size === total;
-    }
-    const isRegionContiguous = (N, reg, k) => regionConnectedWithout(N, reg, k, -1, -1);
-
-    // ---------- 4. Logical solver. Cell states: 0 open, 1 star, -1 crossed out.
-    function unitsFor(N, reg) {
-      const units = [];
-      for (let r = 0; r < N; r++) units.push({ kind: 'row', idx: r, cells: Array.from({ length: N }, (_, c) => r * N + c) });
-      for (let c = 0; c < N; c++) units.push({ kind: 'col', idx: c, cells: Array.from({ length: N }, (_, r) => r * N + c) });
-      for (let k = 0; k < N; k++) units.push({ kind: 'region', idx: k, cells: [] });
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) units[2 * N + reg[r][c]].cells.push(r * N + c);
-      return units;
-    }
-    const cellRC = (N, i) => [Math.floor(i / N), i % N];
-
-    // Can `need` more stars still fit among these open cells (none touching)?
-    function fits(N, open, need) {
-      if (need <= 0) return need === 0;
-      if (need === 1) return open.length >= 1;
-      for (let i = 0; i < open.length; i++) {
-        const [r1, c1] = cellRC(N, open[i]);
-        for (let j = i + 1; j < open.length; j++) {
-          const [r2, c2] = cellRC(N, open[j]);
-          if (!touch(r1, c1, r2, c2)) return true;
-        }
-      }
-      return false;
-    }
-
-    function unitInfo(g, u) {
-      let stars = 0; const open = [];
-      for (const i of u.cells) { if (g[i] === 1) stars++; else if (g[i] === 0) open.push(i); }
-      return { stars, open, need: S - stars };
-    }
-
-    // A broken unit, or two touching stars, if any.
-    function findBreak(N, g, units) {
-      for (const u of units) {
-        const { stars, open, need } = unitInfo(g, u);
-        if (stars > S || !fits(N, open, need)) return { kind: u.kind, idx: u.idx, cells: u.cells.map(i => cellRC(N, i)) };
-      }
-      for (let i = 0; i < N * N; i++) {
-        if (g[i] !== 1) continue;
-        const [r, c] = cellRC(N, i);
-        for (let dr = 0; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && dc <= 0) continue;
-          const a = r + dr, b = c + dc;
-          if (a < N && b >= 0 && b < N && g[a * N + b] === 1) return { kind: 'touch', idx: -1, cells: [[r, c], [a, b]] };
-        }
-      }
-      return null;
-    }
-
-    const neighbours = (N, i) => {
-      const [r, c] = cellRC(N, i), out = [];
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        if (!dr && !dc) continue;
-        const a = r + dr, b = c + dc;
-        if (a >= 0 && b >= 0 && a < N && b < N) out.push(a * N + b);
-      }
-      return out;
-    };
-
-    // Tier 1: touching, full units, units with exactly enough room. Tier 2: pair logic inside a unit.
-    function basicStep(N, g, units, maxTier = 2) {
-      for (let i = 0; i < N * N; i++) {
-        if (g[i] !== 1) continue;
-        const el = neighbours(N, i).filter(j => g[j] === 0);
-        if (el.length) return { tier: 1, name: 'Stars never touch', action: 'elim', star: i, elims: el };
-      }
-      for (const u of units) {
-        const { open, need } = unitInfo(g, u);
-        if (need === 0 && open.length) return { tier: 1, name: 'Unit complete', action: 'elim', unit: u, elims: open };
-      }
-      for (const u of units) {
-        const { open, need } = unitInfo(g, u);
-        if (need > 0 && open.length === need) return { tier: 1, name: 'Only room left', action: 'place', unit: u, places: open };
-      }
-      if (maxTier < 2) return null;
-      for (const u of units) {
-        const { open, need } = unitInfo(g, u);
-        if (need !== 2 || open.length < 3 || open.length > 12) continue;
-        const inAll = new Set(open), inAny = new Set();
-        let pairs = 0;
-        for (let x = 0; x < open.length; x++) {
-          const [r1, c1] = cellRC(N, open[x]);
-          for (let y = x + 1; y < open.length; y++) {
-            const [r2, c2] = cellRC(N, open[y]);
-            if (touch(r1, c1, r2, c2)) continue;
-            pairs++;
-            inAny.add(open[x]); inAny.add(open[y]);
-            for (const i of inAll) if (i !== open[x] && i !== open[y]) inAll.delete(i);
-          }
-        }
-        if (!pairs) continue;
-        const places = [...inAll];
-        if (places.length) return { tier: 2, name: 'Pair squeeze', action: 'place', unit: u, places, open };
-        const elims = open.filter(i => !inAny.has(i));
-        if (elims.length) return { tier: 2, name: 'Pair squeeze', action: 'elim', unit: u, elims, open };
-      }
-      return null;
-    }
-
-    // Place a star and apply its direct consequences (touching cells, full units).
-    function placeWithEffects(N, g, units, cellUnits, i) {
-      g[i] = 1;
-      for (const j of neighbours(N, i)) if (g[j] === 0) g[j] = -1;
-      for (const ui of cellUnits[i]) {
-        const u = units[ui];
-        if (unitInfo(g, u).need === 0) for (const j of u.cells) if (g[j] === 0) g[j] = -1;
-      }
-    }
-
-    // Tier 3: a star here would leave another row, column or region without room.
-    function blockingStep(N, g, units, cellUnits) {
-      for (let i = 0; i < N * N; i++) {
-        if (g[i] !== 0) continue;
-        const t = Int8Array.from(g);
-        placeWithEffects(N, t, units, cellUnits, i);
-        const br = findBreak(N, t, units);
-        if (br && br.kind !== 'touch') {
-          const u = units.find(x => x.kind === br.kind && x.idx === br.idx);
-          const lost = u.cells.filter(j => g[j] === 0 && t[j] !== 0);
-          return { tier: 3, name: 'Would block a unit', action: 'elim', elims: [i], cell: i, victim: { kind: br.kind, idx: br.idx }, lost, unit: u };
-        }
-      }
-      return null;
-    }
-
-    // Tier 4: k regions that fit inside k rows (or columns) use up all those lines' stars, and vice versa.
-    function pigeonStep(N, g, units) {
-      const regs = units.slice(2 * N), rows = units.slice(0, N), cols = units.slice(N, 2 * N);
-      const info = new Map(units.map(u => [u, unitInfo(g, u)]));
-      const maxK = Math.min(4, N - 1);
-      const tryFamily = (groupUnits, lineUnits, lineOf) => {
-        const live = groupUnits.filter(u => info.get(u).need > 0);
-        const pick = [];
-        const rec = (start) => {
-          if (pick.length) {
-            const lines = new Set();
-            let need = 0;
-            for (const u of pick) { need += info.get(u).need; for (const i of info.get(u).open) lines.add(lineOf(i)); }
-            if (lines.size <= maxK) {
-              let lineNeed = 0;
-              for (const l of lines) lineNeed += info.get(lineUnits[l]).need;
-              if (lineNeed === need) {
-                const inside = new Set(pick.flatMap(u => u.cells));
-                const elims = [];
-                for (const l of lines) for (const i of info.get(lineUnits[l]).open) if (!inside.has(i)) elims.push(i);
-                if (elims.length) return { groups: pick.slice(), lines: [...lines].sort((a, b) => a - b), elims };
-              }
-            }
-          }
-          if (pick.length === maxK) return null;
-          for (let x = start; x < live.length; x++) {
-            pick.push(live[x]);
-            const res = rec(x + 1);
-            pick.pop();
-            if (res) return res;
-          }
-          return null;
-        };
-        return rec(0);
-      };
-      const regionOf = (i) => units.findIndex((u, ui) => ui >= 2 * N && u.cells.includes(i)) - 2 * N;
-      const tries = [
-        [regs, rows, (i) => Math.floor(i / N), 'region', 'row'],
-        [regs, cols, (i) => i % N, 'region', 'col'],
-        [rows, regs, regionOf, 'row', 'region'],
-        [cols, regs, regionOf, 'col', 'region']
-      ];
-      for (const [gu, lu, lineOf, gk, lk] of tries) {
-        const res = tryFamily(gu, lu, lineOf);
-        if (res) return { tier: 4, name: 'Pigeonhole', action: 'elim', groupKind: gk, groups: res.groups.map(u => u.idx), lineKind: lk, lines: res.lines, elims: res.elims };
-      }
-      return null;
-    }
-
-    // Tier 5: assume a star, follow the forced moves (tiers 1–2) until something breaks.
-    function contradictionStep(N, g, units, cellUnits, depth = 30, shortest = true) {
-      let best = null;
-      for (let i = 0; i < N * N; i++) {
-        if (g[i] !== 0) continue;
-        const t = Int8Array.from(g);
-        placeWithEffects(N, t, units, cellUnits, i);
-        const chain = [];
-        let br = findBreak(N, t, units);
-        for (let d = 0; d < depth && !br; d++) {
-          const st = basicStep(N, t, units, 2);
-          if (!st) break;
-          if (st.action === 'place') {
-            for (const p of st.places) { if (t[p] !== 0) continue; placeWithEffects(N, t, units, cellUnits, p); chain.push({ cell: p, unit: st.unit ? { kind: st.unit.kind, idx: st.unit.idx } : null }); }
-          } else {
-            for (const e of st.elims) if (t[e] === 0) t[e] = -1;
-          }
-          br = findBreak(N, t, units);
-        }
-        if (br && (!best || chain.length < best.chain.length)) {
-          best = { cell: i, chain, deadEnd: br };
-          if (!shortest || chain.length <= 1) break;
-        }
-      }
-      if (!best) return null;
-      return { tier: 5, name: 'Contradiction', action: 'elim', elims: [best.cell], proof: best };
-    }
-
-    function prep(N, reg) {
-      const units = unitsFor(N, reg);
-      const cellUnits = Array.from({ length: N * N }, () => []);
-      units.forEach((u, ui) => { for (const i of u.cells) cellUnits[i].push(ui); });
-      return { units, cellUnits };
-    }
-
-    function findOneStep(N, reg, g, maxTier = 5, pre = null, shortest = true) {
-      const { units, cellUnits } = pre || prep(N, reg);
-      return basicStep(N, g, units, Math.min(maxTier, 2))
-        || (maxTier >= 3 && blockingStep(N, g, units, cellUnits))
-        || (maxTier >= 4 && pigeonStep(N, g, units))
-        || (maxTier >= 5 && contradictionStep(N, g, units, cellUnits, 30, shortest))
-        || null;
-    }
-
-    function applyStep(N, g, step, pre) {
-      if (step.action === 'place') for (const p of step.places) { if (g[p] === 0) placeWithEffects(N, g, pre.units, pre.cellUnits, p); }
-      else for (const e of step.elims) if (g[e] === 0) g[e] = -1;
-    }
-
-    // Solve with logic only; returns the hardest tier needed and how often each tier was used.
-    function solveLogical(N, reg, maxTier = 5) {
-      const pre = prep(N, reg);
-      const g = new Int8Array(N * N);
-      const used = [0, 0, 0, 0, 0, 0];
-      let maxUsed = 0;
-      for (let guard = 0; guard < 4 * N * N; guard++) {
-        let stars = 0; for (let i = 0; i < N * N; i++) if (g[i] === 1) stars++;
-        if (stars === S * N) return { solved: !findBreak(N, g, pre.units), maxTier: maxUsed, used, grid: g };
-        const st = findOneStep(N, reg, g, maxTier, pre, false);
-        if (!st) return { solved: false, maxTier: maxUsed, used, grid: g };
-        used[st.tier]++;
-        maxUsed = Math.max(maxUsed, st.tier);
-        applyStep(N, g, st, pre);
-      }
-      return { solved: false, maxTier: maxUsed, used, grid: g };
-    }
-
-    // Each difficulty has its own board size; the grade comes from the hardest logic the solve needs.
-    const DIFFS = {
-      easy:   { N: 8,  ok: (a) => a.maxTier <= 2, dist: (a) => Math.max(0, a.maxTier - 2) },
-      medium: { N: 9,  ok: (a) => a.maxTier === 3, dist: (a) => Math.abs(a.maxTier - 3) },
-      hard:   { N: 10, ok: (a) => a.maxTier === 4 || (a.maxTier === 5 && a.used[5] <= 4), dist: (a) => a.maxTier < 4 ? 4 - a.maxTier : Math.max(0, a.used[5] - 4) / 4 },
-      expert: { N: 10, ok: (a) => a.maxTier === 5 && a.used[5] >= 5, dist: (a) => a.maxTier < 5 ? 5 - a.maxTier + 1 : (5 - a.used[5]) / 5 }
-    };
-
-    // ---------- 5. Puzzle generation: unique solution, solvable by the hint logic, graded by tier.
-    function generatePuzzle(N, diff, seed) {
-      const rng = mulberry32(seed);
-      const D = DIFFS[diff] || DIFFS.medium;
-      let fallback = null;
-      const t0 = Date.now();
-      for (let attempt = 0; attempt < 400; attempt++) {
-        const solRows = randomSolution(N, rng);
-        if (!solRows) continue;
-        const reg = buildRegions(N, solRows, rng);
-        if (!reg) continue;
-        const isStar = Array.from({ length: N }, (_, r) => new Array(N).fill(false));
-        solRows.forEach(([a, b], r) => { isStar[r][a] = isStar[r][b] = true; });
-        // Break every other solution: move one of its extra stars into a neighbouring region.
-        let unique = false;
-        for (let it = 0; it < 120; it++) {
-          const other = findOther(N, reg, solRows);
-          if (other === 'timeout') break;
-          if (!other) { unique = true; break; }
-          const extra = [];
-          other.forEach((p, r) => p.forEach(c => { if (!isStar[r][c]) extra.push([r, c]); }));
-          shuffleIn(extra, rng);
-          let moved = false;
-          for (const [r, c] of extra) {
-            const old = reg[r][c];
-            const nb = shuffleIn([[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && reg[a][b] !== old), rng);
-            if (!nb.length || !regionConnectedWithout(N, reg, old, r, c)) continue;
-            reg[r][c] = reg[nb[0][0]][nb[0][1]];
-            moved = true;
-            break;
-          }
-          if (!moved) break;
-        }
-        const cnt = unique ? 1 : 0;
-        if (cnt !== 1) continue;
-        if (fallback && Date.now() - t0 > 2500) break;
-        const an = solveLogical(N, reg, 5);
-        if (!an.solved) continue;
-        const sol = solRows.map(p => p.slice());
-        const pz = { reg, sol, analysis: { maxTier: an.maxTier, used: an.used } };
-        if (D.ok(an)) return pz;
-        const dist = D.dist(an); // keep the closest miss in case time runs out
-        if (!fallback || dist < fallback.dist) fallback = { dist, pz };
-        if (Date.now() - t0 > 2500 && fallback) break;
-      }
-      return fallback ? fallback.pz : null;
-    }
-
-    return { S, DIFFS, randomSolution, countSolutions, findOther, buildRegions, isRegionContiguous, prep, findOneStep, applyStep, solveLogical, findBreak, generatePuzzle, neighbours, unitInfo, cellRC };
-  })();
-
-  /* =========================================================
-     STARS CONTROLLER (STAR BATTLE)
-     ========================================================= */
-  const STAR_SVG = `<svg class="q-icon b-star" viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.05 6.65.95-4.8 4.68 1.13 6.62L12 17.58 6.07 20.7l1.13-6.62L2.4 9.4l6.65-.95z" fill="#F5B301" stroke="#191919" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-  const STARS_TIER_NAMES = { 1: 'Basics', 2: 'Pair squeeze', 3: 'Blocking', 4: 'Pigeonhole', 5: 'Contradiction' };
-  const STARS_DAILY_DIFF = ['expert', 'easy', 'medium', 'medium', 'hard', 'hard', 'expert']; // Sunday … Saturday
-
-  function starsUnitHtml(u) { return unitHtml(u.kind, u.idx); }
-
-  const B = {
-    mode: 'practice',
-    practiceDiff: 'medium',
-    practiceSize: 9,
-    activeDiff: 'medium',
-    N: 9,
-    seed: null,
-    isChallenge: false,
-    reg: [],
-    sol: [],
-    stars: [],
-    marks: [],
-    hist: [],
-    won: false,
-    paused: false,
-    loading: false,
-    awaitingStart: false,
-    hintsUsed: 0,
-    elapsed: 0,
-    analysis: null,
-    activeHint: null,
-    proofStep: -1,
-    drag: null,
-    focus: { r: -1, c: -1 },
-    requestId: 0,
-    pre: null,
-
-    blank(v) { return Array.from({ length: this.N }, () => new Array(this.N).fill(v)); },
-    isSol(r, c) { return this.sol[r] && (this.sol[r][0] === c || this.sol[r][1] === c); },
-
-    snapshot() {
-      this.hist.push({ s: this.stars.map(r => r.slice()), m: this.marks.map(r => r.slice()) });
-      if (this.hist.length > 200) this.hist.shift();
-      $('bUndoBtn').disabled = this.hist.length === 0 || this.won;
-    },
-
-    // Cells that can't hold a star because of stars already placed (shown as faint X when Auto-X is on).
-    computeAutoX() {
-      const ax = this.blank(false);
-      if (!settings.autoX || !this.pre) return ax;
-      const N = this.N;
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if (!this.stars[r][c]) continue;
-        for (let a = r - 1; a <= r + 1; a++) for (let b = c - 1; b <= c + 1; b++) if (a >= 0 && b >= 0 && a < N && b < N) ax[a][b] = true;
-      }
-      for (const u of this.pre.units) {
-        let n = 0;
-        for (const i of u.cells) if (this.stars[Math.floor(i / N)][i % N]) n++;
-        if (n >= StarsEngine.S) for (const i of u.cells) ax[Math.floor(i / N)][i % N] = true;
-      }
-      return ax;
-    },
-
-    // The board as the solver sees it: 1 star, -1 crossed out (by you or by Auto-X), 0 open.
-    grid() {
-      const N = this.N, g = new Int8Array(N * N), ax = this.computeAutoX();
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) g[r * N + c] = this.stars[r][c] ? 1 : (this.marks[r][c] || ax[r][c]) ? -1 : 0;
-      return g;
-    },
-
-    computeConflicts() {
-      const N = this.N, bad = new Set(), badUnits = [];
-      let msg = '', count = 0;
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (this.stars[r][c]) count++;
-      for (const u of this.pre.units) {
-        const on = u.cells.filter(i => this.stars[Math.floor(i / N)][i % N]);
-        if (on.length > StarsEngine.S) {
-          badUnits.push(u);
-          on.forEach(i => bad.add(i));
-          msg = u.kind === 'region' ? `The ${PALETTE[u.idx].name} region has more than 2 stars` : `${u.kind === 'row' ? 'Row' : 'Column'} ${u.idx + 1} has more than 2 stars`;
-        }
-      }
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if (!this.stars[r][c]) continue;
-        for (const [a, b] of [[r, c + 1], [r + 1, c - 1], [r + 1, c], [r + 1, c + 1]]) {
-          if (a < N && b >= 0 && b < N && this.stars[a][b]) { bad.add(r * N + c); bad.add(a * N + b); msg = 'Stars cannot touch, not even diagonally'; }
-        }
-      }
-      const conflictCells = new Set(bad);
-      for (const u of badUnits) for (const i of u.cells) conflictCells.add(i);
-      return { bad, conflictCells, msg, count };
-    },
-
-    buildBoard() {
-      const N = this.N;
-      $('bColHeaders').style.gridTemplateColumns = `repeat(${N}, 1fr)`;
-      $('bRowHeaders').style.gridTemplateRows = `repeat(${N}, 1fr)`;
-      $('bColHeaders').innerHTML = Array.from({ length: N }, (_, c) => `<span class="q-coord-lbl" data-bcol-lbl="${c}">C${c + 1}</span>`).join('');
-      $('bRowHeaders').innerHTML = Array.from({ length: N }, (_, r) => `<span class="q-coord-lbl" data-brow-lbl="${r}">R${r + 1}</span>`).join('');
-      const board = $('bBoard');
-      board.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
-      board.style.gridTemplateRows = `repeat(${N}, 1fr)`;
-      board.innerHTML = '';
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        const cell = document.createElement('div');
-        cell.className = 'q-cell';
-        cell.dataset.r = r;
-        cell.dataset.c = c;
-        const k = this.reg[r][c];
-        cell.style.background = PALETTE[k % PALETTE.length].hex;
-        const topDiff = r > 0 && this.reg[r - 1][c] !== k;
-        const leftDiff = c > 0 && this.reg[r][c - 1] !== k;
-        cell.style.borderTopWidth = r === 0 ? '0px' : (topDiff ? '2.5px' : '1px');
-        cell.style.borderLeftWidth = c === 0 ? '0px' : (leftDiff ? '2.5px' : '1px');
-        cell.style.borderRightWidth = '0px';
-        cell.style.borderBottomWidth = '0px';
-        cell.style.borderTopColor = topDiff ? '#111111' : 'rgba(0,0,0,0.18)';
-        cell.style.borderLeftColor = leftDiff ? '#111111' : 'rgba(0,0,0,0.18)';
-        board.appendChild(cell);
-      }
-    },
-
-    buildHintOverlays() {
-      const N = this.N, rc = (i) => `${Math.floor(i / N)},${i % N}`;
-      const o = { green: new Set(), blue: new Set(), red: new Set(), purple: new Set(), amber: new Set(), dead: new Set(), badges: new Map(), refRows: new Set(), refCols: new Set() };
-      const h = this.activeHint;
-      if (!h) return o;
-      const ref = (key) => { const [r, c] = key.split(',').map(Number); o.refRows.add(r); o.refCols.add(c); };
-      const add = (set, key, badge) => { set.add(key); ref(key); if (badge) o.badges.set(key, badge); };
-      if (h.action === 'mistake-star' || h.action === 'mistake-x') {
-        add(o.red, `${h.r},${h.c}`, { text: '!', cls: 'b-dead' });
-        if (h.deadEnd) for (const [r, c] of h.deadEnd.cells) add(o.dead, `${r},${c}`);
-        return o;
-      }
-      if (h.tier === 5 && h.proof) {
-        const p = h.proof, showAll = this.proofStep === -1, maxStep = p.chain.length + 1;
-        add(o.purple, rc(p.cell), { text: showAll ? '×' : '?', cls: showAll ? 'b-result' : 'b-assume' });
-        const upto = showAll ? p.chain.length : Math.min(this.proofStep, p.chain.length);
-        for (let i = 0; i < upto; i++) add(o.amber, rc(p.chain[i].cell), { text: String(i + 1), cls: 'b-forced' });
-        if (showAll || this.proofStep >= maxStep) for (const [r, c] of p.deadEnd.cells) { const key = `${r},${c}`; add(o.dead, key, o.badges.has(key) ? null : { text: '!', cls: 'b-dead' }); }
-        return o;
-      }
-      if (h.unit) for (const i of h.unit.cells) add(o.blue, rc(i));
-      if (h.tier === 4) {
-        const off = { row: 0, col: N, region: 2 * N }[h.groupKind];
-        for (const k of h.groups) for (const i of this.pre.units[off + k].cells) if (!this.stars[Math.floor(i / N)][i % N]) add(o.blue, rc(i));
-      }
-      if (h.lost) for (const i of h.lost) add(o.amber, rc(i));
-      if (h.star != null) add(o.green, rc(h.star));
-      if (h.action === 'place') for (const i of h.places) add(o.green, rc(i), { text: '★', cls: 'b-forced' });
-      else for (const i of h.elims) add(o.red, rc(i), { text: '×', cls: 'b-result' });
-      return o;
-    },
-
-    render() {
-      if (this.stars.length !== this.N || !this.pre) return;
-      const N = this.N;
-      const { bad, conflictCells, msg, count } = this.computeConflicts();
-      const check = settings.autoCheck;
-      const ax = this.computeAutoX();
-      const ov = this.buildHintOverlays();
-      document.querySelectorAll('[data-brow-lbl]').forEach(el => el.classList.toggle('ref', ov.refRows.has(+el.dataset.browLbl)));
-      document.querySelectorAll('[data-bcol-lbl]').forEach(el => el.classList.toggle('ref', ov.refCols.has(+el.dataset.bcolLbl)));
-      for (const cell of $('bBoard').children) {
-        const r = +cell.dataset.r, c = +cell.dataset.c, key = `${r},${c}`, i = r * N + c;
-        cell.classList.toggle('q-conflict', check && conflictCells.has(i));
-        cell.classList.toggle('q-bad-crown', check && bad.has(i));
-        cell.classList.toggle('q-focus', r === this.focus.r && c === this.focus.c);
-        cell.classList.toggle('h-green', ov.green.has(key));
-        cell.classList.toggle('h-blue', ov.blue.has(key) && !ov.red.has(key) && !ov.green.has(key));
-        cell.classList.toggle('h-red', ov.red.has(key));
-        cell.classList.toggle('h-purple', ov.purple.has(key));
-        cell.classList.toggle('h-amber', ov.amber.has(key));
-        cell.classList.toggle('h-dead', ov.dead.has(key));
-        let html = this.stars[r][c] ? STAR_SVG : (this.marks[r][c] || ax[r][c]) ? X_SVG : '';
-        const b = ov.badges.get(key);
-        if (b) html += `<span class="q-step-badge ${b.cls}">${b.text}</span>`;
-        if (cell.innerHTML !== html) cell.innerHTML = html;
-      }
-      const slot = $('bConflictSlot');
-      const srMsg = check && msg ? `<span class="sr-only">${msg}</span>` : '';
-      if (slot.innerHTML !== srMsg) slot.innerHTML = srMsg;
-      $('bUndoBtn').disabled = this.hist.length === 0 || this.won;
-      if (!this.won && count === StarsEngine.S * N && !msg) this.handleWin();
-    },
-
-    clearHint() {
-      if (!this.activeHint) return;
-      this.activeHint = null;
-      this.proofStep = -1;
-      $('bHintCard').classList.remove('show');
-      $('bProofStepper').style.display = 'none';
-    },
-
-    renderHintCard(h) {
-      const N = this.N, at = (i) => coordHtml(Math.floor(i / N), i % N), list = (arr) => arr.map(at).join(', ');
-      const title = $('bHintTitle'), rich = $('bHintRich');
-      $('bProofStepper').style.display = 'none';
-      if (h.action === 'mistake-star') {
-        title.textContent = 'Mistake';
-        rich.innerHTML = `<p>The star at ${coordHtml(h.r, h.c)} isn't part of the solution.</p>` +
-          (h.deadEnd ? `<p>Following it through leaves ${h.deadEnd.kind === 'touch' ? 'two stars touching' : unitHtml(h.deadEnd.kind, h.deadEnd.idx) + ' without room for its stars'}.</p>` : '') +
-          `<p>Remove it to continue.</p>`;
-        $('bHintApply').textContent = 'Fix mistake';
-        return;
-      }
-      if (h.action === 'mistake-x') {
-        title.textContent = 'Mistake';
-        rich.innerHTML = `<p>You crossed out ${coordHtml(h.r, h.c)}, but the solution has a star there. Clear the &times; to continue.</p>`;
-        $('bHintApply').textContent = 'Fix mistake';
-        return;
-      }
-      $('bHintApply').textContent = h.action === 'place' ? (h.places.length > 1 ? 'Place stars' : 'Place star') : 'Apply step';
-      if (h.tier === 1 && h.star != null) {
-        title.textContent = 'Basics · Stars never touch';
-        rich.innerHTML = `<p>The star at ${at(h.star)} rules out all 8 cells around it: ${list(h.elims)}.</p>`;
-      } else if (h.tier === 1 && h.action === 'elim') {
-        title.textContent = 'Basics · Unit complete';
-        rich.innerHTML = `<p>${starsUnitHtml(h.unit)} already has its <strong>2 stars</strong>, so its other cells are empty: ${list(h.elims)}.</p>`;
-      } else if (h.tier === 1) {
-        const need = h.places.length;
-        title.textContent = 'Basics · Only room left';
-        rich.innerHTML = `<p>${starsUnitHtml(h.unit)} still needs <strong>${need} star${need > 1 ? 's' : ''}</strong> and has exactly ${need} open cell${need > 1 ? 's' : ''} left: ${list(h.places)}.</p>`;
-      } else if (h.tier === 2) {
-        title.textContent = 'Pair squeeze';
-        rich.innerHTML = `<p>${starsUnitHtml(h.unit)} needs <strong>2 more stars</strong> that don't touch, among ${list(h.open)}.</p>` +
-          (h.action === 'place'
-            ? `<p>Every pair of non-touching cells there uses ${list(h.places)}, so ${h.places.length > 1 ? 'they get stars' : 'it gets a star'}.</p>`
-            : `<p>No non-touching pair uses ${list(h.elims)}, so ${h.elims.length > 1 ? 'they are' : 'it is'} empty.</p>`);
-      } else if (h.tier === 3) {
-        title.textContent = 'Blocking';
-        rich.innerHTML = `<p>A star at ${at(h.cell)} would rule out ${list(h.lost)} in ${unitHtml(h.victim.kind, h.victim.idx)}.</p><p>That would leave it no room for its stars, so ${at(h.cell)} is empty.</p>`;
-      } else if (h.tier === 4) {
-        const names = h.groups.map(i => unitHtml(h.groupKind, i)).join(', ');
-        const lines = h.lines.map(i => unitHtml(h.lineKind, i)).join(', ');
-        title.textContent = 'Pigeonhole';
-        rich.innerHTML = `<p>The open cells of ${names} all lie in ${lines}.</p><p>Together they use up every star those ${h.lineKind === 'region' ? 'regions' : h.lineKind + 's'} have left, so the rest of ${h.lines.length > 1 ? 'them' : 'it'} is empty: ${list(h.elims)}.</p>`;
-      } else if (h.tier === 5 && h.proof) {
-        title.textContent = `Contradiction (${h.proof.chain.length + 1} steps)`;
-        $('bProofStepper').style.display = 'flex';
-        this.renderProofLines();
-        $('bHintApply').textContent = `Apply (mark ${at(h.proof.cell).replace(/<[^>]+>/g, '')} ×)`;
-      }
-    },
-
-    renderProofLines() {
-      const p = this.activeHint && this.activeHint.proof;
-      if (!p) return;
-      const N = this.N, at = (i) => coordHtml(Math.floor(i / N), i % N);
-      const maxStep = p.chain.length + 1, cur = this.proofStep;
-      let html = `<div class="proof-line ${cur === 0 ? 'active-step' : ''}"><strong>Assume (?):</strong> put a star at ${at(p.cell)}.</div>`;
-      p.chain.forEach((st, i) => {
-        html += `<div class="proof-line ${cur === i + 1 ? 'active-step' : ''}"><strong>Step ${i + 1}:</strong> ${st.unit ? unitHtml(st.unit.kind, st.unit.idx) + ' is then forced to' : 'that forces'} a star at ${at(st.cell)}.</div>`;
-      });
-      const d = p.deadEnd;
-      html += `<div class="proof-line ${cur === maxStep ? 'active-step' : ''}"><strong>Dead end (!):</strong> ${d.kind === 'touch' ? 'two stars end up touching' : unitHtml(d.kind, d.idx) + ' has no room left for its stars'}.</div>`;
-      html += `<p style="margin-top:6px;"><strong>So</strong> ${at(p.cell)} can't hold a star: mark it with <strong>&times;</strong>.</p>`;
-      $('bHintRich').innerHTML = html;
-      $('bStepPrev').disabled = cur === 0;
-      $('bStepNext').disabled = cur === maxStep;
-      $('bStepAll').classList.toggle('active', cur === -1);
-    },
-
-    tapCell(r, c) {
-      if (this.won || this.paused || this.awaitingStart || this.loading) return;
-      this.clearHint();
-      this.snapshot();
-      if (this.stars[r][c]) { this.stars[r][c] = false; sfx.erase(); }
-      else if (this.marks[r][c] || this.computeAutoX()[r][c]) { this.marks[r][c] = false; this.stars[r][c] = true; sfx.crown(); }
-      else { this.marks[r][c] = true; sfx.tapX(); }
-      this.render();
-    },
-
-    undo() {
-      if (this.won || this.paused || this.awaitingStart || !this.hist.length) return;
-      this.clearHint();
-      const prev = this.hist.pop();
-      this.stars = prev.s;
-      this.marks = prev.m;
-      sfx.erase();
-      this.render();
-    },
-
-    clear() {
-      if (this.won || this.paused || this.awaitingStart || this.loading) return;
-      this.clearHint();
-      this.snapshot();
-      this.stars = this.blank(false);
-      this.marks = this.blank(false);
-      sfx.erase();
-      this.render();
-    },
-
-    showHint() {
-      if (this.won || this.paused || this.awaitingStart || this.loading) return;
-      const N = this.N;
-      const open = (h) => { this.hintsUsed++; this.activeHint = h; this.proofStep = -1; this.renderHintCard(h); $('bHintCard').classList.add('show'); this.render(); };
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if (this.stars[r][c] && !this.isSol(r, c)) {
-          // Follow the wrong star with forced moves (from your stars, ignoring your crosses) to show why it fails.
-          const g = new Int8Array(N * N);
-          for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) if (this.stars[a][b] && this.isSol(a, b)) g[a * N + b] = 1;
-          const pre = this.pre;
-          const t = Int8Array.from(g);
-          t[r * N + c] = 1;
-          let br = StarsEngine.findBreak(N, t, pre.units);
-          for (let d = 0; d < 40 && !br; d++) {
-            const st = StarsEngine.findOneStep(N, this.reg, t, 2, pre);
-            if (!st) break;
-            StarsEngine.applyStep(N, t, st, pre);
-            br = StarsEngine.findBreak(N, t, pre.units);
-          }
-          return open({ action: 'mistake-star', r, c, deadEnd: br });
-        }
-        if (this.marks[r][c] && this.isSol(r, c)) return open({ action: 'mistake-x', r, c });
-      }
-      let step = StarsEngine.findOneStep(N, this.reg, this.grid(), 5, this.pre, true);
-      if (!step) {
-        for (let r = 0; r < N && !step; r++) for (const c of this.sol[r]) if (!this.stars[r][c]) { step = { tier: 1, action: 'place', unit: this.pre.units[r], places: [r * N + c] }; break; }
-      }
-      if (step) open(step);
-    },
-
-    applyHint() {
-      if (!this.activeHint || this.won || this.paused) return;
-      const h = this.activeHint, N = this.N;
-      this.clearHint();
-      this.snapshot();
-      if (h.action === 'mistake-star') { this.stars[h.r][h.c] = false; sfx.erase(); }
-      else if (h.action === 'mistake-x') { this.marks[h.r][h.c] = false; sfx.erase(); }
-      else if (h.action === 'place') {
-        for (const i of h.places) { const r = Math.floor(i / N), c = i % N; this.marks[r][c] = false; this.stars[r][c] = true; }
-        sfx.crown();
-      } else {
-        for (const i of h.elims) { const r = Math.floor(i / N), c = i % N; if (!this.stars[r][c]) this.marks[r][c] = true; }
-        sfx.tapX();
-      }
-      this.render();
-    },
-
-    setPaused(state) {
-      if (this.won || (state && (this.awaitingStart || this.loading))) return;
-      this.paused = state;
-      $('bBoard').classList.toggle('blurred', state);
-      $('bPauseOverlay').classList.toggle('show', state);
-      $('bPauseIcon').innerHTML = state
-        ? '<polygon points="6 4 20 12 6 20 6 4"></polygon>'
-        : '<rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect>';
-    },
-
-    setAwaitingStart(state) {
-      this.awaitingStart = state;
-      $('bBoard').classList.toggle('blurred', state);
-      $('bStartOverlay').classList.toggle('show', state);
-    },
-
-    beginGame() {
-      if (!this.awaitingStart) return;
-      this.setAwaitingStart(false);
-      this.elapsed = 0;
-      $('bTimerText').textContent = '0:00';
-    },
-
-    handleWin() {
-      this.won = true;
-      this.clearHint();
-      sfx.win();
-      launchConfetti();
-      bStats.solved++;
-      const bestKey = this.mode === 'daily' ? 'daily' : this.activeDiff;
-      if (bStats.bestTimes[bestKey] == null || this.elapsed < bStats.bestTimes[bestKey]) bStats.bestTimes[bestKey] = this.elapsed;
-      if (this.mode === 'daily') {
-        const today = getTodayKey();
-        if (bStats.lastDailyDate !== today) {
-          bStats.dailyStreak = bStats.lastDailyDate === getYesterdayKey() ? bStats.dailyStreak + 1 : 1;
-          bStats.bestStreak = Math.max(bStats.bestStreak || 0, bStats.dailyStreak);
-          bStats.lastDailyDate = today;
-          bStats.lastDailyTime = this.elapsed;
-        }
-      }
-      saveJson(STORAGE_KEYS.bStats, bStats);
-      updateDailyBadges();
-      const tier = this.analysis ? this.analysis.maxTier : 1;
-      const label = this.mode === 'daily' ? `Stars Daily (${getTodayKey()})` : `Stars ${this.N}×${this.N} (${capFirst(this.activeDiff)})`;
-      lastShareText = `${label} | ${formatTime(this.elapsed)} ⭐\n${STARS_TIER_NAMES[tier]} logic · ${this.hintsUsed === 0 ? 'No hints' : `${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}`}`;
-      lastVictoryGame = 'stars';
-      setTimeout(() => {
-        showVictoryModal({
-          game: 'stars',
-          daily: this.mode === 'daily',
-          title: this.hintsUsed === 0 ? 'Flawless!' : 'Puzzle complete!',
-          sub: this.mode === 'daily' ? `Daily ${capFirst(this.activeDiff)} ${this.N}×${this.N} completed` : `${capFirst(this.activeDiff)} ${this.N}×${this.N} solved`,
-          badge: `${capFirst(this.activeDiff)} · ${STARS_TIER_NAMES[tier]} logic · Unique`,
-          time: formatTime(this.elapsed),
-          best: formatTime(bStats.bestTimes[bestKey]),
-          streak: String(bStats.dailyStreak || 0)
-        });
-      }, 280);
-    },
-
-    startNewGame(forcedSeed = null, isChallenge = false) {
-      const reqId = ++this.requestId;
-      this.loading = true;
-      this.setAwaitingStart(false);
-      this.setPaused(false);
-      this.clearHint();
-      closeAllModals();
-
-      let seed;
-      if (this.mode === 'daily') {
-        // Like the LinkedIn dailies, it gets harder through the week: easy Monday, expert at the weekend.
-        seed = hashString(`li-stars-daily-${getTodayKey()}`);
-        this.activeDiff = STARS_DAILY_DIFF[new Date().getDay()];
-        this.isChallenge = false;
-        $('bSeedTag').style.display = 'none';
-      } else {
-        this.activeDiff = this.practiceDiff;
-        seed = forcedSeed !== null ? forcedSeed : Math.floor(100000 + Math.random() * 900000);
-        this.isChallenge = Boolean(isChallenge);
-        $('bSeedTag').textContent = `#${seed}`;
-        $('bSeedTag').style.display = 'inline';
-      }
-      this.N = StarsEngine.DIFFS[this.activeDiff].N;
-      this.practiceSize = this.N;
-      $('bModeSubtitle').textContent = `${this.mode === 'daily' ? 'Daily' : 'Practice'} ${this.N}×${this.N}`;
-      this.seed = seed;
-      $('bChallengeBadge').classList.toggle('show', this.isChallenge);
-      $('bLoadingText').textContent = `Crafting ${capFirst(this.activeDiff)} ${this.N}×${this.N} Stars...`;
-      $('bLoadingOverlay').classList.add('show');
-
-      setTimeout(() => {
-        if (reqId !== this.requestId) return;
-        const res = StarsEngine.generatePuzzle(this.N, this.activeDiff, seed);
-        this.reg = res.reg;
-        this.sol = res.sol;
-        this.analysis = res.analysis;
-        this.pre = StarsEngine.prep(this.N, this.reg);
-        this.stars = this.blank(false);
-        this.marks = this.blank(false);
-        this.hist = [];
-        this.won = false;
-        this.hintsUsed = 0;
-        this.elapsed = 0;
-        this.focus = { r: -1, c: -1 };
-        this.loading = false;
-        $('bTimerText').textContent = '0:00';
-        bStats.played++;
-        saveJson(STORAGE_KEYS.bStats, bStats);
-        const tier = this.analysis ? this.analysis.maxTier : 1;
-        $('bRatingDot').className = `rating-dot ${this.activeDiff}`;
-        $('bRatingText').textContent = `${capFirst(this.activeDiff)} · Tier ${tier} (${STARS_TIER_NAMES[tier]})`;
-        $('bRatingDot').closest('.rating-bar').style.display = this.mode === 'daily' ? 'none' : '';
-        this.buildBoard();
-        this.render();
-        $('bLoadingOverlay').classList.remove('show');
-        this.setAwaitingStart(this.mode === 'daily');
-      }, 30);
     }
   };
 
@@ -9942,7 +8845,6 @@
       if (game === 'rush' && size !== 6) return null;
       if (isArcade(game) && size !== 1) return null;
       if (game === 'patches' && (size < 6 || size > 8)) return null;
-      if (game === 'stars' && size !== StarsEngine.DIFFS[diff].N) return null;
       return { game, size, diff, seed };
     } catch (_) {
       return null;
@@ -9979,7 +8881,7 @@
     const btn = $('runSelfTestBtn');
     btn.disabled = true;
     btn.textContent = 'Running...';
-    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Stars, Zip, Sudoku, Rush, Patches, Drop &amp; Stack invariant checks...</div>';
+    out.innerHTML = '<div style="color:var(--muted);">Running Queens, Zip, Sudoku, Rush, Patches, Drop &amp; Stack invariant checks...</div>';
 
     setTimeout(() => {
       const rows = [];
@@ -10146,38 +9048,6 @@
         addRow('Drop Physics', false, err.message, 0);
       }
 
-      // 2f. Stars Engine
-      try {
-        const t0 = performance.now();
-        const SB = StarsEngine;
-        let steps = 0;
-        for (const [diff, seed] of [['easy', 11], ['medium', 12], ['hard', 13]]) {
-          const N = SB.DIFFS[diff].N;
-          const p = SB.generatePuzzle(N, diff, seed);
-          if (!p) throw new Error(`No ${diff} puzzle`);
-          if (SB.countSolutions(N, p.reg, 2) !== 1) throw new Error(`${diff}: solution not unique`);
-          const star = new Set();
-          p.sol.forEach(([a, b], r) => { star.add(r * N + a); star.add(r * N + b); });
-          const regCount = new Array(N).fill(0), colCount = new Array(N).fill(0);
-          for (const i of star) { regCount[p.reg[Math.floor(i / N)][i % N]]++; colCount[i % N]++; }
-          if (regCount.some(x => x !== 2) || colCount.some(x => x !== 2)) throw new Error(`${diff}: solution breaks the 2-star rule`);
-          for (let k = 0; k < N; k++) if (!SB.isRegionContiguous(N, p.reg, k)) throw new Error(`${diff}: region ${k} split`);
-          // Every hint step must agree with the solution, and hints alone must finish the board.
-          const pre = SB.prep(N, p.reg), g = new Int8Array(N * N);
-          for (let it = 0; it < 4 * N * N; it++) {
-            const st = SB.findOneStep(N, p.reg, g, 5, pre, false);
-            if (!st) break;
-            steps++;
-            if (st.action === 'place' ? st.places.some(x => !star.has(x)) : st.elims.some(x => star.has(x))) throw new Error(`${diff}: unsound ${st.name} step`);
-            SB.applyStep(N, g, st, pre);
-          }
-          for (let i = 0; i < N * N; i++) if ((g[i] === 1) !== star.has(i)) throw new Error(`${diff}: logic could not finish`);
-        }
-        addRow('Stars Engine', true, `Unique, contiguous, 2 per row/column/region, ${steps} hint steps all sound`, Math.round(performance.now() - t0));
-      } catch (err) {
-        addRow('Stars Engine', false, err.message, 0);
-      }
-
       // 2e. Stack Engine
       try {
         const t0 = performance.now();
@@ -10267,7 +9137,6 @@
     circle.classList.toggle('drop-circle', game === 'drop');
     circle.classList.toggle('patches-circle', game === 'patches');
     circle.classList.toggle('stack-circle', game === 'stack');
-    circle.classList.toggle('stars-circle', game === 'stars');
     lastVictoryDaily = daily;
     // After a daily, offer the next unsolved daily so you can run through today's set without hunting for it.
     const group = isArcade(game) ? ARCADE_IDS : PUZZLE_IDS;
@@ -10281,7 +9150,7 @@
     $('nextPuzzleBtn').textContent = isArcade(game)
       ? (daily ? 'Play endless' : 'Play again')
       : daily ? `Practice ${GAME_INFO[game].name}` : 'Next Puzzle';
-    circle.innerHTML = game === 'rush' ? GAME_ICONS.rush : game === 'drop' ? GAME_ICONS.drop : game === 'stack' ? GAME_ICONS.stack : game === 'stars' ? GAME_ICONS.stars : game === 'patches' ? GAME_ICONS.patches : game === 'sudoku'
+    circle.innerHTML = game === 'rush' ? GAME_ICONS.rush : game === 'drop' ? GAME_ICONS.drop : game === 'stack' ? GAME_ICONS.stack : game === 'patches' ? GAME_ICONS.patches : game === 'sudoku'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke="#057642" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke="#191919" stroke-width="2.2"></rect><line x1="9.2" y1="4" x2="9.2" y2="20"></line><line x1="14.8" y1="4" x2="14.8" y2="20"></line><line x1="4" y1="9.2" x2="20" y2="9.2"></line><line x1="4" y1="14.8" x2="20" y2="14.8"></line></svg>`
       : game === 'zip'
       ? `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v6H5v6h14" stroke="#0A66C2"></path><circle cx="5" cy="6" r="2.7" fill="#191919"></circle><circle cx="19" cy="18" r="2.7" fill="#191919"></circle></svg>`
@@ -10306,7 +9175,6 @@
     $('statsTabDrop').classList.toggle('active', statsTab === 'drop');
     $('statsTabPatches').classList.toggle('active', statsTab === 'patches');
     $('statsTabStack').classList.toggle('active', statsTab === 'stack');
-    $('statsTabStars').classList.toggle('active', statsTab === 'stars');
     // The game tabs scroll sideways on phones: keep the selected one in view (after the modal is laid out).
     requestAnimationFrame(() => {
       const tabEl = document.querySelector('#statsModal .seg-btn.active');
@@ -10333,7 +9201,7 @@
     const sizes = statsTab === 'queens'
       ? ['daily', '6x6', '7x7', '8x8', '9x9', '10x10']
       : statsTab === 'sudoku' ? ['daily', '6x6', '9x9']
-      : statsTab === 'rush' || statsTab === 'stars' ? ['daily', 'easy', 'medium', 'hard', 'expert']
+      : statsTab === 'rush' ? ['daily', 'easy', 'medium', 'hard', 'expert']
       : statsTab === 'patches' ? ['daily', '6x6', '7x7', '8x8']
       : ['daily', '5x5', '6x6', '7x7', '8x8'];
 
@@ -10381,15 +9249,6 @@
         <div class="rule-item"><span class="rule-num">2</span><div>A clue's <strong>number</strong> is its patch's area in cells. Its <strong>outline</strong> is the patch's shape: <strong>square</strong>, <strong>wide</strong> (wider than tall), <strong>tall</strong> (taller than wide), or a dashed circle for <strong>any</strong> rectangle. A clue with no number can be any size of that shape.</div></div>
         <div class="rule-item"><span class="rule-num">3</span><div><strong>Drag</strong> across cells to draw a patch (it replaces any patches it overlaps); <strong>tap</strong> a patch to remove it. Patches that break a rule are striped red. Keyboard: arrows move, <strong>Enter</strong> marks the first and second corner, <strong>Delete</strong> removes, <strong>Z</strong> undo, <strong>H</strong> hint.</div></div>
         <div class="rule-item"><span class="rule-num">4</span><div>Every puzzle has exactly one solution. The Daily gets harder through the week, from an easy 6×6 on Monday to an expert 8×8 on Sunday.</div></div>
-      `;
-    } else if (activeGame === 'stars') {
-      $('helpTitle').textContent = 'How to play Stars';
-      $('helpBody').innerHTML = `
-        <div class="rule-item"><span class="rule-num">1</span><div>Place <strong>exactly 2 stars</strong> in every <strong>row</strong>, every <strong>column</strong> and every <strong>colour region</strong>.</div></div>
-        <div class="rule-item"><span class="rule-num">2</span><div>Stars can never <strong>touch</strong>, not even diagonally.</div></div>
-        <div class="rule-item"><span class="rule-num">3</span><div><strong>Tap</strong> a cell: empty → × → ★. <strong>Drag</strong> to cross out many cells. With Auto-X on (Settings), cells next to a star or in a full row, column or region are crossed out for you.</div></div>
-        <div class="rule-item"><span class="rule-num">4</span><div>Every puzzle has <strong>one solution</strong> you can reach by logic. <strong>Hint</strong> explains the next step: basics, pair squeezes, blocking, pigeonhole, and step-by-step contradictions on the hardest boards.</div></div>
-        <div class="rule-item"><span class="rule-num">5</span><div>Easy is 8×8, Medium 9×9, Hard and Expert 10×10. The <strong>Daily</strong> gets harder through the week, from Easy on Monday to Expert at the weekend.</div></div>
       `;
     } else if (activeGame === 'stack') {
       $('helpTitle').textContent = 'How to play Stack';
@@ -10500,9 +9359,6 @@
   window.addEventListener('hashchange', route);
 
   $('qPauseBtn').addEventListener('click', () => Q.setPaused(!Q.paused));
-  $('bPauseBtn').addEventListener('click', () => B.setPaused(!B.paused));
-  $('bStartBtn').addEventListener('click', () => B.beginGame());
-  $('bResumeBtn').addEventListener('click', () => B.setPaused(false));
   $('qStartBtn').addEventListener('click', () => Q.beginGame());
   $('qResumeBtn').addEventListener('click', () => Q.setPaused(false));
   $('zPauseBtn').addEventListener('click', () => Z.setPaused(!Z.paused));
@@ -10538,7 +9394,6 @@
   $('statsTabDrop').addEventListener('click', () => { statsTab = 'drop'; renderStatsModal(); });
   $('statsTabPatches').addEventListener('click', () => { statsTab = 'patches'; renderStatsModal(); });
   $('statsTabStack').addEventListener('click', () => { statsTab = 'stack'; renderStatsModal(); });
-  $('statsTabStars').addEventListener('click', () => { statsTab = 'stars'; renderStatsModal(); });
 
   $('globalHelpBtn').addEventListener('click', openHelpModal);
   $('globalSettingsBtn').addEventListener('click', () => { applySettingsUI(); openModal('settingsModal'); });
@@ -10558,8 +9413,8 @@
   }
   $('optShowClock').addEventListener('change', (e) => { settings.showClock = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optSound').addEventListener('change', (e) => { settings.sound = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
-  $('optAutoX').addEventListener('change', (e) => { settings.autoX = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); B.render(); });
-  $('optAutoCheck').addEventListener('change', (e) => { settings.autoCheck = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); B.render(); });
+  $('optAutoX').addEventListener('change', (e) => { settings.autoX = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); });
+  $('optAutoCheck').addEventListener('change', (e) => { settings.autoCheck = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); Q.render(); });
   $('optShowCoords').addEventListener('change', (e) => { settings.showCoords = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); applySettingsUI(); });
   $('optSudokuAutoNotes').addEventListener('change', (e) => { settings.sudokuAutoNotes = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); });
   $('optSudokuHighlight').addEventListener('change', (e) => { settings.sudokuHighlight = e.target.checked; saveJson(STORAGE_KEYS.settings, settings); if (sudokuInitialized) S.render(); });
@@ -10583,8 +9438,6 @@
     dStats = { ...defaultStats(), bestScore: 0, bestDailyScore: 0, lastDailyScore: 0, bestTier: 0 };
     saveJson(STORAGE_KEYS.dStats, dStats);
     kStats = defaultStackStats();
-    bStats = defaultStats();
-    saveJson(STORAGE_KEYS.bStats, bStats);
     saveJson(STORAGE_KEYS.kStats, kStats);
     saveJson(STORAGE_KEYS.sStats, sStats);
     saveJson(STORAGE_KEYS.rStats, rStats);
@@ -10649,66 +9502,6 @@
     Q.render();
   });
 
-  // Stars Controls, Proof Stepper & Pointer Events (same feel as Queens: tap cycles × → ★, drag paints ×)
-  document.querySelectorAll('[data-bdiff]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      B.practiceDiff = btn.dataset.bdiff;
-      document.querySelectorAll('[data-bdiff]').forEach(b => b.classList.toggle('active', b === btn));
-      B.startNewGame();
-    });
-  });
-  $('bNewBtn').addEventListener('click', () => B.startNewGame());
-  $('bUndoBtn').addEventListener('click', () => B.undo());
-  $('bClearBtn').addEventListener('click', () => B.clear());
-  $('bHintBtn').addEventListener('click', () => B.showHint());
-  $('bHintApply').addEventListener('click', () => B.applyHint());
-  $('bHintClose').addEventListener('click', () => { B.clearHint(); B.render(); });
-  const bProofMax = () => (B.activeHint && B.activeHint.proof ? B.activeHint.proof.chain.length + 1 : 0);
-  $('bStepPrev').addEventListener('click', () => { B.proofStep = B.proofStep === -1 ? bProofMax() - 1 : Math.max(0, B.proofStep - 1); B.renderProofLines(); B.render(); });
-  $('bStepNext').addEventListener('click', () => { B.proofStep = B.proofStep === -1 ? 0 : Math.min(bProofMax(), B.proofStep + 1); B.renderProofLines(); B.render(); });
-  $('bStepAll').addEventListener('click', () => { B.proofStep = -1; B.renderProofLines(); B.render(); });
-
-  function bCellFromPoint(x, y) {
-    const rect = $('bBoard').getBoundingClientRect();
-    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return null;
-    const c = Math.floor(((x - rect.left) / rect.width) * B.N);
-    const r = Math.floor(((y - rect.top) / rect.height) * B.N);
-    return { r: Math.max(0, Math.min(B.N - 1, r)), c: Math.max(0, Math.min(B.N - 1, c)) };
-  }
-  $('bBoard').addEventListener('pointerdown', (e) => {
-    if (B.won || B.paused || B.awaitingStart || B.loading || e.button !== 0) return;
-    const pos = bCellFromPoint(e.clientX, e.clientY);
-    if (!pos) return;
-    B.focus = { r: pos.r, c: pos.c };
-    const startMode = B.stars[pos.r][pos.c] ? 'star' : (B.marks[pos.r][pos.c] ? 'erase' : 'paint');
-    B.drag = { r: pos.r, c: pos.c, mode: startMode, moved: false, seen: new Set() };
-    e.preventDefault();
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!B.drag || B.drag.mode === 'star') return;
-    const pos = bCellFromPoint(e.clientX, e.clientY);
-    if (!pos) return;
-    const key = `${pos.r},${pos.c}`;
-    if (pos.r === B.drag.r && pos.c === B.drag.c && !B.drag.moved) return;
-    if (!B.drag.moved) {
-      B.clearHint();
-      B.snapshot();
-      B.drag.moved = true;
-      B.drag.seen.add(`${B.drag.r},${B.drag.c}`);
-      if (!B.stars[B.drag.r][B.drag.c]) B.marks[B.drag.r][B.drag.c] = (B.drag.mode === 'paint');
-    }
-    if (!B.drag.seen.has(key) && !B.stars[pos.r][pos.c]) {
-      B.drag.seen.add(key);
-      B.marks[pos.r][pos.c] = (B.drag.mode === 'paint');
-      B.drag.mode === 'paint' ? sfx.tapX() : sfx.erase();
-    }
-    B.render();
-  });
-  window.addEventListener('pointerup', () => {
-    if (B.drag) { const d = B.drag; B.drag = null; if (!d.moved) B.tapCell(d.r, d.c); }
-  });
-  window.addEventListener('pointercancel', () => { B.drag = null; });
-
   // Queens Pointer Events
   function qCellFromPoint(x, y) {
     const rect = $('qBoard').getBoundingClientRect();
@@ -10758,7 +9551,7 @@
     }
   });
   window.addEventListener('pointercancel', () => { Q.drag = null; });
-  window.addEventListener('blur', () => { Q.drag = null; B.drag = null; Z.dragging = false; Z.targetLeadX = 0; Z.targetLeadY = 0; R.cancelDrag(); D.aiming = false; if (PT.drag) { PT.drag = null; PT.render(); } });
+  window.addEventListener('blur', () => { Q.drag = null; Z.dragging = false; Z.targetLeadX = 0; Z.targetLeadY = 0; R.cancelDrag(); D.aiming = false; if (PT.drag) { PT.drag = null; PT.render(); } });
   window.addEventListener('resize', () => {
     if (zipInitialized) Z.cacheRect();
     if (sudokuInitialized && activeGame === 'sudoku') S.sizeFonts();
@@ -11090,26 +9883,6 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-    if (activeGame === 'stars' && starsInitialized && !B.won && !B.paused && !B.awaitingStart && !B.loading) {
-      const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
-      if (move) {
-        e.preventDefault();
-        if (B.focus.r < 0) B.focus = { r: 0, c: 0 };
-        else B.focus = { r: (B.focus.r + move[0] + B.N) % B.N, c: (B.focus.c + move[1] + B.N) % B.N };
-        B.render();
-      } else if ((k === ' ' || k === 'enter') && B.focus.r >= 0) {
-        e.preventDefault(); B.tapCell(B.focus.r, B.focus.c);
-      } else if (k === 'x' && B.focus.r >= 0) {
-        e.preventDefault(); B.clearHint(); B.snapshot(); B.stars[B.focus.r][B.focus.c] = false; B.marks[B.focus.r][B.focus.c] = !B.marks[B.focus.r][B.focus.c]; sfx.tapX(); B.render();
-      } else if (k === 's' && B.focus.r >= 0) {
-        e.preventDefault(); B.clearHint(); B.snapshot(); B.marks[B.focus.r][B.focus.c] = false; B.stars[B.focus.r][B.focus.c] = !B.stars[B.focus.r][B.focus.c]; sfx.crown(); B.render();
-      } else if (k === 'z') {
-        e.preventDefault(); B.undo();
-      } else if (k === 'h') {
-        e.preventDefault(); B.showHint();
-      }
-      return;
-    }
     if (activeGame === 'queens' && !Q.won && !Q.paused && !Q.awaitingStart) {
       const move = { arrowup: [-1, 0], arrowdown: [1, 0], arrowleft: [0, -1], arrowright: [0, 1] }[k];
       if (move) {
