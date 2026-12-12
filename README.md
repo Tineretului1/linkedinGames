@@ -7,7 +7,7 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 | Game | Goal | Boards |
 |------|------|--------|
 | **Queens** | One crown in every row, column and colour region; crowns never touch. | 6×6 – 10×10 |
-| **Stars** | Star Battle: two stars in every row, column and colour region; stars never touch. | 8×8 – 10×10 |
+| **Nonogram** | Fill cells from the row and column number clues to reveal a hidden pixel-art picture. | 5×5 – 15×15 |
 | **Zip** | Draw one path through every cell, visiting the numbers in order. | 5×5 – 8×8 |
 | **Sudoku** | Every digit once per row, column and box. | 6×6 Mini, 9×9 Classic |
 | **Rush** | Slide the cars and trucks along their lanes and drive the red car out of the exit. | 6×6 |
@@ -17,12 +17,12 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 
 Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
 
-## Stars
+## Nonogram
 
-- Star Battle with **two stars** per row, column and colour region; stars never touch, not even diagonally. Same controls as Queens: tap cycles empty → × → ★, drag paints ×, and Auto-X (Settings) crosses out cells next to a star or in a full unit.
-- Difficulty sets the board: Easy 8×8, Medium 9×9, Hard and Expert 10×10. The daily goes from Easy on Monday to Expert at the weekend.
-- Every puzzle has exactly one solution and can be finished by logic. The generator places a valid star layout, grows one region around each pair of stars, then reshapes regions until no other solution exists, and grades the board by the hardest step a logical solver needs: Basics, Pair squeeze, Blocking, Pigeonhole, Contradiction.
-- **Hint** shows that next step with highlighted cells; contradictions come with a step-by-step proof, and wrong stars or crosses are flagged first.
+- Each number is a block of filled cells in that row or column, in order, with at least one empty cell between blocks. Pick **Fill** or **Cross**, then tap or drag along a row or column (the drag locks to the first direction you move). Right-click crosses on desktop. A clue fades when its line is right; with auto-check on, wrong cells turn red.
+- Easy is 5×5, Medium 10×10 with a hidden picture, Hard 10×10 mystery sprites, Expert 15×15. The daily goes from Easy on Monday to Expert at the weekend.
+- Pictures are hand-drawn pixel art (29 of them, in colour); sprites are random mirrored shapes smoothed into blobs. Every board is kept only if line logic alone solves it, which also proves it has exactly one answer. Solving reveals the picture in colour.
+- **Hint** first flags a wrong cell, then shows the line where the clue forces the most cells and which ones.
 
 ## Patches
 
