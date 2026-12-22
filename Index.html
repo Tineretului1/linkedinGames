@@ -1643,6 +1643,7 @@
   }
   .rw-canvas.blurred { filter: blur(8px); }
   #rowsPanel { touch-action: manipulation; } /* quick taps must not zoom the page */
+  html.rw-live, html.rw-live body, html.rw-live #rowsPanel { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
   .rw-pad {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -3212,7 +3213,7 @@
   </div>
 
   <div class="rw-wrap" id="wWrap">
-    <canvas class="rw-canvas" id="wCanvas" role="application" aria-label="Rows well. Drag to move the falling piece, tap to drop it. Keyboard: arrows to move and turn, Space to drop, C to hold."></canvas>
+    <canvas class="rw-canvas" id="wCanvas" role="application" aria-label="Rows well. Tap to turn the falling piece, pull down to drop it, drag to move it. Keyboard: arrows to move and turn, Space to drop, C to hold."></canvas>
 
     <div class="board-overlay" id="wPauseOverlay">
       <h2 class="overlay-title">Game paused</h2>
@@ -3236,7 +3237,7 @@
     <button class="rw-key" type="button" data-wact="drop" aria-label="Drop piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10l5.5 5.5L17.5 10M5 20.5h14"/></svg></button>
   </div>
 
-  <p class="rh-tip" id="wTip">Tap anywhere to drop, drag to move. Turn with the button or the up arrow. Space drops, C holds.</p>
+  <p class="rh-tip" id="wTip">Tap anywhere to turn, pull down to drop, drag to move. Keyboard: arrows, Space to drop, C to hold.</p>
 </main>
 
 <!-- =========================================================
@@ -9701,7 +9702,7 @@
         ctx.fillText('Tap to start', E.COLS * C / 2, 200);
         ctx.fillStyle = muted;
         ctx.font = `600 13px ${ROWS_FONT}`;
-        ctx.fillText(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Drag to move, tap to drop' : 'or press any arrow key', E.COLS * C / 2, 222);
+        ctx.fillText(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Tap to turn, pull down to drop' : 'or press any arrow key', E.COLS * C / 2, 222);
       }
       ctx.restore();
 
@@ -9857,6 +9858,8 @@
     loop(ts) {
       const dt = this.lastTs ? Math.min(0.05, (ts - this.lastTs) / 1000) : 0;
       this.lastTs = ts;
+      // While a run is live, swipes belong to the game and must not scroll the page.
+      document.documentElement.classList.toggle('rw-live', activeGame === 'rows' && this.started && this.canPlay());
       if (activeGame === 'rows' && this.run) {
         this.tick(dt);
         this.render();
@@ -11031,7 +11034,7 @@
       $('helpTitle').textContent = 'How to play Rows';
       $('helpBody').innerHTML = `
         <div class="rule-item"><span class="rule-num">1</span><div>Pieces fall into the well. Fill a <strong>whole row</strong> and it clears. If the pile reaches the top, the run ends.</div></div>
-        <div class="rule-item"><span class="rule-num">2</span><div><strong>Tap anywhere</strong> to drop the piece. <strong>Drag</strong> sideways to move and pull down to speed up. Turn with the <strong>turn button</strong> or <strong>↑</strong>. Tap the <strong>Hold</strong> box to save a piece for later.</div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div><strong>Tap anywhere</strong> to turn the piece, <strong>pull down</strong> to drop it and <strong>drag</strong> sideways to move it. Tap the <strong>Hold</strong> box to save a piece for later. Swipe up to pause. The buttons work too.</div></div>
         <div class="rule-item"><span class="rule-num">3</span><div>Keyboard: <strong>← → ↓</strong> to move, <strong>↑</strong> or <strong>X</strong> to turn, <strong>Z</strong> to turn back, <strong>Space</strong> to drop, <strong>C</strong> to hold, <strong>P</strong> to pause.</div></div>
         <div class="rule-item"><span class="rule-num">4</span><div>One row scores 100, two 300, three 500 and four 800, times your <strong>level</strong>. Clearing with several pieces in a row adds a combo bonus. Every 10 rows is a new, faster level.</div></div>
         <div class="rule-item"><span class="rule-num">5</span><div>The <strong>Daily run</strong> has the same pieces for everyone, one try per day. <strong>Endless</strong> is unlimited, and Challenge sends a friend your exact piece order.</div></div>
@@ -11707,57 +11710,48 @@
   });
   $('wPauseBtn').addEventListener('click', () => RW.setPaused(!RW.paused));
   $('wResumeBtn').addEventListener('click', () => RW.setPaused(false));
-  $('wCanvas').addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || !RW.canPlay() || RW.gesture) return;
-    e.preventDefault();
-    if (!RW.started) { RW.begin(); return; }
-    try { $('wCanvas').setPointerCapture(e.pointerId); } catch (_) {}
-    RW.gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, t0: e.timeStamp, moved: false, piece: RW.run.spawned, trail: [[e.timeStamp, e.clientY]] };
+  // Gestures work anywhere on the screen: tap turns, pull down drops, drag sideways moves.
+  // Buttons, the tabs and pop-ups keep their own jobs.
+  const ROWS_PULL = 40; // px of downward pull that drops the piece
+  document.addEventListener('pointerdown', (e) => {
+    if (activeGame !== 'rows' || e.button !== 0 || !e.isPrimary || !RW.canPlay()) return;
+    if (e.target.closest('button, a, .hub-nav-wrap, .rw-pad, .modal-backdrop, .board-overlay')) return;
+    if (e.pointerType === 'mouse') e.preventDefault(); // no text selection while dragging
+    RW.gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, t0: e.timeStamp, moved: false, done: false, piece: RW.run.spawned };
   });
-  $('wCanvas').addEventListener('pointermove', (e) => {
+  document.addEventListener('pointermove', (e) => {
     const g = RW.gesture;
-    if (!g || e.pointerId !== g.id || !RW.canPlay()) return;
-    g.trail.push([e.timeStamp, e.clientY]);
-    while (g.trail.length > 2 && e.timeStamp - g.trail[0][0] > 90) g.trail.shift();
+    if (!g || g.done || e.pointerId !== g.id || !RW.started || !RW.canPlay()) return;
     const stepPx = $('wCanvas').getBoundingClientRect().width / ROWS_VIEW.W * ROWS_VIEW.CELL * 0.85;
-    for (let guard = 0; guard < 40; guard++) {
-      const dx = e.clientX - g.x, dy = e.clientY - g.y;
-      if (Math.abs(dx) >= stepPx && Math.abs(dx) >= Math.abs(dy)) {
-        RW.act(dx < 0 ? 'left' : 'right');
-        g.x += Math.sign(dx) * stepPx; g.y = e.clientY; g.moved = true;
-      } else if (dy >= stepPx) {
-        if (g.piece === RW.run.spawned) RW.act('soft'); // a long pull never carries on into the next piece
-        g.y += stepPx; g.x = e.clientX; g.moved = true;
-      } else break;
-    }
     if (Math.hypot(e.clientX - g.startX, e.clientY - g.startY) > 12) g.moved = true;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (dy >= ROWS_PULL && dy > Math.abs(dx) * 1.2) {
+      g.done = true; // one drop per pull, so it never carries on into the next piece
+      if (g.piece === RW.run.spawned) RW.act('drop');
+    } else if (dy <= -ROWS_PULL * 1.5 && -dy > Math.abs(dx) * 1.2) {
+      // Swiping is taken by the game while it runs, so a swipe up pauses and shows the top of the page.
+      g.done = true;
+      RW.setPaused(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      const steps = Math.trunc(dx / stepPx);
+      if (!steps || Math.abs(dx) < Math.abs(dy)) return;
+      for (let i = 0; i < Math.min(Math.abs(steps), 10); i++) RW.act(steps < 0 ? 'left' : 'right');
+      g.x += steps * stepPx; g.y = e.clientY;
+    }
   });
-  $('wCanvas').addEventListener('pointerup', (e) => {
+  document.addEventListener('pointerup', (e) => {
     const g = RW.gesture;
     if (!g || e.pointerId !== g.id) return;
     RW.gesture = null;
-    if (!g.moved) {
-      if (e.timeStamp - g.t0 > 400) return;
-      const rect = $('wCanvas').getBoundingClientRect(), k = ROWS_VIEW.W / rect.width;
-      const x = (e.clientX - rect.left) * k, y = (e.clientY - rect.top) * k;
-      if (x >= ROWS_VIEW.SIDE_X - 4) { if (y <= ROWS_VIEW.HOLD_Y + ROWS_VIEW.HOLD_H + 4) RW.act('hold'); }
-      else RW.act('drop');
-      return;
-    }
-    const [t, y] = g.trail[0];
-    const speed = (e.clientY - y) / Math.max(1, e.timeStamp - t); // px per ms, over the last moments of the drag
-    const down = e.clientY - g.startY, side = Math.abs(e.clientX - g.startX);
-    if (speed > 0.55 && down > 36 && down > side && g.piece === RW.run.spawned) RW.act('drop');
-  });
-  $('wCanvas').addEventListener('pointercancel', () => { RW.gesture = null; });
-  // A tap anywhere else on the screen drops too; buttons, the tabs and pop-ups keep their own jobs.
-  // 'click' (not 'pointerdown') so that scrolling the page never drops a piece.
-  document.addEventListener('click', (e) => {
-    if (activeGame !== 'rows' || !RW.canPlay()) return;
-    if (e.target.closest('button, a, canvas, .hub-nav-wrap, .rw-pad, .modal-backdrop, .board-overlay')) return;
+    if (g.moved || e.timeStamp - g.t0 > 400 || !RW.canPlay()) return;
     if (!RW.started) { RW.begin(); return; }
-    RW.act('drop');
+    const rect = $('wCanvas').getBoundingClientRect(), k = ROWS_VIEW.W / rect.width;
+    const x = (e.clientX - rect.left) * k, y = (e.clientY - rect.top) * k;
+    const onHold = x >= ROWS_VIEW.SIDE_X - 4 && x <= ROWS_VIEW.W && y >= 0 && y <= ROWS_VIEW.HOLD_Y + ROWS_VIEW.HOLD_H + 4;
+    RW.act(onHold ? 'hold' : 'cw');
   });
+  document.addEventListener('pointercancel', (e) => { if (RW.gesture && e.pointerId === RW.gesture.id) RW.gesture = null; });
   document.querySelectorAll('[data-wact]').forEach(btn => {
     const name = btn.dataset.wact, dir = name === 'left' ? -1 : name === 'right' ? 1 : 0;
     btn.addEventListener('pointerdown', (e) => {
