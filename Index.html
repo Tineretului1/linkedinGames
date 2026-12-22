@@ -1642,6 +1642,7 @@
     cursor: pointer;
   }
   .rw-canvas.blurred { filter: blur(8px); }
+  #rowsPanel { touch-action: manipulation; } /* quick taps must not zoom the page */
   .rw-pad {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -3211,7 +3212,7 @@
   </div>
 
   <div class="rw-wrap" id="wWrap">
-    <canvas class="rw-canvas" id="wCanvas" role="application" aria-label="Rows well. Drag to move the falling piece, tap to turn it, flick down to drop it. Keyboard: arrows to move and turn, Space to drop, C to hold."></canvas>
+    <canvas class="rw-canvas" id="wCanvas" role="application" aria-label="Rows well. Drag to move the falling piece, tap to drop it. Keyboard: arrows to move and turn, Space to drop, C to hold."></canvas>
 
     <div class="board-overlay" id="wPauseOverlay">
       <h2 class="overlay-title">Game paused</h2>
@@ -3235,7 +3236,7 @@
     <button class="rw-key" type="button" data-wact="drop" aria-label="Drop piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10l5.5 5.5L17.5 10M5 20.5h14"/></svg></button>
   </div>
 
-  <p class="rh-tip" id="wTip">Drag to move, tap to turn, flick down to drop. Keyboard: arrows, Space to drop, C to hold.</p>
+  <p class="rh-tip" id="wTip">Tap anywhere to drop, drag to move. Turn with the button or the up arrow. Space drops, C holds.</p>
 </main>
 
 <!-- =========================================================
@@ -9700,7 +9701,7 @@
         ctx.fillText('Tap to start', E.COLS * C / 2, 200);
         ctx.fillStyle = muted;
         ctx.font = `600 13px ${ROWS_FONT}`;
-        ctx.fillText(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Drag, tap and flick to play' : 'or press any arrow key', E.COLS * C / 2, 222);
+        ctx.fillText(window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'Drag to move, tap to drop' : 'or press any arrow key', E.COLS * C / 2, 222);
       }
       ctx.restore();
 
@@ -11030,7 +11031,7 @@
       $('helpTitle').textContent = 'How to play Rows';
       $('helpBody').innerHTML = `
         <div class="rule-item"><span class="rule-num">1</span><div>Pieces fall into the well. Fill a <strong>whole row</strong> and it clears. If the pile reaches the top, the run ends.</div></div>
-        <div class="rule-item"><span class="rule-num">2</span><div><strong>Drag</strong> sideways to move, <strong>tap</strong> to turn, pull down to speed up and <strong>flick down</strong> to drop. Tap the <strong>Hold</strong> box to save a piece for later. The buttons do the same.</div></div>
+        <div class="rule-item"><span class="rule-num">2</span><div><strong>Tap anywhere</strong> to drop the piece. <strong>Drag</strong> sideways to move and pull down to speed up. Turn with the <strong>turn button</strong> or <strong>↑</strong>. Tap the <strong>Hold</strong> box to save a piece for later.</div></div>
         <div class="rule-item"><span class="rule-num">3</span><div>Keyboard: <strong>← → ↓</strong> to move, <strong>↑</strong> or <strong>X</strong> to turn, <strong>Z</strong> to turn back, <strong>Space</strong> to drop, <strong>C</strong> to hold, <strong>P</strong> to pause.</div></div>
         <div class="rule-item"><span class="rule-num">4</span><div>One row scores 100, two 300, three 500 and four 800, times your <strong>level</strong>. Clearing with several pieces in a row adds a combo bonus. Every 10 rows is a new, faster level.</div></div>
         <div class="rule-item"><span class="rule-num">5</span><div>The <strong>Daily run</strong> has the same pieces for everyone, one try per day. <strong>Endless</strong> is unlimited, and Challenge sends a friend your exact piece order.</div></div>
@@ -11740,7 +11741,7 @@
       const rect = $('wCanvas').getBoundingClientRect(), k = ROWS_VIEW.W / rect.width;
       const x = (e.clientX - rect.left) * k, y = (e.clientY - rect.top) * k;
       if (x >= ROWS_VIEW.SIDE_X - 4) { if (y <= ROWS_VIEW.HOLD_Y + ROWS_VIEW.HOLD_H + 4) RW.act('hold'); }
-      else RW.act('cw');
+      else RW.act('drop');
       return;
     }
     const [t, y] = g.trail[0];
@@ -11749,6 +11750,14 @@
     if (speed > 0.55 && down > 36 && down > side && g.piece === RW.run.spawned) RW.act('drop');
   });
   $('wCanvas').addEventListener('pointercancel', () => { RW.gesture = null; });
+  // A tap anywhere else on the screen drops too; buttons, the tabs and pop-ups keep their own jobs.
+  // 'click' (not 'pointerdown') so that scrolling the page never drops a piece.
+  document.addEventListener('click', (e) => {
+    if (activeGame !== 'rows' || !RW.canPlay()) return;
+    if (e.target.closest('button, a, canvas, .hub-nav-wrap, .rw-pad, .modal-backdrop, .board-overlay')) return;
+    if (!RW.started) { RW.begin(); return; }
+    RW.act('drop');
+  });
   document.querySelectorAll('[data-wact]').forEach(btn => {
     const name = btn.dataset.wact, dir = name === 'left' ? -1 : name === 'right' ? 1 : 0;
     btn.addEventListener('pointerdown', (e) => {
