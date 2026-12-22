@@ -53,7 +53,7 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 - **Score**: 100 / 300 / 500 / 800 for one to four rows at once, plus 50 per step of a combo, all times the level. Each cell of soft drop adds 1 point, and each cell of hard drop adds 2.
 - A landed piece can still be nudged for half a second. Moving it restarts that delay at most 15 times.
 - The seed fixes the piece order, so the **Daily run** (one per day) and Challenge links are the same for everyone. Leaving the game or the app pauses the run.
-- Controls: drag to move, tap to turn, pull down for soft drop, flick down for hard drop, tap the Hold box to hold; touch screens also get buttons. Keyboard: `←` `→` `↓` move, `↑`/`X` turn, `Z` turn back, `Space` drop, `C` hold, `P` pause.
+- Controls: tap anywhere to drop, drag to move, pull down for soft drop, tap the Hold box to hold; touch screens also get buttons, including turn. Keyboard: `←` `→` `↓` move, `↑`/`X` turn, `Z` turn back, `Space` drop, `C` hold, `P` pause.
 
 ## Rush
 
