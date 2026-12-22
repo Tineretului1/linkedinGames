@@ -1,6 +1,6 @@
 # linkedinGames
 
-LinkedIn-style daily puzzles plus two arcade games in a single offline-capable web app (PWA), deployed to GitHub Pages. Light and dark themes.
+LinkedIn-style daily puzzles plus three arcade games in a single offline-capable web app (PWA), deployed to GitHub Pages. Light and dark themes.
 
 ## Games
 
@@ -14,6 +14,7 @@ LinkedIn-style daily puzzles plus two arcade games in a single offline-capable w
 | **Patches** | Split the grid into rectangles, each containing exactly one clue. A clue gives the area and the shape (square, wide, tall or any). | 6×6 – 8×8 |
 | **Drop** (arcade) | Drop numbered balls into a jar; two equal numbers merge into the next one up. Chase 2048 before the jar overflows. | — |
 | **Stack** (arcade) | Tap to drop a sliding block onto the tower; whatever overhangs is sliced off. Land it perfectly to keep it whole. | — |
+| **Rows** (arcade) | Turn and drop falling pieces to fill whole rows, which clear. It speeds up every 10 rows; the run ends when the pile reaches the top. | — |
 
 Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
 
@@ -46,6 +47,14 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 - The blocks speed up as the tower grows. The seed fixes the colours and the side every block starts from, so the **Daily run** (one per day) and Challenge links give everyone the same tower.
 - When a run ends the camera pulls back to show the whole tower.
 
+## Rows
+
+- A 10×18 well with seven four-block pieces. They come in shuffled sets of seven, so no piece stays away for long. The next three are shown, and **Hold** saves one piece for later (once per piece).
+- **Score**: 100 / 300 / 500 / 800 for one to four rows at once, plus 50 per step of a combo, all times the level. Each cell of soft drop adds 1 point, and each cell of hard drop adds 2.
+- A landed piece can still be nudged for half a second. Moving it restarts that delay at most 15 times.
+- The seed fixes the piece order, so the **Daily run** (one per day) and Challenge links are the same for everyone. Leaving the game or the app pauses the run.
+- Controls: drag to move, tap to turn, pull down for soft drop, flick down for hard drop, tap the Hold box to hold; touch screens also get buttons. Keyboard: `←` `→` `↓` move, `↑`/`X` turn, `Z` turn back, `Space` drop, `C` hold, `P` pause.
+
 ## Rush
 
 - **Par** is the exact minimum number of moves, computed with a breadth-first search over every reachable position.
@@ -57,8 +66,8 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 ## Navigation
 
 - **Home** shows today's six puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
-- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the six puzzles, and **Arcade**, a hub for Drop and Stack (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
-- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`), so the browser and phone Back buttons work and screens can be bookmarked.
+- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the six puzzles, and **Arcade**, a hub for Drop, Stack and Rows (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
+- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`, `#rows`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
 ## Themes
