@@ -1,6 +1,6 @@
 # linkedinGames
 
-LinkedIn-style daily puzzles plus three arcade games in a single offline-capable web app (PWA), deployed to GitHub Pages. Light and dark themes.
+LinkedIn-style daily puzzles plus chess and three arcade games in a single offline-capable web app (PWA), deployed to GitHub Pages. Light and dark themes.
 
 ## Games
 
@@ -12,11 +12,20 @@ LinkedIn-style daily puzzles plus three arcade games in a single offline-capable
 | **Sudoku** | Every digit once per row, column and box. | 6×6 Mini, 9×9 Classic |
 | **Rush** | Slide the cars and trucks along their lanes and drive the red car out of the exit. | 6×6 |
 | **Patches** | Split the grid into rectangles, each containing exactly one clue. A clue gives the area and the shape (square, wide, tall or any). | 6×6 – 8×8 |
+| **Chess** | Learn from zero, play the computer with a coach, solve puzzles. | 8×8 |
 | **Drop** (arcade) | Drop numbered balls into a jar; two equal numbers merge into the next one up. Chase 2048 before the jar overflows. | — |
 | **Stack** (arcade) | Tap to drop a sliding block onto the tower; whatever overhangs is sliced off. Land it perfectly to keep it whole. | — |
 | **Rows** (arcade) | Turn and drop falling pieces to fill whole rows, which clear. It speeds up every 10 rows; the run ends when the pile reaches the top. | — |
 
-Every game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
+Every puzzle and arcade game has a **Daily** puzzle (the same for everyone that day, with streaks) and unlimited **Practice** in Easy, Medium, Hard and Expert. Any practice board can be shared as a challenge link so a friend gets the identical puzzle.
+
+## Chess
+
+- **Learn**: 20 short lessons played on the board, from how the pieces move to forks, pins and finishing a won game. Progress is saved.
+- **Play**: five levels, White or Black. The **coach** checks each move before the computer answers; a move that loses material or allows mate is stopped, explained, and can be taken back. Hint explains its suggestion, Undo is unlimited, and an unfinished game is kept.
+- **Puzzles**: one daily with a streak (harder towards the weekend) and Easy, Medium and Hard sets. They were found offline by engine self-play and each has a single best move.
+- The engine (`chessEngineFactory`) knows all the rules: castling, en passant, promotion, stalemate, repetition, the 50-move rule and bare kings. It runs in a Web Worker built from its own source, with a same-thread fallback. Lower levels search less and misjudge positions on purpose.
+- Controls: tap a piece and a dot, or drag. Keyboard: arrows move the cursor, `Enter` picks up and drops, `Esc` cancels.
 
 ## Nonogram
 
@@ -66,8 +75,8 @@ Every game has a **Daily** puzzle (the same for everyone that day, with streaks)
 ## Navigation
 
 - **Home** shows today's six puzzle dailies, your solve times / scores, streaks and progress, with Daily / Practice buttons for each game.
-- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the six puzzles, and **Arcade**, a hub for Drop, Stack and Rows (`#arcade`). Home lists only the puzzles, with a link to the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
-- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`, `#rows`), so the browser and phone Back buttons work and screens can be bookmarked.
+- Tabs switch games (a bottom tab bar on phones and tablets up to 1000 px, top tabs on wider screens): Home, the six puzzles, and **Arcade**, a hub for Drop, Stack and Rows (`#arcade`). Home lists only the puzzles, with links to Chess (`#chess`) and the Arcade. Each game keeps its progress while you switch, and only the visible game's clock runs.
+- Every screen has its own URL (`#home`, `#queens`, `#zip`, `#sudoku`, `#rush`, `#patches`, `#drop`, `#stack`, `#rows`, `#chess`), so the browser and phone Back buttons work and screens can be bookmarked.
 - After a daily, the win screen offers the next unsolved daily.
 
 ## Themes
