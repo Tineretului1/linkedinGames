@@ -23,7 +23,7 @@ Every puzzle and arcade game has a **Daily** puzzle (the same for everyone that 
 
 - **Learn**: 20 short lessons played on the board, from how the pieces move to forks, pins and finishing a won game. Progress is saved.
 - **Play**: five levels, White or Black. The **coach** checks each move before the computer answers; a move that loses material or allows mate is stopped, explained, and can be taken back. Hint explains its suggestion, Undo is unlimited, and an unfinished game is kept.
-- **Puzzles**: one daily with a streak (harder towards the weekend) and Easy, Medium and Hard sets. They were found offline by engine self-play and each has a single best move.
+- **Puzzles**: 957 positions from real games, one daily with a streak (harder towards the weekend) and Easy, Medium and Hard sets sorted by rating. You watch the opponent's mistake, punish it, and every move is explained; a wrong move gets his best reply on the board; after solving you can replay it move by move. Source: the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), checked with Stockfish. The explanations come from `ChessTeach`, which reads them off the board.
 - The engine (`chessEngineFactory`) knows all the rules: castling, en passant, promotion, stalemate, repetition, the 50-move rule and bare kings. It runs in a Web Worker built from its own source, with a same-thread fallback. Lower levels search less and misjudge positions on purpose.
 - Controls: tap a piece and a dot, or drag. Keyboard: arrows move the cursor, `Enter` picks up and drops, `Esc` cancels.
 
